@@ -553,9 +553,45 @@ function aaParse112(mixed $xml, string $plaats): array {
     if($titel===''||!preg_match('~^https://112nieuws\.net/~',$link))continue;
     preg_match_all('/<category>([\s\S]*?)<\/category>/i',$it,$cm); $cats=array_map(fn($c)=>aaDecodeEntities(trim(aaCdata($c))),$cm[1]);
     if(in_array($plaats,AA_ZWAK_112,true)){ $ok=false; foreach($cats as $c)if(preg_match('/^(gelderland|apeldoorn)$/i',$c))$ok=true; if(!$ok)continue; }
-    $out[]=['bronId'=>aaOr(aaTag($it,'guid'))??$link,'titel'=>$titel,'link'=>$link,'at'=>aaDateParse(aaTag($it,'pubDate'))??aaNow(),'cats'=>$cats,'plaats'=>$plaats,'intro'=>aaKorteIntro(aaTag($it,'description'))];
+    $out[]=['bronId'=>aaOr(aaTag($it,'guid'))??$link,'titel'=>$titel,'link'=>$link,'at'=>aaDateParse(aaTag($it,'pubDate'))??aaNow(),'cats'=>$cats,'plaats'=>$plaats,'intro'=>aaKorteIntro(aaTag($it,'description')),
+      'afbeelding'=>aaFeedFoto112($it)];
   }
   return $out;
+}
+/** The article photo of 112 Nieuws: media:content, else the first photo in the article. Only their own uploads. */
+function aaFeedFoto112(string $it): ?string {
+  $kand=[];
+  if(preg_match('/<media:content[^>]*\burl="([^"]+)"/i',$it,$m))$kand[]=$m[1];
+  if(preg_match('/<img[^>]*\bsrc="([^"]+)"/i',aaTag($it,'content:encoded'),$m))$kand[]=$m[1];
+  foreach($kand as $u){ $u=html_entity_decode($u,ENT_QUOTES|ENT_HTML5); if(preg_match('~^https://112nieuws\.net/wp-content/uploads/[\w/.%-]+\.(jpe?g|png|webp)$~i',$u))return $u; }
+  return null;
+}
+/** Omroep Gelderland (gld.nl/rss/apeldoorn.xml): only news items about one of our places, with their photo (enclosure). */
+function aaParseGld(mixed $xml): array {
+  $out=[];
+  foreach(array_slice(preg_split('/<item>/i',(string)($xml??'')),1) as $deel){
+    $it=preg_split('/<\/item>/i',$deel)[0];
+    $titel=trim(aaDecodeEntities(aaTag($it,'title'))); $link=aaTag($it,'link');
+    if($titel===''||!preg_match('~^https://www\.gld\.nl/nieuws/\d+~',$link))continue;
+    $intro=aaKorteIntro(aaTag($it,'description'));
+    $plaatsen=aaPlaatsenIn($titel."\n".$intro); if(!$plaatsen)continue;
+    $plaats=null; foreach($plaatsen as $p)if($p!=='Apeldoorn'){$plaats=$p;break;} $plaats??=$plaatsen[0];
+    $foto=null;
+    if(preg_match('/<enclosure[^>]*\burl="([^"]+)"/i',$it,$m)){ $u=html_entity_decode($m[1],ENT_QUOTES|ENT_HTML5);
+      if(preg_match('~^https://i\.regiogroei\.cloud/[0-9a-f-]+\.(jpe?g|png|webp)~i',$u))$foto=preg_replace('~\?.*$~','',$u).'?width=1104&height=620&aspect_ratio=552:310'; }
+    $out[]=['bronId'=>'gld:'.(aaOr(aaTag($it,'guid'))??$link),'titel'=>$titel,'link'=>$link,'at'=>aaDateParse(aaTag($it,'pubDate'))??aaNow(),'plaats'=>$plaats,'plaatsen'=>$plaatsen,
+      'intro'=>$intro,'afbeelding'=>$foto,'categorie'=>aaCategorieGld($titel.' '.$intro)];
+  }
+  return $out;
+}
+/** Same categories as 112 Nieuws (icon in the apps). */
+function aaCategorieGld(string $t): string {
+  if(preg_match('/\b(traumaheli\w*|lifeliner|helikopter)\b/iu',$t))return 'traumaheli';
+  if(preg_match('/\b(brand\w*|explosie|rook\w*)\b/iu',$t))return 'brand';
+  if(preg_match('/\b(aanrijding|ongeluk|ongeval|botsing|verkeer\w*|file|A1|A50)\b/iu',$t))return 'verkeer';
+  if(preg_match('/\b(ambulance|reanim\w*|gewond\w*|ziekenhuis)\b/iu',$t))return 'ambulance';
+  if(preg_match('/\b(politie|aangehouden|arrestatie|steekpartij|schiet\w*|overval|inbra\w*|vermist\w*)\b/iu',$t))return 'politie';
+  return 'algemeen';
 }
 function aaCategorie112(array $cats): string {
   $c=array_map('mb_strtolower',$cats); $any=function($re)use($c){foreach($c as $x)if(preg_match($re,$x))return true;return false;};

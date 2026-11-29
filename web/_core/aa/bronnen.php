@@ -376,7 +376,7 @@ function aaSync112(int $now): array {
         $id=aaNieuwsId('r',$x['bronId']); $q=aaDb()->prepare('SELECT id, plaats FROM nieuws WHERE id = ?'); $q->execute([$id]); $best=$q->fetch()?:null;
         $plaats=$best&&!($best['plaats']==='Apeldoorn'&&$d['naam']!=='Apeldoorn')?$best['plaats']:$d['naam'];
         aaUpsertNieuws(['id'=>$id,'soort'=>'regionaal','bron'=>'112nieuws','ref'=>$x['bronId'],'titel'=>$x['titel'],'intro'=>$x['intro'],'plaats'=>$plaats,'url'=>$x['link'],
-          'categorie'=>aaCategorie112($x['cats']),'status'=>null,'at'=>$x['at'],'data'=>['categorieen'=>array_slice($x['cats'],0,12),'plaatsen'=>[$plaats]]],$now);
+          'categorie'=>aaCategorie112($x['cats']),'status'=>null,'at'=>$x['at'],'data'=>['categorieen'=>array_slice($x['cats'],0,12),'plaatsen'=>[$plaats],'afbeelding'=>$x['afbeelding']]],$now);
         if(!$best&&!$eerste&&$now-$x['at']<3*3600000)$nieuw[]=$id;
         if(!$best&&$eerste)aaSchrijf("UPDATE nieuws SET notified = '1' WHERE id = ?",[$id]);
       }
@@ -385,6 +385,22 @@ function aaSync112(int $now): array {
   }
   if(!AaProef::$aan)aaKvSet('n112_status',aaJsJson($status));
   return array_values(array_unique($nieuw));
+}
+/** Omroep Gelderland, regional news for Apeldoorn: every 5 minutes. No push (112 Nieuws already reports the same incidents). */
+function aaSyncGld(int $now): int {
+  if(!AaProef::$aan&&$now-(int)(aaKvGet('gld_at')??0)<5*60000)return 0;
+  if(!AaProef::$aan)aaKvSet('gld_at',(string)$now);
+  try{
+    $items=aaParseGld(aaBronFetch('https://www.gld.nl/rss/apeldoorn.xml','application/rss+xml, application/xml'));
+    foreach($items as $x){
+      $id=aaNieuwsId('r',$x['bronId']);
+      $prev=aaUpsertNieuws(['id'=>$id,'soort'=>'regionaal','bron'=>'gld','ref'=>$x['bronId'],'titel'=>$x['titel'],'intro'=>$x['intro'],'plaats'=>$x['plaats'],'url'=>$x['link'],
+        'categorie'=>$x['categorie'],'status'=>null,'at'=>$x['at'],'data'=>['plaatsen'=>$x['plaatsen'],'afbeelding'=>$x['afbeelding']]],$now);
+      if(!$prev&&!AaProef::$aan)aaSchrijf("UPDATE nieuws SET notified = '1' WHERE id = ?",[$id]);
+    }
+    if(!AaProef::$aan)aaKvSet('gld_status',aaJsJson(['ok'=>true,'at'=>$now,'n'=>count($items)]));
+    return count($items);
+  }catch(Throwable $e){ if(!AaProef::$aan)aaKvSet('gld_status',aaJsJson(['ok'=>false,'at'=>$now,'fout'=>mb_substr($e->getMessage(),0,80)])); throw $e; }
 }
 /** nieuws.js kiesStockFotos */
 function aaKiesStockFotos(int $now): int {
@@ -444,6 +460,7 @@ if(PHP_SAPI==='cli'&&realpath($_SERVER['SCRIPT_FILENAME']??'')===realpath(__FILE
     try{ foreach(aaSyncPolitie($now) as $id){ aaSchrijf("UPDATE nieuws SET notified = '1' WHERE id = ?",[$id]); $nieuws[]=$id; } }
     catch(Throwable $e){ if($modus!=='proef')aaKvSet('nieuws_politie_status',aaJsJson(['ok'=>false,'at'=>$now,'fout'=>$e->getMessage()])); AaProef::$rapport['_fout'][]='politie: '.$e->getMessage(); }
     try{ foreach(aaSync112($now) as $id){ aaSchrijf("UPDATE nieuws SET notified = '1' WHERE id = ?",[$id]); $nieuws[]=$id; } }catch(Throwable $e){ AaProef::$rapport['_fout'][]='112: '.$e->getMessage(); }
+    try{ aaSyncGld($now); }catch(Throwable $e){ AaProef::$rapport['_fout'][]='gld: '.$e->getMessage(); }
     aaBronnenPush($toPush,$nieuws);
     if($modus!=='proef'&&(int)gmdate('i')===7){ try{ aaBronnenHousekeeping(); }catch(Throwable $e){ error_log('[aa bronnen housekeeping] '.$e->getMessage()); } }
     $rapport=['modus'=>$modus,'at'=>aaIso(aaNow()),'at_ms'=>aaNow(),'duur_s'=>round((aaNow()-$now)/1000,1),'pushes_klaar'=>count($toPush),'nieuws_nieuw'=>count($nieuws)]+AaProef::$rapport;

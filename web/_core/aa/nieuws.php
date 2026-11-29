@@ -31,8 +31,17 @@ function aaParseHexPrefix(string $s): int { return preg_match('/^[0-9a-f]+/i',$s
 function aaKiesOpId(array $lijst, mixed $id): string { return $lijst[aaParseHexPrefix(substr((string)$id,2,8))%count($lijst)]; }
 function aaFoto112(array $row): string { $f=aaOr($row['stock_foto']??null)??aaKiesOpId(AA_FOTOS_112[$row['categorie']??'']??AA_FOTOS_112['algemeen'],$row['id']); return AA_IMG.$f.'.webp'.AA_IMG_V; }
 function aaStockFotos(): array { $o=[]; foreach(aaDb()->query("SELECT `key`, value FROM kv WHERE `key` LIKE 'nieuws_stock:%'") as $r)$o[substr($r['key'],13)]=$r['value']; return $o; }
+const AA_REGIO_BRON=['112nieuws'=>'112 Nieuws','gld'=>'Omroep Gelderland'];
+/** Photo from the source's own feed (112 Nieuws, Omroep Gelderland); null for everything else. */
+function aaBronFoto(array $row): ?string {
+  if(($row['soort']??'')!=='regionaal')return null;
+  $d=is_array($row['_data']??null)?$row['_data']:aaParse($row['data']??null,[]);
+  $u=is_array($d)?aaOr($d['afbeelding']??null):null;
+  return is_string($u)&&str_starts_with($u,'https://')?$u:null;
+}
 function aaAfbeeldingVoor(array $row, string $origin, array $stock): string {
   if(!empty($row['foto']))return $origin.'/v1/nieuws/foto/'.$row['foto'];
+  if($f=aaBronFoto($row))return $f;
   $live=!empty($row['is_liveblog']);
   if($row['soort']==='politie'){
     $cat=in_array($row['categorie'],AA_STOCK_CATEGORIEEN,true)?$row['categorie']:'algemeen';
@@ -54,7 +63,10 @@ function aaSamenvatting(array $row, string $origin, array $stock, bool $beheer=f
     'start'=>$row['soort']==='liveblog'?aaOr($row['start']??null,aaIso($at)):null,
     'status'=>aaOr($row['status']??null),'niveau'=>aaOr($row['niveau']??null),'categorie'=>aaOr($row['categorie']??null),
     'afbeelding'=>aaAfbeeldingVoor($row,$origin,$stock),'link'=>AA_SITE.$row['id'].'/','bron_url'=>aaOr($row['url']??null),
-    'waarschuwing'=>$row['soort']==='politie'?null:$row['ref'],'aantal'=>$row['aantal']??null,'liveblog'=>(bool)($row['is_liveblog']??false),'foto_bron'=>null];
+    'waarschuwing'=>$row['soort']==='politie'||$row['soort']==='regionaal'?null:$row['ref'],'aantal'=>$row['aantal']??null,'liveblog'=>(bool)($row['is_liveblog']??false),
+    'foto_bron'=>empty($row['foto'])&&aaBronFoto($row)?(AA_REGIO_BRON[$row['bron']]??null):null,
+    // Regional news opens the source's own article directly (in the app's web view).
+    'extern'=>$row['soort']==='regionaal'&&!empty($row['url']),'bron_naam'=>AA_REGIO_BRON[$row['bron']]??null];
   if($beheer)$o['hidden']=(bool)(int)$row['hidden'];
   return $o;
 }
@@ -69,7 +81,7 @@ function aaListNieuws(string $origin, mixed $soort=null, mixed $limit=null, mixe
   $stock=aaStockFotos(); $out=[];
   foreach($q->fetchAll() as $r){ $d=aaParse($r['data'],[]); if(!is_array($d))$d=[];
     $r['aantal']=$r['soort']==='liveblog'?count($d['berichten']??[])+(int)$r['n_updates']:(int)$r['n_updates'];
-    $r['start']=aaOr($d['start']??null); $out[]=aaSamenvatting($r,$origin,$stock,$beheer); }
+    $r['start']=aaOr($d['start']??null); $r['_data']=$d; $out[]=aaSamenvatting($r,$origin,$stock,$beheer); }
   return $out;
 }
 function aaGetNieuws(string $origin, string $id, bool $beheer=false): ?array {
@@ -85,9 +97,9 @@ function aaGetNieuws(string $origin, string $id, bool $beheer=false): ?array {
   $idx=array_keys($tijdlijn); usort($idx,fn($a,$b)=>((aaMs($tijdlijn[$b]['at'])??0)<=>(aaMs($tijdlijn[$a]['at'])??0))?:($a<=>$b));
   $tijdlijn=array_map(fn($i)=>$tijdlijn[$i],$idx);
   $laatste=(int)$row['at']; foreach($tijdlijn as $t)$laatste=max($laatste,aaMs($t['at'])??0);
-  $row['aantal']=count($tijdlijn); $row['laatste_update']=$laatste; $row['start']=aaOr($d['start']??null);
-  $bron=$row['soort']==='regionaal'?'112 Nieuws':($row['soort']==='politie'?'politie.nl':($row['soort']==='weer'?'KNMI':($row['bron']==='burgernet'?'Burgernet':($row['bron']==='vnog'?'VNOG':'Politie (AMBER Alert)'))));
-  return aaSamenvatting($row,$origin,aaStockFotos(),$beheer)+['alineas'=>$d['alineas']??[],'plaatsen'=>aaOr($d['plaatsen']??null),'tijdlijn'=>$tijdlijn,'weer'=>aaOr($d['weer']??null),'bron_naam'=>$bron];
+  $row['aantal']=count($tijdlijn); $row['laatste_update']=$laatste; $row['start']=aaOr($d['start']??null); $row['_data']=$d;
+  $bron=$row['soort']==='regionaal'?(AA_REGIO_BRON[$row['bron']]??'112 Nieuws'):($row['soort']==='politie'?'politie.nl':($row['soort']==='weer'?'KNMI':($row['bron']==='burgernet'?'Burgernet':($row['bron']==='vnog'?'VNOG':'Politie (AMBER Alert)'))));
+  return array_merge(aaSamenvatting($row,$origin,aaStockFotos(),$beheer),['alineas'=>$d['alineas']??[],'plaatsen'=>aaOr($d['plaatsen']??null),'tijdlijn'=>$tijdlijn,'weer'=>aaOr($d['weer']??null),'bron_naam'=>$bron]);
 }
 function aaFotoResponse(string $id): never {
   $q=aaDb()->prepare('SELECT mime, data FROM nieuws_fotos WHERE id = ?'); $q->execute([$id]); $r=$q->fetch();
