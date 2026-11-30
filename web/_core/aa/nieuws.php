@@ -31,7 +31,7 @@ function aaParseHexPrefix(string $s): int { return preg_match('/^[0-9a-f]+/i',$s
 function aaKiesOpId(array $lijst, mixed $id): string { return $lijst[aaParseHexPrefix(substr((string)$id,2,8))%count($lijst)]; }
 function aaFoto112(array $row): string { $f=aaOr($row['stock_foto']??null)??aaKiesOpId(AA_FOTOS_112[$row['categorie']??'']??AA_FOTOS_112['algemeen'],$row['id']); return AA_IMG.$f.'.webp'.AA_IMG_V; }
 function aaStockFotos(): array { $o=[]; foreach(aaDb()->query("SELECT `key`, value FROM kv WHERE `key` LIKE 'nieuws_stock:%'") as $r)$o[substr($r['key'],13)]=$r['value']; return $o; }
-const AA_REGIO_BRON=['112nieuws'=>'112 Nieuws','gld'=>'Omroep Gelderland'];
+const AA_REGIO_BRON=['112nieuws'=>'112 Nieuws','gld'=>'Omroep Gelderland','stentor'=>'De Stentor'];
 /** Photo from the source's own feed (112 Nieuws, Omroep Gelderland); null for everything else. */
 function aaBronFoto(array $row): ?string {
   if(($row['soort']??'')!=='regionaal')return null;

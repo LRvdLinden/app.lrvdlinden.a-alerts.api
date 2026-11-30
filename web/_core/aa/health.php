@@ -20,5 +20,5 @@ function aaHealth(): array {
     'apns'=>$call('aaApnsConfigured'),'fcm'=>$call('aaFcmConfigured'),'mapkit'=>$call('aaMapkitConfigured'),'weatherkit'=>$call('aaWeatherConfigured'),
     'mapsServer'=>$call('aaMapsServerConfigured'),'radar'=>$call('aaRadarConfigured'),
     'devices'=>(int)$db->query('SELECT COUNT(*) FROM devices WHERE enabled = 1')->fetchColumn(),
-    'waarschuwingen'=>$json('warnings_status'),'nieuws'=>$json('nieuws_politie_status'),'nieuws112'=>$json('n112_status'),'gld'=>$json('gld_status')];
+    'waarschuwingen'=>$json('warnings_status'),'nieuws'=>$json('nieuws_politie_status'),'nieuws112'=>$json('n112_status'),'gld'=>$json('gld_status'),'stentor'=>$json('stentor_status')];
 }

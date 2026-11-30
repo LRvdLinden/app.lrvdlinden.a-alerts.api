@@ -584,11 +584,29 @@ function aaParseGld(mixed $xml): array {
   }
   return $out;
 }
+/** De Stentor, 112-nieuws Apeldoorn (destentor.nl/112-nieuws-apeldoorn//rss.xml): every item with its photo (media:content). */
+function aaParseStentor(mixed $xml): array {
+  $out=[];
+  foreach(array_slice(preg_split('/<item>/i',(string)($xml??'')),1) as $deel){
+    $it=preg_split('/<\/item>/i',$deel)[0];
+    $titel=trim(aaDecodeEntities(aaTag($it,'title'))); $link=aaTag($it,'link');
+    if($titel===''||!preg_match('~^https://www\.destentor\.nl/~',$link))continue;
+    $intro=aaKorteIntro(aaTag($it,'description'));
+    $plaatsen=aaPlaatsenIn($titel."\n".$intro);
+    $plaats=null; foreach($plaatsen as $p)if($p!=='Apeldoorn'){$plaats=$p;break;} $plaats??=$plaatsen[0]??'Apeldoorn';
+    $foto=null;
+    if(preg_match('/<media:content[^>]*\burl="([^"]+)"/i',$it,$m)){ $u=html_entity_decode($m[1],ENT_QUOTES|ENT_HTML5);
+      if(preg_match('~^https://images\.destentor\.nl/[\w/=%.-]+$~',$u))$foto=$u; }
+    $out[]=['bronId'=>'stentor:'.(aaOr(aaTag($it,'guid'))??$link),'titel'=>$titel,'link'=>$link,'at'=>aaDateParse(aaTag($it,'pubDate'))??aaNow(),'plaats'=>$plaats,'plaatsen'=>$plaatsen?:['Apeldoorn'],
+      'intro'=>$intro,'afbeelding'=>$foto,'categorie'=>aaCategorieGld($titel.' '.$intro)];
+  }
+  return $out;
+}
 /** Same categories as 112 Nieuws (icon in the apps). */
 function aaCategorieGld(string $t): string {
   if(preg_match('/\b(traumaheli\w*|lifeliner|helikopter)\b/iu',$t))return 'traumaheli';
   if(preg_match('/\b(brand\w*|explosie|rook\w*)\b/iu',$t))return 'brand';
-  if(preg_match('/\b(aanrijding|ongeluk|ongeval|botsing|verkeer\w*|file|A1|A50)\b/iu',$t))return 'verkeer';
+  if(preg_match('/\b(aanrijding|ongeluk|ongeval|botsing|botst\w*|ramt|aangereden|verkeer\w*|file|A1|A50)\b/iu',$t))return 'verkeer';
   if(preg_match('/\b(ambulance|reanim\w*|gewond\w*|ziekenhuis)\b/iu',$t))return 'ambulance';
   if(preg_match('/\b(politie|aangehouden|arrestatie|steekpartij|schiet\w*|overval|inbra\w*|vermist\w*)\b/iu',$t))return 'politie';
   return 'algemeen';
