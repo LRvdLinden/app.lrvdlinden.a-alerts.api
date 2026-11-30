@@ -40,6 +40,29 @@ function aaJetTick(): int {
 }
 
 /**
+ * Dutch defence and the NATO AWACS worldwide: once a minute the list of all military aircraft (/v2/mil), kept in kv
+ * "defensie_wereld" in the /v1/lucht format; /v1/lucht adds them (aaDefensieWereldToestellen).
+ */
+function aaDefensieWereldTick(): int {
+  require_once __DIR__ . '/lucht.php';
+  if (aaNow() - (int)(aaKvGet('defensie_wereld_at') ?? 0) < 55000) return 0;
+  aaKvSet('defensie_wereld_at', (string)aaNow());
+  [$body, $bron, $code] = aaAdsbMil();
+  if (!is_array($body)) { aaKvSet('defensie_wereld_fout', aaJson(['at' => aaIso(aaNow()), 'bron' => $bron, 'http' => $code])); return 0; }
+  $now = (int)$body['now'];
+  $lijst = array_values(array_filter(aaLuchtLijst($body['ac'], $now, [], []), fn($t) => $t['soort'] === 'navo' || ($t['soort'] === 'defensie' && aaIsNederlands($t['hex']))));
+  foreach ($lijst as &$t) { $t['wereldwijd'] = true; } unset($t);
+  aaKvSet('defensie_wereld', aaJson(['at' => aaNow(), 'bron' => $bron, 'toestellen' => $lijst]));
+  return count($lijst);
+}
+/** The worldwide defence aircraft of the last minute and a half (empty when the feed is older). */
+function aaDefensieWereldToestellen(): array {
+  $d = aaParse(aaKvGet('defensie_wereld'), null);
+  if (!is_array($d) || aaNow() - (int)($d['at'] ?? 0) > 150000) return [];
+  return array_values(array_filter($d['toestellen'] ?? [], fn($t) => aaNow() - (aaMs($t['gezien'] ?? null) ?? 0) < 180000));
+}
+
+/**
  * The jets as /v1/lucht aircraft, worldwide, last known position of the past 10 minutes, same fields as the other aircraft.
  * PH-GOV is always in /v1/lucht (also for A-Alerts itself); Max only with ?bijzonder=1 (112Heli), never on the A-Alerts map.
  */

@@ -12,7 +12,7 @@ function aaRouteLucht(string $path): void {
     if($method==='GET'&&$path==='/v1/helikopters'){ require_once __DIR__.'/heli-lib.php'; aaReply(200,aaHelikoptersAntwoord(),['Cache-Control'=>'public, max-age=10']); }
     if($method==='GET'&&$path==='/v1/lucht'){ require_once __DIR__.'/heli-lib.php'; $a=aaLuchtAntwoord();
       // PH-GOV worldwide from jet_posities (replaces the Dutch-only record when newer); Max (PH-UTL) only with ?bijzonder=1 (112Heli).
-      try{ require_once __DIR__.'/jet.php'; $j=aaJetToestellen(($_GET['bijzonder']??'')==='1');
+      try{ require_once __DIR__.'/jet.php'; $j=array_merge(aaJetToestellen(($_GET['bijzonder']??'')==='1'),aaDefensieWereldToestellen());
         foreach($j as $jt){ $oud=null; foreach($a['toestellen'] as $i=>$t)if(($t['hex']??'')===$jt['hex']||($t['registratie']??'')===$jt['registratie'])$oud=$i;
           if($oud===null)$a['toestellen'][]=$jt; elseif((aaMs($a['toestellen'][$oud]['gezien']??null)??0)<(aaMs($jt['gezien'])??0))$a['toestellen'][$oud]=$jt; }
       }catch(Throwable $e){ error_log('[aa jet] '.$e->getMessage()); }

@@ -80,6 +80,9 @@ function aaLuchtSoort(array $ac, array $learned): ?array {
   $reg=$bron!==''?$bron:(AA_KUSTWACHT_HEX[$hex]??''); $type=strtoupper(trim((string)($ac['t']??''))); $owner=($ac['ownOp']??'').' '.($ac['desc']??'');
   $isHeli=in_array($type,AA_LUCHT_HELI,true)||($ac['category']??null)==='A7'; $anders=$reg!==$bron?['registratie'=>$reg]:[];
   $fl=strtoupper(trim((string)($ac['flight']??'')));
+  // NATO AWACS (E-3A, Geilenkirchen, registered in Luxembourg LX-N…, Mode-S 4D03C0-4D03CF): shown worldwide like the Dutch defence.
+  if(in_array($type,['E3TF','E3CF','E3A','E3'],true)||preg_match('/^4d03c[0-9a-f]$/',$hex)||str_starts_with($reg,'LX-N'))
+    return ['soort'=>'navo','icoon'=>'awacs','naam'=>trim('NAVO AWACS '.$reg)]+$anders;
   if(isset(AA_KUSTWACHT[$reg]))return ['soort'=>'kustwacht','icoon'=>AA_KUSTWACHT[$reg],'naam'=>'Kustwacht '.$reg]+$anders;
   if(preg_match('/^NCG\d{1,3}$/',$fl))return ['soort'=>'kustwacht','icoon'=>$isHeli?'kustwacht_aw189':'kustwacht_dash8','naam'=>'Kustwacht '.($reg?:trim((string)$ac['flight']))]+$anders;
   if($reg==='PH-GOV')return ['soort'=>'regering','icoon'=>'phgov','naam'=>'Regeringsvliegtuig PH-GOV'];
@@ -100,8 +103,9 @@ function aaLuchtLijst(array $list, int $now, array $overslaan, array $learned): 
   $out=[];
   foreach($list as $ac){ if(!is_array($ac))continue; $hex=strtolower(trim((string)($ac['hex']??''))); $p=aaPositie($ac);
     if($hex===''||isset($overslaan[$hex])||in_array($hex,AA_NOOIT_TONEN,true)||!$p)continue; $s=aaLuchtSoort($ac,$learned); if(!$s)continue;
-    $off=$s['soort']==='kustwacht';
-    if($p['lat']<($off?50.3:50.7)||$p['lat']>($off?56.2:53.7)||$p['lon']<($off?-0.5:3.1)||$p['lon']>($off?8.3:7.3))continue;
+    // Dutch defence and the NATO AWACS: everywhere (also the worldwide /v2/mil feed, aaDefensieWereld); the coastguard over the North Sea; the rest above the Netherlands.
+    $overal=$s['soort']==='navo'||($s['soort']==='defensie'&&aaIsNederlands($hex)); $off=$s['soort']==='kustwacht';
+    if(!$overal&&($p['lat']<($off?50.3:50.7)||$p['lat']>($off?56.2:53.7)||$p['lon']<($off?-0.5:3.1)||$p['lon']>($off?8.3:7.3)))continue;
     $reg=$s['registratie']??aaOr($ac['r']??null); unset($s['registratie']);
     $out[$hex]=['id'=>'lucht-'.$hex]+$s+['callsign'=>trim((string)($ac['flight']??''))?:null,'registratie'=>$reg,'type'=>aaOr($ac['t']??null),'hex'=>$hex,'lat'=>$p['lat'],'lon'=>$p['lon'],
       'koers'=>aaRond($ac['track']??null)??aaRond($ac['true_heading']??null),'hoogte_ft'=>aaRond($ac['alt_baro']??null),'op_grond'=>($ac['alt_baro']??null)==='ground',
