@@ -93,7 +93,7 @@ function aaLuchtSoort(array $ac, array $learned): ?array {
   $n=preg_match('/^4805[0-9a-f]{2}$/',$hex)?hexdec($hex)-0x480500:0;
   if($n>=1&&$n<=0x5f){ $f=sprintf('F-%03d',$n+1); return ['soort'=>'defensie','icoon'=>'f35','naam'=>'F-35 '.$f]+($bron===''?['registratie'=>$f]:[]); }
   // The MQ-9 Reaper (drone, Leeuwarden) counts as defence even without the military flag in the database.
-  if(((int)($ac['dbFlags']??0)&1||preg_match('/^NAF\d/',$fl)||(($AA_REAPER=AA_LUCHT_TYPES[$type][0]??'')==='reaper'))&&aaIsNederlands($hex)){
+  if(((int)($ac['dbFlags']??0)&1||preg_match('/^NAF\d/',$fl)||(AA_LUCHT_TYPES[$type][0]??'')==='reaper')&&aaIsNederlands($hex)){
     [$icoon,$typeNaam]=AA_LUCHT_TYPES[$type]??[in_array($type,AA_JAGERS,true)?'f35':($isHeli?'heli':'vliegtuig'),AA_LUCHT_NAMEN[$type]??$type];
     $naam=trim("$typeNaam $reg")?:(trim((string)($ac['flight']??''))?:'Militair toestel');
     return ['soort'=>'defensie','icoon'=>$icoon,'naam'=>$naam];
