@@ -82,7 +82,54 @@ function aaListNieuws(string $origin, mixed $soort=null, mixed $limit=null, mixe
   foreach($q->fetchAll() as $r){ $d=aaParse($r['data'],[]); if(!is_array($d))$d=[];
     $r['aantal']=$r['soort']==='liveblog'?count($d['berichten']??[])+(int)$r['n_updates']:(int)$r['n_updates'];
     $r['start']=aaOr($d['start']??null); $r['_data']=$d; $out[]=aaSamenvatting($r,$origin,$stock,$beheer); }
-  return $out;
+  return $beheer?$out:aaNieuwsSamenvoegen($out);
+}
+
+/**
+ * Regional news about the same incident from several sources (112 Nieuws, De Stentor, Omroep Gelderland) becomes one item:
+ * the source with the highest priority leads, the others go into "ook" (title, source, link), so the apps show "Ook bij …".
+ * Same incident = same place, and the same kind of incident within 3 hours, or within 8 hours the same street or enough of the same words.
+ */
+const AA_REGIO_VOORRANG=['112nieuws'=>0,'stentor'=>1,'gld'=>2];
+function aaNieuwsWoorden(array $x): array {
+  static $stop=['deze','door','voor','naar','zijn','werd','worden','wordt','heeft','hebben','meer','maar','over','onder','tegen','tussen','omdat','nadat','waar','waarbij','toen',
+    'zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag','ochtend','middag','avond','nacht','einde','gekomen','actie','meldt','volgens','inmiddels','nog','niet',
+    'apeldoorn','gemeente','twee','drie','vier','mensen','persoon','personen','bewoner','bewoners','ter','plaatse','sprake'];
+  $t=mb_strtolower(($x['titel']??'').' '.($x['intro']??''));
+  preg_match_all('/[\p{L}]{4,}/u',$t,$m);
+  return array_values(array_unique(array_diff($m[0],$stop)));
+}
+function aaNieuwsZelfde(array $a, array $b): bool {
+  if(($a['plaats']??'')!==($b['plaats']??''))return false;
+  if(abs(strtotime((string)$a['at'])-strtotime((string)$b['at']))>8*3600)return false;
+  // Same kind of incident (fire, traffic, ...) in the same place within 3 hours: almost always the same one.
+  $cat=$a['categorie']??'algemeen';
+  if($cat!=='algemeen'&&$cat===($b['categorie']??'')&&abs(strtotime((string)$a['at'])-strtotime((string)$b['at']))<=3*3600)return true;
+  $wa=aaNieuwsWoorden($a); $wb=aaNieuwsWoorden($b);
+  $straat='/(straat|weg|laan|plein|singel|dreef|kade|pad|steeg|park|hof|allee|veld|dijk)$/u';
+  foreach(array_intersect($wa,$wb) as $w)if(mb_strlen($w)>=7&&preg_match($straat,$w))return true;
+  if(!$wa||!$wb)return false;
+  $sim=count(array_intersect($wa,$wb))/count(array_unique(array_merge($wa,$wb)));
+  return $sim>=0.22||($sim>=0.12&&($a['categorie']??'')===($b['categorie']??'')&&($a['categorie']??'algemeen')!=='algemeen');
+}
+function aaNieuwsSamenvoegen(array $lijst): array {
+  $uit=[];
+  foreach($lijst as $x){
+    if(($x['soort']??'')!=='regionaal'){ $uit[]=$x; continue; }
+    $hit=null;
+    foreach($uit as $i=>$g){ if(($g['soort']??'')!=='regionaal')continue;
+      foreach(array_merge([$g],$g['_leden']??[]) as $lid)if(aaNieuwsZelfde($lid,$x)){$hit=$i;break 2;} }
+    if($hit===null){ $x['_leden']=[]; $uit[]=$x; continue; }
+    $g=$uit[$hit];
+    if((AA_REGIO_VOORRANG[$x['bron']]??9)<(AA_REGIO_VOORRANG[$g['bron']]??9)){ $x['_leden']=array_merge($g['_leden'],[array_diff_key($g,['_leden'=>1])]); $uit[$hit]=$x; }
+    else $uit[$hit]['_leden'][]=$x;
+  }
+  foreach($uit as &$g){
+    if(!array_key_exists('_leden',$g))continue;
+    $g['ook']=array_map(fn($l)=>['id'=>$l['id'],'bron'=>$l['bron'],'bron_naam'=>$l['bron_naam']??null,'titel'=>$l['titel'],'bron_url'=>$l['bron_url']??null,'at'=>$l['at']],$g['_leden']);
+    unset($g['_leden']);
+  }
+  return $uit;
 }
 function aaGetNieuws(string $origin, string $id, bool $beheer=false): ?array {
   $q=aaDb()->prepare(AA_NIEUWS_LIST_SQL.' WHERE n.id = ?'); $q->execute([$id]); $row=$q->fetch();
