@@ -72,7 +72,7 @@ function aaSamenvatting(array $row, string $origin, array $stock, bool $beheer=f
 }
 function aaListNieuws(string $origin, mixed $soort=null, mixed $limit=null, mixed $before=null, bool $beheer=false): array {
   $lim=min(max((int)(is_numeric($limit)?$limit:0)?:40,1),100);
-  $where=[$beheer?'1=1':'n.hidden = 0']; $args=[];
+  $where=[$beheer?'1=1':'n.hidden = 0',"n.bron NOT IN ('gld','stentor')"]; $args=[];
   if($soort==='liveblog'&&!$beheer)$where[]='EXISTS (SELECT 1 FROM nieuws_liveblog lb WHERE lb.id = n.id)';
   elseif(in_array($soort,AA_NIEUWS_SOORTEN,true)){$where[]='n.soort = ?';$args[]=$soort;}
   $sort='GREATEST(n.at, COALESCE((SELECT MAX(at) FROM nieuws_updates u WHERE u.nieuws_id = n.id), 0))';

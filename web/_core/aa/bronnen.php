@@ -386,11 +386,8 @@ function aaSync112(int $now): array {
   if(!AaProef::$aan)aaKvSet('n112_status',aaJsJson($status));
   return array_values(array_unique($nieuw));
 }
-/** Regional news feeds without push (112 Nieuws already reports the same incidents): Omroep Gelderland and De Stentor, every 5 minutes. */
-const AA_REGIO_FEEDS=[
-  'gld'=>['https://www.gld.nl/rss/apeldoorn.xml','aaParseGld'],
-  'stentor'=>['https://www.destentor.nl/112-nieuws-apeldoorn//rss.xml','aaParseStentor'],
-];
+/** Extra regional news feeds without push (none at the moment), every 5 minutes. */
+const AA_REGIO_FEEDS=[];   // Omroep Gelderland and De Stentor were tried and removed again (30-11-2026); only 112 Nieuws stays.
 function aaSyncRegioFeed(string $bron, int $now): int {
   [$url,$parse]=AA_REGIO_FEEDS[$bron];
   if(!AaProef::$aan&&$now-(int)(aaKvGet($bron.'_at')??0)<5*60000)return 0;
