@@ -55,6 +55,7 @@ function docsLiveFetch(string $endpoint):array {
         CURLOPT_RETURNTRANSFER=>false,
         CURLOPT_HTTPHEADER=>[
             'Authorization: Bearer '.$token,
+            ...(function(){ require_once __DIR__.'/aa/toegang.php'; return setting('AALERTS_KEY')!==''?['X-AAlerts-Token: '.aaTokenMaak('a')]:[]; })(),
             'Accept: application/json',
             'User-Agent: A-Alerts-Docs-Viewer/1.0',
         ],

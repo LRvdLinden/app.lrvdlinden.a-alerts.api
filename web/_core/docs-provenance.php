@@ -23,8 +23,8 @@ function docsSourceIds(array $endpoint): array {
  if(str_contains($path,'/veiligheidsregio'))return ['vnog','site','mysql'];
  if(str_contains($path,'/locaties'))return ['site','mysql'];
  if(str_contains($path,'/devices')||str_contains($path,'/push')||str_contains($path,'/toestel'))return ['apns','fcm','mysql'];
- if(str_contains($path,'/status')||str_contains($path,'/health')||$path==='/')return ['mysql','worker','p2000','koyeb_p2000'];
- if(str_contains($path,'/bronnen')||str_contains($path,'/vergelijk'))return ['mysql','worker'];
+ if(str_contains($path,'/status')||str_contains($path,'/health')||$path==='/')return ['mysql','p2000','koyeb_p2000'];
+ if(str_contains($path,'/bronnen'))return ['mysql'];
  if($group==='Registratie & push')return ['site','apns','fcm','mysql'];
  if($group==='Beheer')return ['site','mysql'];
  return ['site','mysql'];
