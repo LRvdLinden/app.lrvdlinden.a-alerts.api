@@ -85,7 +85,11 @@ function aaLuchtSoort(array $ac, array $learned): ?array {
   if($reg==='PH-GOV')return ['soort'=>'regering','icoon'=>'phgov','naam'=>'Regeringsvliegtuig PH-GOV'];
   if(str_starts_with($reg,'PH-')&&preg_match('/KUSTWACHT|COAST\s?GUARD/i',$owner))return ['soort'=>'kustwacht','icoon'=>$isHeli?'kustwacht_aw189':'kustwacht_dash8','naam'=>'Kustwacht '.$reg];
   if(in_array($reg,AA_KMAR,true)||preg_match('/MARECHAUSSEE/i',$owner))return ['soort'=>'kmar','icoon'=>'kmar','naam'=>trim('Marechaussee '.$reg)];
-  if(((int)($ac['dbFlags']??0)&1)&&aaIsNederlands($hex)){
+  // Dutch F-35s (Koninklijke Luchtmacht): Mode-S block 480501 and on, F-002 = 480501, F-021 = 480514 (registration number = hex - 0x480500 + 1).
+  // They usually fly without ADS-B position; when one does send it (or is seen via MLAT) it is now recognised even without the military flag in the database.
+  $n=preg_match('/^4805[0-9a-f]{2}$/',$hex)?hexdec($hex)-0x480500:0;
+  if($n>=1&&$n<=0x5f){ $f=sprintf('F-%03d',$n+1); return ['soort'=>'defensie','icoon'=>'f35','naam'=>'F-35 '.$f]+($bron===''?['registratie'=>$f]:[]); }
+  if(((int)($ac['dbFlags']??0)&1||preg_match('/^NAF\d/',$fl))&&aaIsNederlands($hex)){
     [$icoon,$typeNaam]=AA_LUCHT_TYPES[$type]??[in_array($type,AA_JAGERS,true)?'f35':($isHeli?'heli':'vliegtuig'),AA_LUCHT_NAMEN[$type]??$type];
     $naam=trim("$typeNaam $reg")?:(trim((string)($ac['flight']??''))?:'Militair toestel');
     return ['soort'=>'defensie','icoon'=>$icoon,'naam'=>$naam];
