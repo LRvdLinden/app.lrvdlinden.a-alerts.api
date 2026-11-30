@@ -98,8 +98,9 @@ function aaLuchtSoort(array $ac, array $learned): ?array {
   // They usually fly without ADS-B position; when one does send it (or is seen via MLAT) it is now recognised even without the military flag in the database.
   $n=preg_match('/^4805[0-9a-f]{2}$/',$hex)?hexdec($hex)-0x480500:0;
   if($n>=1&&$n<=0x5f){ $f=sprintf('F-%03d',$n+1); return ['soort'=>'defensie','icoon'=>'f35','naam'=>'F-35 '.$f]+($bron===''?['registratie'=>$f]:[]); }
-  // The MQ-9 Reaper (drone, Leeuwarden) counts as defence even without the military flag in the database.
-  if(((int)($ac['dbFlags']??0)&1||preg_match('/^NAF\d/',$fl)||(AA_LUCHT_TYPES[$type][0]??'')==='reaper')&&aaIsNederlands($hex)){
+  // The MQ-9 Reaper (drone, Leeuwarden) and the C-390 count as defence even without the military flag in the database (no civil ones in NL;
+  // Gulfstreams, A330s and H225s also fly as civil PH- aircraft, so those need the flag).
+  if(((int)($ac['dbFlags']??0)&1||preg_match('/^NAF\d/',$fl)||in_array(AA_LUCHT_TYPES[$type][0]??'',['reaper','c390'],true))&&aaIsNederlands($hex)){
     [$icoon,$typeNaam]=AA_LUCHT_TYPES[$type]??[in_array($type,AA_JAGERS,true)?'f35':($isHeli?'heli':'vliegtuig'),AA_LUCHT_NAMEN[$type]??$type];
     $naam=trim("$typeNaam $reg")?:(trim((string)($ac['flight']??''))?:'Militair toestel');
     // The A330 MRTT tankers of the NATO Multinational MRTT Fleet are registered in the Netherlands (T-0xx).
