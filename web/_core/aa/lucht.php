@@ -27,7 +27,7 @@ const AA_HELIS=[
 const AA_HELI_TYPES=['EC35','EC45','A139','H135','H145','EC30','A169','H160'];
 const AA_AIRCRAFT_HOLD_MS=90000, AA_AIRCRAFT_STALE_MS=60000;
 const AA_LUCHT_TYPES=['H47'=>['chinook','Chinook'],'H64'=>['apache','Apache'],'AS32'=>['cougar','Cougar'],'AS3B'=>['cougar','Cougar'],'NH90'=>['nh90','NH90'],
-  'F35'=>['f35','F-35'],'F16'=>['f35','F-16'],'C130'=>['hercules','Hercules'],'C30J'=>['hercules','Hercules'],'A400'=>['hercules','A400M'],'PC7'=>['les','Pilatus PC-7'],'PC21'=>['les','Pilatus PC-21']];
+  'F35'=>['f35','F-35'],'F16'=>['f35','F-16'],'C130'=>['hercules','Hercules'],'C30J'=>['hercules','Hercules'],'A400'=>['hercules','A400M'],'PC7'=>['les','Pilatus PC-7'],'Q9'=>['reaper','MQ-9 Reaper'],'MQ9'=>['reaper','MQ-9 Reaper'],'MQ9B'=>['reaper','MQ-9B Reaper'],'PC21'=>['les','Pilatus PC-21']];
 const AA_KUSTWACHT=['PH-CGD'=>'kustwacht_dash8','PH-CGE'=>'kustwacht_dash8','C-FCGE'=>'kustwacht_dash8','PH-NCG'=>'kustwacht_aw189','PH-SAR'=>'kustwacht_aw189','PH-RSQ'=>'kustwacht_aw189','PH-BSR'=>'kustwacht_aw189'];
 const AA_KUSTWACHT_HEX=['486449'=>'PH-SAR','48644b'=>'PH-NCG'];
 const AA_KMAR=['D-IAMT','D-IBMT'];
@@ -92,7 +92,8 @@ function aaLuchtSoort(array $ac, array $learned): ?array {
   // They usually fly without ADS-B position; when one does send it (or is seen via MLAT) it is now recognised even without the military flag in the database.
   $n=preg_match('/^4805[0-9a-f]{2}$/',$hex)?hexdec($hex)-0x480500:0;
   if($n>=1&&$n<=0x5f){ $f=sprintf('F-%03d',$n+1); return ['soort'=>'defensie','icoon'=>'f35','naam'=>'F-35 '.$f]+($bron===''?['registratie'=>$f]:[]); }
-  if(((int)($ac['dbFlags']??0)&1||preg_match('/^NAF\d/',$fl))&&aaIsNederlands($hex)){
+  // The MQ-9 Reaper (drone, Leeuwarden) counts as defence even without the military flag in the database.
+  if(((int)($ac['dbFlags']??0)&1||preg_match('/^NAF\d/',$fl)||(($AA_REAPER=AA_LUCHT_TYPES[$type][0]??'')==='reaper'))&&aaIsNederlands($hex)){
     [$icoon,$typeNaam]=AA_LUCHT_TYPES[$type]??[in_array($type,AA_JAGERS,true)?'f35':($isHeli?'heli':'vliegtuig'),AA_LUCHT_NAMEN[$type]??$type];
     $naam=trim("$typeNaam $reg")?:(trim((string)($ac['flight']??''))?:'Militair toestel');
     return ['soort'=>'defensie','icoon'=>$icoon,'naam'=>$naam];
