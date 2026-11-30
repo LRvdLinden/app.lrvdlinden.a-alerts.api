@@ -70,12 +70,16 @@ function aaSamenvatting(array $row, string $origin, array $stock, bool $beheer=f
   if($beheer)$o['hidden']=(bool)(int)$row['hidden'];
   return $o;
 }
+/** News is shown for 7 days (apps, website, share pages); the beheer still sees everything. */
+const AA_NIEUWS_DAGEN=7;
 function aaListNieuws(string $origin, mixed $soort=null, mixed $limit=null, mixed $before=null, bool $beheer=false): array {
   $lim=min(max((int)(is_numeric($limit)?$limit:0)?:40,1),100);
   $where=[$beheer?'1=1':'n.hidden = 0',"n.bron NOT IN ('gld','stentor')"]; $args=[];
   if($soort==='liveblog'&&!$beheer)$where[]='EXISTS (SELECT 1 FROM nieuws_liveblog lb WHERE lb.id = n.id)';
   elseif(in_array($soort,AA_NIEUWS_SOORTEN,true)){$where[]='n.soort = ?';$args[]=$soort;}
   $sort='GREATEST(n.at, COALESCE((SELECT MAX(at) FROM nieuws_updates u WHERE u.nieuws_id = n.id), 0))';
+  // Only news of the last 7 days (counted from the last update, so a liveblog that is still being added to stays).
+  if(!$beheer){$where[]="$sort >= ?";$args[]=aaNow()-AA_NIEUWS_DAGEN*86400000;}
   if($before!==null&&$before!==''){$where[]="$sort < ?";$args[]=aaMs($before)??0;}
   $q=aaDb()->prepare(AA_NIEUWS_LIST_SQL.' WHERE '.implode(' AND ',$where)." ORDER BY $sort DESC, n.created_at DESC LIMIT $lim"); $q->execute($args);
   $stock=aaStockFotos(); $out=[];
@@ -134,6 +138,8 @@ function aaNieuwsSamenvoegen(array $lijst): array {
 function aaGetNieuws(string $origin, string $id, bool $beheer=false): ?array {
   $q=aaDb()->prepare(AA_NIEUWS_LIST_SQL.' WHERE n.id = ?'); $q->execute([$id]); $row=$q->fetch();
   if(!$row||((int)$row['hidden']&&!$beheer))return null;
+  if(!$beheer){ $q=aaDb()->prepare('SELECT MAX(at) FROM nieuws_updates WHERE nieuws_id = ?'); $q->execute([$id]);
+    if(max((int)$row['at'],(int)$q->fetchColumn())<aaNow()-AA_NIEUWS_DAGEN*86400000)return null; }
   $d=aaParse($row['data'],[]); if(!is_array($d))$d=[];
   $u=aaDb()->prepare('SELECT * FROM nieuws_updates WHERE nieuws_id = ? ORDER BY at DESC'); $u->execute([$id]);
   $eigen=array_map(fn($x)=>['id'=>(int)$x['id'],'at'=>aaIso((int)$x['at']),'soort'=>'aanvulling','door'=>'a-alerts','titel'=>aaOr($x['titel']??null),'tekst'=>(string)($x['tekst']??''),
