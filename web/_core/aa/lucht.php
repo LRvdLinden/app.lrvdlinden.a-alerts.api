@@ -27,7 +27,8 @@ const AA_HELIS=[
 const AA_HELI_TYPES=['EC35','EC45','A139','H135','H145','EC30','A169','H160'];
 const AA_AIRCRAFT_HOLD_MS=90000, AA_AIRCRAFT_STALE_MS=60000;
 const AA_LUCHT_TYPES=['H47'=>['chinook','Chinook'],'H64'=>['apache','Apache'],'AS32'=>['cougar','Cougar'],'AS3B'=>['cougar','Cougar'],'NH90'=>['nh90','NH90'],
-  'F35'=>['f35','F-35'],'F16'=>['f35','F-16'],'C130'=>['hercules','Hercules'],'C30J'=>['hercules','Hercules'],'A400'=>['hercules','A400M'],'PC7'=>['les','Pilatus PC-7'],'Q9'=>['reaper','MQ-9 Reaper'],'MQ9'=>['reaper','MQ-9 Reaper'],'MQ9B'=>['reaper','MQ-9B Reaper'],'PC21'=>['les','Pilatus PC-21']];
+  'F35'=>['f35','F-35'],'F16'=>['f35','F-16'],'C130'=>['hercules','Hercules'],'C30J'=>['hercules','Hercules'],'A400'=>['hercules','A400M'],'PC7'=>['les','Pilatus PC-7'],'Q9'=>['reaper','MQ-9 Reaper'],'MQ9'=>['reaper','MQ-9 Reaper'],'MQ9B'=>['reaper','MQ-9B Reaper'],
+  'GLF6'=>['gulfstream','Gulfstream G650'],'E390'=>['c390','C-390'],'C390'=>['c390','C-390'],'EC25'=>['caracal','Caracal'],'H225'=>['caracal','Caracal'],'A332'=>['tanker','A330 MRTT'],'A333'=>['tanker','A330 MRTT'],'PC21'=>['les','Pilatus PC-21']];
 const AA_KUSTWACHT=['PH-CGD'=>'kustwacht_dash8','PH-CGE'=>'kustwacht_dash8','C-FCGE'=>'kustwacht_dash8','PH-NCG'=>'kustwacht_aw189','PH-SAR'=>'kustwacht_aw189','PH-RSQ'=>'kustwacht_aw189','PH-BSR'=>'kustwacht_aw189'];
 const AA_KUSTWACHT_HEX=['486449'=>'PH-SAR','48644b'=>'PH-NCG'];
 const AA_KMAR=['D-IAMT','D-IBMT'];
@@ -83,6 +84,11 @@ function aaLuchtSoort(array $ac, array $learned): ?array {
   // NATO AWACS (E-3A, Geilenkirchen, registered in Luxembourg LX-N…, Mode-S 4D03C0-4D03CF): shown worldwide like the Dutch defence.
   if(in_array($type,['E3TF','E3CF','E3A','E3'],true)||preg_match('/^4d03c[0-9a-f]$/',$hex)||str_starts_with($reg,'LX-N'))
     return ['soort'=>'navo','icoon'=>'awacs','naam'=>trim('NAVO AWACS '.$reg)]+$anders;
+  // NATO Strategic Airlift Capability: the three C-17s of Pápa (Hungarian Mode-S block 470000-477FFF).
+  $n=preg_match('/^[0-9a-f]{6}$/',$hex)?hexdec($hex):-1;
+  if($type==='C17'&&$n>=0x470000&&$n<=0x477fff)return ['soort'=>'navo','icoon'=>'c17','naam'=>trim('NAVO C-17 (SAC) '.$reg)]+$anders;
+  // NATO Alliance Ground Surveillance: RQ-4D Phoenix from Sigonella (not the American Global Hawks, Mode-S A00000-AFFFFF).
+  if(in_array($type,['Q4','RQ4','GLHK'],true)&&!($n>=0xa00000&&$n<=0xafffff))return ['soort'=>'navo','icoon'=>'rq4','naam'=>trim('NAVO RQ-4D Phoenix (AGS) '.$reg)]+$anders;
   if(isset(AA_KUSTWACHT[$reg]))return ['soort'=>'kustwacht','icoon'=>AA_KUSTWACHT[$reg],'naam'=>'Kustwacht '.$reg]+$anders;
   if(preg_match('/^NCG\d{1,3}$/',$fl))return ['soort'=>'kustwacht','icoon'=>$isHeli?'kustwacht_aw189':'kustwacht_dash8','naam'=>'Kustwacht '.($reg?:trim((string)$ac['flight']))]+$anders;
   if($reg==='PH-GOV')return ['soort'=>'regering','icoon'=>'phgov','naam'=>'Regeringsvliegtuig PH-GOV'];
@@ -96,6 +102,8 @@ function aaLuchtSoort(array $ac, array $learned): ?array {
   if(((int)($ac['dbFlags']??0)&1||preg_match('/^NAF\d/',$fl)||(AA_LUCHT_TYPES[$type][0]??'')==='reaper')&&aaIsNederlands($hex)){
     [$icoon,$typeNaam]=AA_LUCHT_TYPES[$type]??[in_array($type,AA_JAGERS,true)?'f35':($isHeli?'heli':'vliegtuig'),AA_LUCHT_NAMEN[$type]??$type];
     $naam=trim("$typeNaam $reg")?:(trim((string)($ac['flight']??''))?:'Militair toestel');
+    // The A330 MRTT tankers of the NATO Multinational MRTT Fleet are registered in the Netherlands (T-0xx).
+    if($icoon==='tanker')return ['soort'=>'navo','icoon'=>'tanker','naam'=>trim('NAVO MMF-tanker '.$reg)];
     return ['soort'=>'defensie','icoon'=>$icoon,'naam'=>$naam];
   }
   return $hex!==''&&isset($learned[$hex])?$learned[$hex]:null;
