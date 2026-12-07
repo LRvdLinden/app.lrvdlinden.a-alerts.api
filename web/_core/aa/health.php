@@ -22,5 +22,6 @@ function aaHealth(): array {
     'devices'=>(int)$db->query('SELECT COUNT(*) FROM devices WHERE enabled = 1')->fetchColumn(),
     'androidUpdate'=>(function()use($json){ $l=$json('android_update_laatst'); $b=($v=aaKvGet('android_update_gepusht'))?$json('broadcast:android:'.$v):null;
       return ['gepusht'=>$v,'ontvangers'=>$b['ontvangers']??null,'laatsteCheck'=>$l['at']??null,'fout'=>$l['fout']??null]; })(),
+    'appleUpdate'=>(function()use($json){ $o=[]; foreach(['ios','macos'] as $pf){ $v=aaKvGet("apple_update_gepusht:$pf"); $o[$pf]=$v; } $l=$json('apple_update_laatst'); $o['laatsteCheck']=$l['at']??null; return $o; })(),
     'waarschuwingen'=>$json('warnings_status'),'nieuws'=>$json('nieuws_politie_status'),'nieuws112'=>$json('n112_status')];
 }

@@ -50,3 +50,49 @@ function aaAndroidUpdateCheck(int $now): array {
   aaKvSet('android_update_gepusht',$versie);
   return ['check'=>true,'nieuw'=>true,'versie'=>$versie,'build'=>$build,'toestellen'=>count($tokens)];
 }
+
+/**
+ * New version in the App Store, per platform: a-alerts.nl/downloads/apple.json ({ios, macos}, written by the workflow
+ * "App Store-versie" as soon as App Store Connect says "Ready for Distribution"). One push to the iPhones/iPads (ios)
+ * or the Macs (macos) on an older build; tap opens the App Store. The first version seen per platform is only noted,
+ * no push, so switching this on does not send the version that was already live.
+ */
+const AA_APPLE_JSON='https://a-alerts.nl/downloads/apple.json';
+function aaAppleUpdateTick(int $now): array {
+  $last=(int)(aaKvGet('apple_update_check')??0);
+  if($now-$last<10*60000)return ['check'=>false];
+  aaKvSet('apple_update_check',(string)$now);
+  $ch=curl_init(AA_APPLE_JSON.'?t='.$now);
+  curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_FOLLOWLOCATION=>true,CURLOPT_TIMEOUT=>15,CURLOPT_USERAGENT=>'A-Alerts apple-update']);
+  $body=curl_exec($ch); $st=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE); curl_close($ch);
+  if($st===404)return ['check'=>true,'nieuw'=>false];
+  if($st!==200)return ['check'=>true,'fout'=>'apple.json HTTP '.$st];
+  $info=json_decode((string)$body,true); if(!is_array($info))return ['check'=>true,'fout'=>'apple.json onleesbaar'];
+  $uit=['check'=>true];
+  foreach(['ios'=>'iPhone en iPad','macos'=>'Mac'] as $pf=>$naam){
+    $p=$info[$pf]??null; if(!is_array($p))continue;
+    $versie=trim((string)($p['version']??'')); $build=(int)($p['build']??0); $url=(string)($p['url']??'');
+    if(!preg_match('/^\d+(\.\d+){1,3}$/',$versie)||$build<1||!str_starts_with($url,'https://apps.apple.com/'))continue;
+    $sleutel="{$versie} ({$build})"; $kv="apple_update_gepusht:$pf"; $vorige=aaKvGet($kv);
+    if($vorige===$sleutel)continue;
+    aaKvSet($kv,$sleutel);
+    if($vorige===null){ $uit[$pf]=['basis'=>$sleutel]; continue; }
+    $tokens=[];
+    foreach(aaActiveDevices() as $d){
+      if(aaIsFcmToken((string)$d['token'])||empty($d['enabled'])||($d['platform']??'ios')!==$pf)continue;
+      if(preg_match('/\((\d+)\)/',(string)($d['app_version']??''),$m)&&(int)$m[1]>=$build)continue;
+      $tokens[]=$d['token'];
+    }
+    $id="broadcast:apple:$pf:$versie";
+    aaKvSet($id,aaJson([
+      'title'=>"A-Alerts $versie (build $build) voor $naam",
+      'body'=>'Er staat een nieuwe versie klaar in de App Store. Tik om bij te werken.',
+      'en'=>['title'=>"A-Alerts $versie (build $build) for ".($pf==='ios'?'iPhone and iPad':'Mac'),'body'=>'A new version is ready in the App Store. Tap to update.'],
+      'url'=>$url,'apple'=>['platform'=>$pf,'versie'=>$versie,'build'=>$build],'plaatsen'=>[],'ontvangers'=>count($tokens),
+    ]));
+    if($tokens)aaQueue($id,$tokens);
+    $uit[$pf]=['versie'=>$sleutel,'toestellen'=>count($tokens)];
+  }
+  aaKvSet('apple_update_laatst',aaJson($uit+['at'=>aaIso($now)]));
+  return $uit;
+}
