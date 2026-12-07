@@ -246,7 +246,7 @@ function aaBroadcastPayload(array $b, ?string $lang): array {
   $t=!empty($b['en'])&&!str_starts_with((string)($lang?:'nl'),'nl')?$b['en']:$b;
   $aps=['alert'=>['title'=>$t['title']??'','body'=>$t['body']??''],'sound'=>!empty($b['heli'])?'heli.wav':'default'];
   if(!empty($b['heli']))$aps+=['thread-id'=>'lifeliner','interruption-level'=>'time-sensitive'];
-  return ['aps'=>$aps]+(!empty($b['guid'])?['guid'=>$b['guid']]:[])+(!empty($b['heli'])?['heli'=>$b['heli']]:[]);
+  return ['aps'=>$aps]+(!empty($b['guid'])?['guid'=>$b['guid']]:[])+(!empty($b['heli'])?['heli'=>$b['heli']]:[])+(!empty($b['url'])?['url'=>(string)$b['url']]:[]);
 }
 function aaPayloadVoorNieuws(array $item, ?string $lang='nl', string $kind='p', ?array $update=null): array {
   $nl=str_starts_with((string)($lang?:'nl'),'nl');
