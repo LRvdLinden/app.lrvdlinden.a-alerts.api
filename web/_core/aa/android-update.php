@@ -11,6 +11,11 @@ require_once __DIR__.'/push.php';
 const AA_ANDROID_JSON='https://a-alerts.nl/downloads/android.json';
 
 function aaAndroidUpdateTick(int $now): array {
+  $r=aaAndroidUpdateCheck($now);
+  if(!empty($r['check']))aaKvSet('android_update_laatst',aaJson($r+['at'=>aaIso($now)]));
+  return $r;
+}
+function aaAndroidUpdateCheck(int $now): array {
   $last=(int)(aaKvGet('android_update_check')??0);
   if($now-$last<10*60000)return ['check'=>false];
   aaKvSet('android_update_check',(string)$now);
