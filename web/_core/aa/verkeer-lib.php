@@ -29,11 +29,11 @@ function aaVerkeer(bool $landelijk=false, ?array $bbox=null): array {
   return $r;
 }
 function aaVerkeerUit(?array $v): array {
-  if(!$v||empty($v['data']))return ['beschikbaar'=>aaVerkeerConfigured(),'bijgewerkt'=>null,'items'=>[],'gepland'=>[],'flitsers'=>[]];
+  if(!$v||empty($v['data']))return ['beschikbaar'=>aaVerkeerConfigured(),'bijgewerkt'=>null,'items'=>[],'gepland'=>[],'flitsers'=>[],'reistijden'=>[]];
   $d=$v['data']; $vers=aaKvGet('verkeer_vers');
   $t=array_values(array_filter([$d['opgehaald']??null,$vers],fn($x)=>aaOr($x)!==null)); sort($t,SORT_STRING); $opgehaald=$t?end($t):null;
   $oud=aaNow()-((aaMs($opgehaald)??0)?:((int)($v['at']??0)))>15*60000;
-  return ['beschikbaar'=>true,'bijgewerkt'=>$d['bijgewerkt']??null,'verouderd'=>$oud,'items'=>$oud?[]:($d['items']??[]),'gepland'=>aaOr($d['gepland']??null)??[],'flitsers'=>aaOr($d['flitsers']??null)??[],
+  return ['beschikbaar'=>true,'bijgewerkt'=>$d['bijgewerkt']??null,'verouderd'=>$oud,'items'=>$oud?[]:($d['items']??[]),'gepland'=>aaOr($d['gepland']??null)??[],'flitsers'=>aaOr($d['flitsers']??null)??[],'reistijden'=>$oud?[]:(aaOr($d['reistijden']??null)??[]),
     'bron'=>'NDW open data (Rijkswaterstaat, provincies en gemeenten); flitsers © OpenStreetMap-bijdragers'];
 }
 /** verkeerRun: once a minute from the cron. */
