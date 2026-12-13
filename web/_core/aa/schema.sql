@@ -92,6 +92,8 @@ CREATE TABLE IF NOT EXISTS heli_posities (
   heli VARCHAR(40) NOT NULL, at BIGINT NOT NULL, lat DOUBLE NOT NULL, lon DOUBLE NOT NULL,
   hoogte_ft INT, snelheid_kt INT, koers INT, grond TINYINT NOT NULL DEFAULT 0, PRIMARY KEY (heli, at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- Housekeeping deletes by age alone (48 hours of positions); without this index each run reads the whole table.
+CREATE INDEX IF NOT EXISTS heli_posities_at ON heli_posities (at);
 CREATE TABLE IF NOT EXISTS status_dag (
   onderdeel VARCHAR(48) NOT NULL, dag VARCHAR(10) NOT NULL, ok INT NOT NULL DEFAULT 0, warn INT NOT NULL DEFAULT 0,
   down INT NOT NULL DEFAULT 0, maint INT NOT NULL DEFAULT 0, PRIMARY KEY (onderdeel, dag)

@@ -59,8 +59,12 @@ for($i=0;$i<3;$i++){
   try{ $out[]=aaHeliRun(); }catch(Throwable $e){ $out[]=['fout'=>substr($e->getMessage(),0,80)]; }
   // PH-UTL and PH-GOV, worldwide, three times a minute (see jet.php; 112Heli wants positions under 60 s old).
   try{ require_once __DIR__.'/jet.php'; $out[]=['jet'=>aaJetTick()]; }catch(Throwable $e){ $out[]=['jet_fout'=>substr($e->getMessage(),0,80)]; }
+  // Their trail too (heli_posities under the id lucht-<hex>, 48 hours), so /v1/helikopters/{id}/spoor and /vluchten work worldwide.
+  try{ aaRecordLucht(aaJetToestellen(true),10); }catch(Throwable $e){ error_log('[aa jet spoor] '.$e->getMessage()); }
   // Dutch defence and NATO AWACS worldwide, once a minute (jet.php aaDefensieWereldTick).
   if($i===0){ try{ $out[]=['defensie_wereld'=>aaDefensieWereldTick()]; }catch(Throwable $e){ $out[]=['defensie_wereld_fout'=>substr($e->getMessage(),0,80)]; } }
+  // The worldwide defence and NATO aircraft get a trail as well (at most one position per 30 s each).
+  try{ aaRecordLucht(aaDefensieWereldToestellen(),200); }catch(Throwable $e){ error_log('[aa wereld spoor] '.$e->getMessage()); }
   if($i===0&&(int)gmdate('i')%10===0){
     try{
       aaDb()->prepare('DELETE FROM heli_posities WHERE at < ?')->execute([aaNow()-AA_SPOOR_KEEP_MS]);

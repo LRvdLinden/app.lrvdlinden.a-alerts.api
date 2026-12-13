@@ -202,7 +202,8 @@ function aaHeliInzetten(): array {
 }
 
 // ------------------------------------------------------------------ spoor.js + plaats.js plaatsenUit
-const AA_SPOOR_KEEP_MS=2*3600000, AA_SPOOR_GAP_MS=600000;
+// Trail and flights are kept 48 hours (A-Alerts and 112Heli), for helicopters and the other aircraft alike.
+const AA_SPOOR_KEEP_MS=48*3600000, AA_SPOOR_GAP_MS=600000;
 function aaRecordPositions(array $list): array {
   if(!$list)return [];
   $ids=array_column($list,'id'); $in=implode(',',array_fill(0,count($ids),'?'));
@@ -218,8 +219,9 @@ function aaRecordPositions(array $list): array {
   }
   return $prev;
 }
-function aaRecordLucht(array $lucht): array {
-  $list=array_slice($lucht,0,40); if(!$list)return [];
+/** Positions of the other aircraft, at most one per 30 s each. $max caps the list (40 above the Netherlands; more for the worldwide lists). */
+function aaRecordLucht(array $lucht, int $max=40): array {
+  $list=array_slice($lucht,0,$max); if(!$list)return [];
   $ids=array_column($list,'id'); $in=implode(',',array_fill(0,count($ids),'?'));
   $q=aaDb()->prepare("SELECT p.heli, p.at, p.grond FROM heli_posities p JOIN (SELECT heli, MAX(at) AS at FROM heli_posities WHERE heli IN ($in) GROUP BY heli) m ON m.heli = p.heli AND m.at = p.at"); $q->execute($ids);
   $vorige=[]; foreach($q->fetchAll() as $r)$vorige[$r['heli']]=['at'=>(int)$r['at'],'grond'=>(int)$r['grond']];
@@ -262,8 +264,9 @@ function aaPlaatsenUit(array $punten): array {
 }
 function aaSpoor(string $id, string $scope): array {
   $now=aaNow(); $since=$scope==='kort'?$now-1800000:$now-AA_SPOOR_KEEP_MS;
-  $q=aaDb()->prepare('SELECT * FROM heli_posities WHERE heli = ? AND at >= ? ORDER BY at ASC LIMIT 5000'); $q->execute([$id,$since]);
-  $rows=array_map('aaPosRij',$q->fetchAll()); $vlucht=null;
+  // Newest first with a cap, so 48 hours of positions never cut off the latest part; then back in time order.
+  $q=aaDb()->prepare('SELECT * FROM heli_posities WHERE heli = ? AND at >= ? ORDER BY at DESC LIMIT 20000'); $q->execute([$id,$since]);
+  $rows=array_reverse(array_map('aaPosRij',$q->fetchAll())); $vlucht=null;
   if($scope==='vlucht'){
     $vl=aaVluchtenUit($rows,$now); $vlucht=$vl[0]??null;
     if($vlucht){ $s=aaMs($vlucht['start']); $e=$vlucht['einde']?aaMs($vlucht['einde']):null; $rows=array_values(array_filter($rows,fn($r)=>$r['at']>=$s&&($e===null||$r['at']<=$e))); }
@@ -272,8 +275,8 @@ function aaSpoor(string $id, string $scope): array {
   return ['id'=>$id,'scope'=>$scope,'vlucht'=>$vlucht,'punten'=>array_map('aaSpoorPunt',$rows),'plaatsen'=>aaPlaatsenUit($rows),'bron'=>'adsb.lol (ODbL)'];
 }
 function aaVluchten(string $id): array {
-  $q=aaDb()->prepare('SELECT * FROM heli_posities WHERE heli = ? AND at >= ? ORDER BY at ASC LIMIT 20000'); $q->execute([$id,aaNow()-AA_SPOOR_KEEP_MS]);
-  return ['id'=>$id,'vluchten'=>array_slice(aaVluchtenUit(array_map('aaPosRij',$q->fetchAll()),aaNow()),0,30),'bron'=>'adsb.lol (ODbL)'];
+  $q=aaDb()->prepare('SELECT * FROM heli_posities WHERE heli = ? AND at >= ? ORDER BY at DESC LIMIT 20000'); $q->execute([$id,aaNow()-AA_SPOOR_KEEP_MS]);
+  return ['id'=>$id,'vluchten'=>array_slice(aaVluchtenUit(array_reverse(array_map('aaPosRij',$q->fetchAll())),aaNow()),0,100),'bron'=>'adsb.lol (ODbL)'];
 }
 
 // ------------------------------------------------------------------ the answers of the routes (index.js)
