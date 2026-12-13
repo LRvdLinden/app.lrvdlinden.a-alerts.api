@@ -171,6 +171,30 @@ function aaAdsbRegistratie(string $reg): array {
   return [null, $laatst ?? 'geen', $code];
 }
 
+/**
+ * One aircraft by its hex (ICAO address), worldwide: airplanes.live, adsb.fi, then adsb.lol within its budget.
+ * For aircraft whose registration is not always in the feeds (the Belgian SAR NH90 RN-01). [body|null, source, http].
+ */
+function aaAdsbHex(string $hex): array {
+  $s = aaAdsbStaat(); $key = setting('ADSB_LOL_API_KEY'); $h = rawurlencode(strtolower($hex));
+  $bronnen = [
+    'airplanes.live' => ["https://api.airplanes.live/v2/hex/$h", []],
+    'adsb.fi' => ["https://opendata.adsb.fi/api/v2/hex/$h", []],
+    'adsb.lol' => ["https://api.adsb.lol/v2/hex/$h", $key !== '' ? ['api-auth: ' . $key] : []],
+  ];
+  $code = 0; $laatst = null;
+  foreach ($bronnen as $id => [$url, $kop]) {
+    if (!aaAdsbMag($s, $id)) continue;
+    if ($id !== 'adsb.lol') usleep(1100000);
+    [$code, $raw, $cerr, $hdr] = aaAdsbGet($url, $kop); $laatst = $id;
+    $body = $code === 200 ? aaAdsbReadsb($raw) : null;
+    aaAdsbNoteer($s, $id, $body ? 200 : ($code === 200 ? 502 : $code), $cerr, $hdr);
+    if ($body) { aaAdsbStaatOpslaan($s); return [$body, $id, 200]; }
+  }
+  aaAdsbStaatOpslaan($s);
+  return [null, $laatst ?? 'geen', $code];
+}
+
 /** All military aircraft worldwide (/v2/mil): airplanes.live, adsb.fi, then adsb.lol within its daily budget. [body|null, source, http]. */
 function aaAdsbMil(): array {
   $s = aaAdsbStaat(); $key = setting('ADSB_LOL_API_KEY');
