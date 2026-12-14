@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
 /**
- * A-Alerts API reference: auditable contract map from p2000-apeldoorn/worker/src/index.js
- * (read-only; 19-11-2026). No live source names or private tokens are disclosed.
+ * A-Alerts API reference: the routes of the own engine on api.a-alerts.nl (web/_core/aa/routes*.php); the old Worker is gone since 27-11-2026
+ * (originally mapped from the Worker on 19-11-2026, kept up to date with the PHP code). No live source names or private tokens are disclosed.
  * status = supported | partial | planned. Never advertise planned as live.
  */
 return [

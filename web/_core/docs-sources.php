@@ -2,7 +2,7 @@
 declare(strict_types=1);
 /**
  * Independently maintained provenance catalogue, read against source files:
- * p2000-apeldoorn/worker/src/{index,alerts,heli,kind,nieuws,verkeer,pand,radar,apple,routes}.js.
+ * the own engine (web/_core/aa/*.php); originally read from the old Worker sources.
  * Origin is NOT proof that a PHP collector has been configured or ingested anything.
  * Keep all third-party URLs as informational references, never embed credentials.
  */
