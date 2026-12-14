@@ -13,7 +13,7 @@ const AA_HELIS=[
   ['id'=>'lifeliner2','naam'=>'Lifeliner 2','soort'=>'trauma','basis'=>'Rotterdam','callsigns'=>['LIFELN2','LIFELN02']],
   ['id'=>'lifeliner3','naam'=>'Lifeliner 3','soort'=>'trauma','basis'=>'Volkel','callsigns'=>['LIFELN3','LIFELN03']],
   ['id'=>'lifeliner4','naam'=>'Lifeliner 4','soort'=>'trauma','basis'=>'Groningen','callsigns'=>['LIFELN4','LIFELN04']],
-  ['id'=>'medic01','naam'=>'Medic 01','soort'=>'trauma','medic'=>true,'basis'=>'Leeuwarden','callsigns'=>['MEDIC01','MEDIC1'],'regs'=>['PH-OOP']],
+  ['id'=>'medic01','naam'=>'Medic 01','soort'=>'trauma','medic'=>true,'basis'=>'Leeuwarden','callsigns'=>['MEDIC01','MEDIC1'],'regs'=>['PH-OOP','PH-HOW']],
   ['id'=>'zulu01','naam'=>'Zulu 01','soort'=>'politie','callsigns'=>['ZXP01'],'regs'=>['PH-PXA']],
   ['id'=>'zulu02','naam'=>'Zulu 02','soort'=>'politie','callsigns'=>['ZXP02'],'regs'=>['PH-PXB']],
   ['id'=>'zulu03','naam'=>'Zulu 03','soort'=>'politie','callsigns'=>['ZXP03'],'regs'=>['PH-PXC']],
@@ -25,11 +25,31 @@ const AA_HELIS=[
   ['id'=>'zulu26','naam'=>'Zulu 26','soort'=>'politie','callsigns'=>['ZXP26'],'regs'=>['PH-PXZ']],
 ];
 const AA_HELI_TYPES=['EC35','EC45','A139','H135','H145','EC30','A169','H160'];
+// The trauma helicopters of ANWB Medical Air Assistance (Lifeliners and reserves; checked against public photo and
+// registration data). They rotate between the bases, so a registration never says which Lifeliner it is: without a
+// Lifeliner callsign the helicopter is shown as "Lifeliner PH-…" (only when the feed says it is a helicopter).
+const AA_LIFELINER_REGS=['PH-DOC','PH-UMC','PH-TTR','PH-LLN','PH-HVB','PH-HLP','PH-HIP','PH-ELP','PH-EMS','PH-MAA'];
+/**
+ * Foreign trauma helicopters (soort "buitenland"): German air rescue (callsign CHX = "Christoph") and the Belgian MUG
+ * helicopters. Colour of the drawing per operator: icoon trauma_geel (ADAC Luftrettung, the orange civil-protection
+ * helicopters of the federal ministry and the Belgian MUG) or trauma_rood (DRF Luftrettung and Johanniter, red/white).
+ * Registrations checked against public registers and photo databases; unknown ones go by the operator in the feed.
+ */
+const AA_BUITENLAND_ROOD_REGS=['D-HAID','D-HDER','D-HDDN','D-HDPP','D-HBMS','D-HFLG'];
+const AA_BUITENLAND_ROOD_RE='/^D-H(?:XF|DR|DS|JL)[A-Z]$/';
+const AA_BUITENLAND_GEEL_REGS=['D-HBAY','D-HBKK','D-HBLN','D-HBYA','D-HBYF','D-HBYH','D-HDAC','D-HDEC','D-HDMA','D-HDOM','D-HDPS','D-HEMS',
+  'D-HFJD','D-HGWD','D-HGYN','D-HHBG','D-HHIT','D-HHTS','D-HJMD','D-HKUE','D-HLCK','D-HLDM','D-HLFR','D-HLGB','D-HLIR','D-HLRG','D-HOEM','D-HOFF',
+  'D-HOPI','D-HPMM','D-HRAC','D-HRTJ','D-HSAN','D-HSFB','D-HSHP','D-HSMA','D-HSWG','D-HUTH','D-HWFH','D-HWVS','D-HVBH','D-HVBJ','D-HVBO'];
+const AA_BUITENLAND_GEEL_RE='/^D-H(?:YA|XA|XB|XC|ZS)[A-Z]$/';
+// Belgian MUG helicopters (French-registered, flown by a contractor): Brugge (EC135) and Bra-sur-Lienne (H145).
+const AA_MUG=['F-GSMU'=>'MUG Brugge','F-GMTU'=>'MUG Brugge','F-GMHC'=>'MUG Brugge','F-HBRA'=>'MUG Bra-sur-Lienne'];
+/** Margin around the Netherlands within which a foreign trauma helicopter is shown (km from the nearest Dutch town). */
+const AA_BUITENLAND_MARGE_KM=15.0;
 const AA_AIRCRAFT_HOLD_MS=90000, AA_AIRCRAFT_STALE_MS=60000;
 const AA_LUCHT_TYPES=['H47'=>['chinook','Chinook'],'H64'=>['apache','Apache'],'AS32'=>['cougar','Cougar'],'AS3B'=>['cougar','Cougar'],'NH90'=>['nh90','NH90'],
   'F35'=>['f35','F-35'],'F16'=>['f35','F-16'],'C130'=>['hercules','Hercules'],'C30J'=>['hercules','Hercules'],'A400'=>['hercules','A400M'],'PC7'=>['les','Pilatus PC-7'],'Q9'=>['reaper','MQ-9 Reaper'],'MQ9'=>['reaper','MQ-9 Reaper'],'MQ9B'=>['reaper','MQ-9B Reaper'],
   'GLF6'=>['gulfstream','Gulfstream G650'],'E390'=>['c390','C-390'],'C390'=>['c390','C-390'],'EC25'=>['caracal','Caracal'],'H225'=>['caracal','Caracal'],'A332'=>['tanker','A330 MRTT'],'A333'=>['tanker','A330 MRTT'],'PC21'=>['les','Pilatus PC-21']];
-const AA_KUSTWACHT=['PH-CGD'=>'kustwacht_dash8','PH-CGE'=>'kustwacht_dash8','C-FCGE'=>'kustwacht_dash8','PH-NCG'=>'kustwacht_aw189','PH-SAR'=>'kustwacht_aw189','PH-RSQ'=>'kustwacht_aw189','PH-BSR'=>'kustwacht_aw189'];
+const AA_KUSTWACHT=['PH-CGD'=>'kustwacht_dash8','PH-CGE'=>'kustwacht_dash8','C-FCGE'=>'kustwacht_dash8','C-GCFK'=>'kustwacht_dash8','PH-CGA'=>'kustwacht_dash8','PH-CGB'=>'kustwacht_dash8','PH-NCG'=>'kustwacht_aw189','PH-SAR'=>'kustwacht_aw189','PH-RSQ'=>'kustwacht_aw189','PH-BSR'=>'kustwacht_aw189'];
 const AA_KUSTWACHT_HEX=['486449'=>'PH-SAR','48644b'=>'PH-NCG'];
 const AA_KMAR=['D-IAMT','D-IBMT'];
 const AA_LUCHT_NAMEN=['GL5T'=>'Global 5000','GLF6'=>'Gulfstream G650','GLF5'=>'Gulfstream G550','A332'=>'A330 tanker','A333'=>'A330','A310'=>'A310','A343'=>'A340',
@@ -37,6 +57,11 @@ const AA_LUCHT_NAMEN=['GL5T'=>'Global 5000','GLF6'=>'Gulfstream G650','GLF5'=>'G
   'EUFI'=>'Eurofighter','TOR'=>'Tornado','F18'=>'F-18','F15'=>'F-15','RFAL'=>'Rafale','HAWK'=>'Hawk','B350'=>'King Air','BE20'=>'King Air','D228'=>'Dornier 228',
   'H60'=>'Black Hawk','H53'=>'CH-53','TIGR'=>'Tiger','EC45'=>'H145M','H145'=>'H145M','LYNX'=>'Lynx','EH10'=>'Merlin','A149'=>'AW149','EC25'=>'Caracal','H225'=>'Caracal','UH1'=>'Huey'];
 const AA_JAGERS=['F35','F16','EUFI','TOR','F18','F15','RFAL'];
+// Dutch military registrations (letter, dash, number) and the drawing that goes with the letter when the feed has no
+// type: D- Chinook, Q- Apache, N- NH90, S- Cougar, L- Pilatus PC-7, G- Hercules, F- F-35, J- F-16, T- A330 MRTT of the
+// NATO Multinational MRTT Fleet (registered in the Netherlands, T-054 to T-063).
+const AA_NL_MIL_PREFIX=['D'=>['chinook','Chinook'],'Q'=>['apache','Apache'],'N'=>['nh90','NH90'],'S'=>['cougar','Cougar'],'L'=>['les','Pilatus PC-7'],
+  'G'=>['hercules','Hercules'],'F'=>['f35','F-35'],'J'=>['f35','F-16'],'T'=>['tanker','A330 MRTT']];
 const AA_LUCHT_HELI=['H47','H64','AS32','AS3B','NH90','H60','EC25','H225','EC45','EC35','A139','A189','LYNX','MRF1','TIGR','H53','S61','S92','A149','AW10','EH10','UH1','B412','B06'];
 
 /** Aircraft that are only recorded (jet.php), never shown on a map or in a list. */
@@ -49,14 +74,43 @@ function aaIdentify(array $ac, array $learned): ?array {
   if(preg_match('/^(?:LIFELN|LIFELINER|LIFE)0?([1-9])$/',$cs,$m)&&aaHeliById('lifeliner'.$m[1]))return aaHeliById('lifeliner'.$m[1])+['herkenning'=>'callsign'];
   if(preg_match('/^MEDIC0?([1-9])$/',$cs,$m))return (aaHeliById('medic0'.$m[1])??['id'=>'medic0'.$m[1],'naam'=>'Medic 0'.$m[1],'soort'=>'trauma','medic'=>true,'callsigns'=>[]])+['herkenning'=>'callsign'];
   if(preg_match('/^(?:ZXP|ZULU|POLITIE)0?(\d{1,2})$/',$cs,$m)){ $nr=str_pad($m[1],2,'0',STR_PAD_LEFT); return (aaHeliById('zulu'.$nr)??['id'=>'zulu'.$nr,'naam'=>'Zulu '.$nr,'soort'=>'politie','callsigns'=>[]])+['herkenning'=>'callsign']; }
+  $b=aaBuitenland($ac); if($b)return $b;
   if($hex!==''&&isset($learned[$hex]))return $learned[$hex]+['herkenning'=>'toestel'];
   $owner=($ac['ownOp']??'').' '.($ac['desc']??''); $isHeli=in_array(strtoupper((string)($ac['t']??'')),AA_HELI_TYPES,true)||($ac['category']??null)==='A7';
+  if($isHeli&&in_array($reg,AA_LIFELINER_REGS,true))return ['id'=>'trauma-'.($hex?:$reg),'naam'=>'Lifeliner '.$reg,'soort'=>'trauma','callsigns'=>[],'herkenning'=>'registratie'];
   if($isHeli&&str_starts_with($reg,'PH-')){
-    if(preg_match('/ANWB|MEDICAL AIR|LIFELINER|TRAUMA/i',$owner))return ['id'=>'trauma-'.($hex?:$reg),'naam'=>'Traumaheli '.$reg,'soort'=>'trauma','callsigns'=>[],'herkenning'=>'operator'];
+    if(preg_match('/ANWB|MEDICAL AIR|LIFELINER|TRAUMA/i',$owner))return ['id'=>'trauma-'.($hex?:$reg),'naam'=>'Lifeliner '.$reg,'soort'=>'trauma','callsigns'=>[],'herkenning'=>'operator'];
     if(preg_match('/POLITIE|POLICE|KLPD/i',$owner))return ['id'=>'politie-'.($hex?:$reg),'naam'=>'Politieheli '.$reg,'soort'=>'politie','callsigns'=>[],'herkenning'=>'operator'];
   }
   return null;
 }
+/** A foreign trauma helicopter (soort buitenland) by callsign, registration or operator; null otherwise. */
+function aaBuitenland(array $ac): ?array {
+  $cs=strtoupper(trim((string)($ac['flight']??''))); $reg=strtoupper(trim((string)($ac['r']??''))); $hex=strtolower(trim((string)($ac['hex']??'')));
+  $owner=($ac['ownOp']??'').' '.($ac['desc']??''); $type=strtoupper((string)($ac['t']??''));
+  $isHeli=in_array($type,array_merge(AA_HELI_TYPES,['BK17','EC55','S365','AS65']),true)||($ac['category']??null)==='A7';
+  $icoon=null; $naam=null; $herkenning='registratie';
+  if(in_array($reg,AA_BUITENLAND_ROOD_REGS,true)||preg_match(AA_BUITENLAND_ROOD_RE,$reg))$icoon='trauma_rood';
+  elseif(in_array($reg,AA_BUITENLAND_GEEL_REGS,true)||preg_match(AA_BUITENLAND_GEEL_RE,$reg))$icoon='trauma_geel';
+  elseif(isset(AA_MUG[$reg])){ $icoon='trauma_geel'; $naam=AA_MUG[$reg]; }
+  elseif($isHeli&&str_starts_with($reg,'D-H')&&preg_match('/\bDRF\b|JOHANNITER/i',$owner)){ $icoon='trauma_rood'; $herkenning='operator'; }
+  elseif($isHeli&&str_starts_with($reg,'D-H')&&preg_match('/ADAC|LUFTRETTUNG|BUNDESMINISTERIUM DES INNERN/i',$owner)){ $icoon='trauma_geel'; $herkenning='operator'; }
+  // CHX is the ICAO telephony "Christoph" of the German air rescue: CHX18 = Christoph 18.
+  if(preg_match('/^(?:CHX|CHRISTOPH)0*(\d{1,3})$/',$cs,$m)){ $naam='Christoph '.$m[1]; $herkenning='callsign'; $icoon??=(str_starts_with($reg,'D-H')&&preg_match('/\bDRF\b|JOHANNITER/i',$owner)?'trauma_rood':'trauma_geel'); }
+  if(!$icoon)return null;
+  if(!$naam)$naam=$reg!==''?$reg:($cs!==''?$cs:strtoupper($hex));
+  return ['id'=>'buitenland-'.($hex?:strtolower(str_replace('-','',$reg))),'naam'=>$naam,'soort'=>'buitenland','icoon'=>$icoon,'callsigns'=>[],'herkenning'=>$herkenning];
+}
+/** True when a foreign trauma helicopter is in or close to the Netherlands (within AA_BUITENLAND_MARGE_KM of a Dutch town). */
+function aaBuitenlandInBeeld(array $h): bool {
+  $lat=$h['lat']??null; $lon=$h['lon']??null; if(!is_numeric($lat)||!is_numeric($lon))return false;
+  if($lat<50.6||$lat>53.8||$lon<3.0||$lon>7.5)return false;
+  $c=cos($lat*M_PI/180); $grens=(AA_BUITENLAND_MARGE_KM/111.2)**2;
+  foreach(aaData('woonplaatsen') as $p){ $dy=$p[2]-$lat; $dx=($p[3]-$lon)*$c; if($dx*$dx+$dy*$dy<=$grens)return true; }
+  return false;
+}
+/** The helicopter list as shown: foreign trauma helicopters only once they are in or near the Netherlands. */
+function aaZichtbareHelis(array $lijst): array { return array_values(array_filter($lijst,fn($h)=>($h['soort']??null)!=='buitenland'||aaBuitenlandInBeeld($h))); }
 function aaPositie(array $ac): ?array {
   if(is_numeric($ac['lat']??null)&&!is_string($ac['lat'])&&is_numeric($ac['lon']??null)&&!is_string($ac['lon']))return ['lat'=>$ac['lat'],'lon'=>$ac['lon'],'oud'=>(float)($ac['seen_pos']??($ac['seen']??0))];
   $l=$ac['lastPosition']??null;
@@ -68,7 +122,7 @@ function aaNaamSort(array $list): array { $c=new Collator('en'); usort($list,fn(
 function aaFromAdsb(array $list, int $now, array $learned): array {
   $out=[];
   foreach($list as $ac){ if(!is_array($ac)||in_array(strtolower((string)($ac['hex']??'')),AA_NOOIT_TONEN,true))continue; $h=aaIdentify($ac,$learned); $p=aaPositie($ac); if(!$h||!$p)continue;
-    $item=['id'=>$h['id'],'naam'=>$h['naam'],'soort'=>$h['soort']]+(!empty($h['medic'])?['medic'=>true]:[])+['basis'=>$h['basis']??null,'herkenning'=>$h['herkenning'],
+    $item=['id'=>$h['id'],'naam'=>$h['naam'],'soort'=>$h['soort']]+(!empty($h['icoon'])?['icoon'=>$h['icoon']]:[])+(!empty($h['medic'])?['medic'=>true]:[])+['basis'=>$h['basis']??null,'herkenning'=>$h['herkenning'],
       'callsign'=>trim((string)($ac['flight']??''))?:null,'registratie'=>aaOr($ac['r']??null),'type'=>aaOr($ac['t']??null),'hex'=>aaOr($ac['hex']??null),'lat'=>$p['lat'],'lon'=>$p['lon'],
       'koers'=>aaRond($ac['track']??null)??aaRond($ac['true_heading']??null),'hoogte_ft'=>aaRond($ac['alt_baro']??null),'op_grond'=>($ac['alt_baro']??null)==='ground',
       'snelheid_kt'=>aaRond($ac['gs']??null),'stijgsnelheid_fpm'=>aaRond($ac['baro_rate']??null),'gezien'=>aaIso($now-$p['oud']*1000)];
@@ -100,8 +154,9 @@ function aaLuchtSoort(array $ac, array $learned): ?array {
   if($n>=1&&$n<=0x5f){ $f=sprintf('F-%03d',$n+1); return ['soort'=>'defensie','icoon'=>'f35','naam'=>'F-35 '.$f]+($bron===''?['registratie'=>$f]:[]); }
   // The MQ-9 Reaper (drone, Leeuwarden) and the C-390 count as defence even without the military flag in the database (no civil ones in NL;
   // Gulfstreams, A330s and H225s also fly as civil PH- aircraft, so those need the flag).
-  if(((int)($ac['dbFlags']??0)&1||preg_match('/^NAF\d/',$fl)||in_array(AA_LUCHT_TYPES[$type][0]??'',['reaper','c390'],true))&&aaIsNederlands($hex)){
-    [$icoon,$typeNaam]=AA_LUCHT_TYPES[$type]??[in_array($type,AA_JAGERS,true)?'f35':($isHeli?'heli':'vliegtuig'),AA_LUCHT_NAMEN[$type]??$type];
+  $milReg=preg_match('/^([A-Z])-\d{2,3}$/',$reg,$mr)?$mr[1]:null;
+  if(((int)($ac['dbFlags']??0)&1||preg_match('/^NAF\d/',$fl)||$milReg!==null||in_array(AA_LUCHT_TYPES[$type][0]??'',['reaper','c390'],true))&&aaIsNederlands($hex)){
+    [$icoon,$typeNaam]=AA_LUCHT_TYPES[$type]??($type===''&&isset(AA_NL_MIL_PREFIX[$milReg??''])?AA_NL_MIL_PREFIX[$milReg]:[in_array($type,AA_JAGERS,true)?'f35':($isHeli?'heli':'vliegtuig'),AA_LUCHT_NAMEN[$type]??$type]);
     $naam=trim("$typeNaam $reg")?:(trim((string)($ac['flight']??''))?:'Militair toestel');
     // The A330 MRTT tankers of the NATO Multinational MRTT Fleet are registered in the Netherlands (T-0xx).
     if($icoon==='tanker')return ['soort'=>'navo','icoon'=>'tanker','naam'=>trim('NAVO MMF-tanker '.$reg)];
@@ -165,7 +220,7 @@ function aaHelikopters(): array {
     $bnow=is_numeric($body['now']??null)&&(float)$body['now']>0?(int)$body['now']:aaNow();
     $learned=aaKvPrefix('heli_hex:');
     $list=aaFromAdsb($body['ac'],$bnow,$learned);
-    foreach($list as $h){ if(empty($h['hex'])||!in_array($h['herkenning'],['callsign','registratie'],true))continue; $hex=strtolower($h['hex']);
+    foreach($list as $h){ if(empty($h['hex'])||$h['soort']==='buitenland'||!in_array($h['herkenning'],['callsign','registratie'],true))continue; $hex=strtolower($h['hex']);
       if(($learned[$hex]['id']??null)===$h['id'])continue;
       aaKvSet('heli_hex:'.$hex,aaJson(['id'=>$h['id'],'naam'=>$h['naam'],'soort'=>$h['soort']]+(!empty($h['medic'])?['medic'=>true]:[])+['basis'=>$h['basis']??null,'callsigns'=>[]])); }
     $lucht=[];

@@ -52,6 +52,8 @@ function docsMediaFor(array $endpoint):array {
  if($group==='Luchtvaart')return [
   ['file'=>'/images/aircraft/heli_lifeliner_ec135.svg','label'=>'Lifeliner EC135'],
   ['file'=>'/images/aircraft/heli_politie_aw139.svg','label'=>'Zulu AW139'],
+  ['file'=>'/images/aircraft/trauma_geel.svg','label'=>'Buitenlandse traumaheli (geel)'],
+  ['file'=>'/images/aircraft/trauma_rood.svg','label'=>'Buitenlandse traumaheli (rood)'],
   ['file'=>'/images/aircraft/kustwacht_aw189.svg','label'=>'Kustwacht AW189'],
   ['file'=>'/images/aircraft/chinook.svg','label'=>'Chinook'],
   ['file'=>'/images/aircraft/apache.svg','label'=>'Apache'],

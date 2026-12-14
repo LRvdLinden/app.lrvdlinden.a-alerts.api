@@ -76,7 +76,7 @@ function aaPlekVan(mixed $lat, mixed $lon): ?array {
     foreach($lijst as $l){ $d=aaLKm(['lat'=>$lat,'lon'=>$lon],$l); if($d<3&&(!$best||$d<$best['d']))$best=['naam'=>$l['naam'],'soort'=>$soort,'d'=>$d]; }
   return $best?['naam'=>$best['naam'],'soort'=>$best['soort']]:null;
 }
-const AA_HELI_ICONEN=['heli','kustwacht_aw189','kustwacht_heli','apache','chinook','cougar','nh90'];
+const AA_HELI_ICONEN=['heli','kustwacht_aw189','kustwacht_heli','apache','chinook','cougar','nh90','caracal','trauma_geel','trauma_rood'];
 function aaIsHeliToestel(array $h): bool { return ($h['soort']??null)==='trauma'||($h['soort']??null)==='politie'||in_array($h['icoon']??null,AA_HELI_ICONEN,true); }
 function aaTerPlekke(array $h): bool { return ($h['lat']??null)!==null&&(!empty($h['op_grond'])||((($h['snelheid_kt']??null)??99)<35&&($h['hoogte_ft']??null)!==null&&$h['hoogte_ft']<1500)); }
 function aaLuchtIncidenten(array $toestellen): array {
@@ -282,6 +282,8 @@ function aaVluchten(string $id): array {
 // ------------------------------------------------------------------ the answers of the routes (index.js)
 function aaHelikoptersAntwoord(): array {
   $d=aaHelikopters(); $lucht=$d['lucht']??[]; unset($d['lucht']);
+  // Foreign trauma helicopters only once they are in or near the Netherlands (their trail from before is kept all the same).
+  $d['helikopters']=aaZichtbareHelis($d['helikopters']??[]);
   $data=aaMetVoorspelling($d);
   $data['helikopters']=aaVerrijk($data['helikopters'],array_merge($data['helikopters'],$lucht));
   try{
@@ -294,7 +296,7 @@ function aaHelikoptersAntwoord(): array {
 }
 function aaLuchtAntwoord(): array {
   $d=aaHelikopters();
-  return ['bijgewerkt'=>$d['bijgewerkt'],'bron'=>$d['bron'],'toestellen'=>aaVerrijk($d['lucht']??[],array_merge($d['helikopters']??[],$d['lucht']??[]))]+(!empty($d['fout'])?['fout'=>true]:[]);
+  return ['bijgewerkt'=>$d['bijgewerkt'],'bron'=>$d['bron'],'toestellen'=>aaVerrijk($d['lucht']??[],array_merge(aaZichtbareHelis($d['helikopters']??[]),$d['lucht']??[]))]+(!empty($d['fout'])?['fout'=>true]:[]);
 }
 function aaHeliStatusAntwoord(): array {
   $rij=aaKvRow('heli_status'); $s=$rij?json_decode((string)$rij['value'],true):[]; if(!is_array($s))$s=[];

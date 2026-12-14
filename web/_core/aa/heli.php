@@ -19,11 +19,12 @@ function aaHeliRun(): array {
   if(!empty($incoming['fout']))return ['fout'=>true];
   $helis=array_values(array_filter($incoming['helikopters']??[],fn($h)=>empty($h['verouderd'])));
   $lucht=array_values(array_filter($incoming['lucht']??[],fn($h)=>empty($h['verouderd'])));
+  // All recognised helicopters get a trail, also foreign trauma helicopters before they reach the Netherlands.
   $prev=$helis?aaRecordPositions($helis):[];
   try{ aaRecordLucht($lucht); }catch(Throwable $e){ error_log('[aa lucht spoor] '.$e->getMessage()); }
   // Last seen per aircraft (one kv row, at most once a minute) with weather that limits flying (read once in ten minutes).
   try{
-    $alle=array_merge($helis,$lucht); $nu=aaNow(); $rij=aaKvRow('heli_status');
+    $alle=array_merge(aaZichtbareHelis($helis),$lucht); $nu=aaNow(); $rij=aaKvRow('heli_status');
     $oud=$rij?json_decode((string)$rij['value'],true):[]; if(!is_array($oud))$oud=[];
     $wissel=false; foreach($alle as $h)if(!empty($h['callsign'])&&!empty($oud['toestellen'][$h['id']]['cs'])&&$oud['toestellen'][$h['id']]['cs']!==$h['callsign'])$wissel=true;
     if(!$rij||$wissel||$nu-(int)$rij['at']>55000){

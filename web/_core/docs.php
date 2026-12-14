@@ -212,7 +212,7 @@ function docsRenderLiveStatus(array $routes):void {
  foreach($st['config'] as $c)echo '<li class="'.($c['aanwezig']?'is-set':'is-missing').'"><span aria-hidden="true">'.($c['aanwezig']?'✓':'–').'</span> '.docsSafe($c['label']).'<span class="sr-only">'.($c['aanwezig']?' ingesteld':' ontbreekt').'</span></li>';
  echo '</ul></div></div>';
  $groups=[];foreach($routes as $r){$g=$r['group'];$groups[$g]??=['n'=>0,'eigen'=>0];$groups[$g]['n']++;if(docsRouteInEngine($r))$groups[$g]['eigen']++;}
- echo '<div class="docs-section-heading"><span class="eyebrow">LIVE · ROUTES</span><h2>Routes per onderdeel</h2><p>Hoeveel routes van de Worker al in de eigen motor op deze server zitten.</p></div><div class="state-groups">';
+ echo '<div class="docs-section-heading"><span class="eyebrow">LIVE · ROUTES</span><h2>Routes per onderdeel</h2><p>Hoeveel routes per onderdeel in de eigen motor op deze server draaien.</p></div><div class="state-groups">';
  foreach($groups as $g=>$c){$pct=$c['n']?round($c['eigen']/$c['n']*100):0;
   echo '<div class="state-group"><div class="state-group-head"><strong>'.docsSafe($g).'</strong><span>'.$c['eigen'].' / '.$c['n'].'</span></div><progress class="state-bar" max="'.max(1,$c['n']).'" value="'.$c['eigen'].'" aria-label="'.$pct.' procent in de eigen motor">'.$pct.'%</progress></div>';}
  echo '</div></section>';
@@ -244,7 +244,7 @@ function docsRenderOverview(array $sources):void {
   echo '</div></div></td><td>'.docsSafe((string)$item['role']).'</td><td class="source-status">'.docsSourceStatusHtml((string)$key,$item).'</td></tr>';
  }
  echo '</tbody></table></div>';
- echo '<p class="source-note">Alles draait via api.a-alerts.nl; de Cloudflare Worker geeft alleen nog verzoeken van oude appversies door.</p></section>';
+ echo '<p class="source-note">Alles draait via api.a-alerts.nl; de oude Cloudflare Worker op workers.dev is op 27 november 2026 verwijderd.</p></section>';
 }
 function docsRenderEndpointSources(array $endpoint,array $sources):void {
  $refs=docsSourceIds($endpoint);

@@ -84,14 +84,14 @@ function docsLiveState(): array {
       .($kErr&&(!$kMsg||$kErr>$kMsg)?' · laatste fout: '.(string)$kErrT:'')];
   $pp=$run('p2000.page');
   $out['bronnen'][]=['id'=>'p2000page','naam'=>'P2000 · p2000.page (eigen poller)','icoon'=>'/images/website/icon_ambulance.png','staat'=>'uit','laatst'=>$pp['at']??null,
-    'detail'=>'Gepauzeerd: de persoonlijke sleutel staat maar een beperkt aantal IP-adressen toe en de Worker gebruikt hem al. Meldingen komen via de eigen Koyeb-inname.'];
+    'detail'=>'Gepauzeerd: de persoonlijke sleutel staat maar een beperkt aantal IP-adressen toe. Meldingen komen via de eigen Koyeb-inname.'];
 
   // --- D1 copy of the Worker database
   $d1=json_decode((string)docsKv($db,'aa_d1'),true); $d1=is_array($d1)?$d1:[];
   $d1Last=max(docsMsOf($d1['vol_bezig']??null)??0,...array_map(fn($v)=>docsMsOf((string)$v)??0,array_values(is_array($d1['klein']??null)?$d1['klein']:[0])));
-  $out['bronnen'][]=['id'=>'d1','naam'=>'Overname Worker-database (D1, alleen lezen)','icoon'=>'/images/website/aalerts-icon-180.png',
+  $out['bronnen'][]=['id'=>'d1','naam'=>'Overname oude Worker-database (D1, afgerond)','icoon'=>'/images/website/aalerts-icon-180.png',
     'staat'=>setting('WORKER_SPIEGEL')==='0'?'uit':(!empty($d1['fout'])?'fout':(!empty($d1['vol_klaar'])?($d1Last&&$now-$d1Last<1200000?'overname':'fout'):($d1?'deels':'gepland'))),'laatst'=>$d1Last?:null,
-    'detail'=>setting('WORKER_SPIEGEL')==='0'?'Klaar: sinds 21-11-2026 draait alles hier, de Worker geeft alleen nog door. De laatste kopie staat in de database.':((!empty($d1['vol_klaar'])?'Volledige kopie klaar: '.docsAgo(docsMsOf($d1['vol_klaar'])).'. ':'Volledige kopie loopt nog. ')
+    'detail'=>setting('WORKER_SPIEGEL')==='0'?'Afgerond: sinds 21-11-2026 draait alles hier; de oude Worker en zijn D1-database zijn op 27-11-2026 verwijderd. De laatste kopie staat in de database.':((!empty($d1['vol_klaar'])?'Volledige kopie klaar: '.docsAgo(docsMsOf($d1['vol_klaar'])).'. ':'Volledige kopie loopt nog. ')
       .'Waarschuwingen elke 5 min, toestellen/nieuws/teksten elke 15 min.'.(!empty($d1['fout'])?' Fout: '.$d1['fout']:''))];
 
   $k5=docsMsOf((string)(($d1['klein']??[])[5]??($d1['klein']??[])['5']??'')); $k15=docsMsOf((string)(($d1['klein']??[])[15]??($d1['klein']??[])['15']??''));
@@ -110,7 +110,7 @@ function docsLiveState(): array {
     $last=$aa?(int)(docsScalar($db,'SELECT MAX(updated_at) FROM waarschuwingen WHERE bron = ?',[$b])??0):0;
     $r=$run($b==='vermistkind'||$b==='amber'?'kind':$b);
     $out['bronnen'][]=['id'=>$b,'naam'=>$naam,'icoon'=>$ico,'staat'=>$eigenBronnen?'live':($k5&&$now-$k5<1200000?'overname':($d1?'fout':'gepland')),'laatst'=>$eigenBronnen?(int)$actief['at_ms']:$k5,
-      'detail'=>"$n opgeslagen, $act actief, laatste wijziging ".docsAgo($last?:null).'. '.($eigenBronnen?'Eigen inname actief.':'Gegevens via de overname uit de Worker.'.$proefTekst($b==='amber'||$b==='vermistkind'?'kind':$b))];
+      'detail'=>"$n opgeslagen, $act actief, laatste wijziging ".docsAgo($last?:null).'. '.($eigenBronnen?'Eigen inname actief.':'Eigen inname meldt zich niet (laatste rapport ouder dan 5 minuten).'.$proefTekst($b==='amber'||$b==='vermistkind'?'kind':$b))];
   }
   // --- news per kind
   foreach([['politie','Politie.nl-nieuws','/images/website/icon_politie.png','politie'],['regionaal','112nieuws (regionaal)','/images/website/nieuws/112-brand-1.webp','112nieuws'],
@@ -119,7 +119,7 @@ function docsLiveState(): array {
     $last=$aa?(int)(docsScalar($db,'SELECT MAX(updated_at) FROM nieuws WHERE soort = ?',[$s])??0):0;
     $r=$src?$run($src):null;
     $out['bronnen'][]=['id'=>'nieuws-'.$s,'naam'=>$naam,'icoon'=>$ico,'staat'=>$eigenBronnen?'live':($k15&&$now-$k15<2400000?'overname':($d1?'fout':'gepland')),'laatst'=>$eigenBronnen?(int)$actief['at_ms']:$k15,
-      'detail'=>"$n artikelen, laatste wijziging ".docsAgo($last?:null).'. '.($eigenBronnen?'Eigen inname actief.':'Via de overname uit de Worker.'.($proefRecent?' Eigen inname draait als proef en schrijft nog niets.':''))];
+      'detail'=>"$n artikelen, laatste wijziging ".docsAgo($last?:null).'. '.($eigenBronnen?'Eigen inname actief.':'Eigen inname meldt zich niet (laatste rapport ouder dan 5 minuten).'.($proefRecent?' Eigen inname draait als proef en schrijft nog niets.':''))];
   }
   // --- aircraft (open ADS-B sources in turn)
   $heliPos=$aa?(int)(docsScalar($db,'SELECT MAX(at) FROM heli_posities')??0):0;
@@ -164,26 +164,26 @@ function docsLiveState(): array {
   $pushAt=null; try{ $pushAt=(int)$db->query('SELECT MAX(bucket) FROM status_push')->fetchColumn()?:null; }catch(Throwable){}
   $out['bronnen'][]=['id'=>'push','naam'=>'Pushmeldingen (APNs, FCM)','icoon'=>'/images/website/aalerts-icon-180.png',
     'staat'=>$push?'live':(docsModule('push.php')?'uit':'gepland'),'laatst'=>$pushAt,
-    'detail'=>($pm==='1'?'Versturen staat aan voor alle toestellen.':($pm==='eigen'?"Versturen naar toestellen die zich zelf bij deze API hebben aangemeld (nu $nEigen): de Apple-apps vanaf 2.0.2 (build 106) en Android vanaf 2.0.2. Alle soorten: P2000, NL-Alert, Burgernet, KNMI, AMBER Alert, Vermist Kind Alert, VNOG en politienieuws. Oudere app-versies krijgen hun meldingen nog van de Worker; een nieuwe app meldt zich daar af, dus niets dubbel.":'Versturen staat uit: de Worker verstuurt nu, anders krijgt iedereen alles dubbel.')).' Sleutels '.(docsSet('APN_P8_CERT')&&docsSet('FCM_SERVICE_ACCOUNT')?'aanwezig':'nog niet compleet').'.'];
+    'detail'=>($pm==='1'?'Versturen staat aan voor alle toestellen.':($pm==='eigen'?"Versturen naar toestellen die zich zelf bij deze API hebben aangemeld (nu $nEigen): de Apple-apps vanaf 2.0.2 (build 106) en Android vanaf 2.0.2. Alle soorten: P2000, NL-Alert, Burgernet, KNMI, AMBER Alert, Vermist Kind Alert, VNOG en politienieuws. Oudere app-versies die zich alleen bij de oude Worker aanmeldden, krijgen pas weer pushmeldingen na een update (de Worker is op 27-11-2026 verwijderd).":'Versturen staat uit (PUSH_ACTIEF).')).' Sleutels '.(docsSet('APN_P8_CERT')&&docsSet('FCM_SERVICE_ACCOUNT')?'aanwezig':'nog niet compleet').'.'];
 
   $staat=function(string $id)use(&$out){ foreach($out['bronnen'] as $b)if($b['id']===$id)return $b['staat']; return null; };
   // --- building blocks of the migration
   $schema=docsKv($db,'aa_schema')!==null;
   $out['onderdelen']=[
-    ['naam'=>'Eigen database (MariaDB, zelfde tabellen als de Worker)','staat'=>$schema?'live':'gepland','uitleg'=>$schema?'Schema geïnstalleerd.':'Nog niet geïnstalleerd.'],
+    ['naam'=>'Eigen database (MariaDB)','staat'=>$schema?'live':'gepland','uitleg'=>$schema?'Schema geïnstalleerd.':'Nog niet geïnstalleerd.'],
     ['naam'=>'P2000-inname zonder Cloudflare','staat'=>$p2State,'uitleg'=>'Eigen WebSocket naar Koyeb, elke minuut via cron, met plaatsfilter, ontdubbeling en incidentkoppeling.'],
-    ['naam'=>'Meldingen, waarschuwingen, nieuws en vaste routes','staat'=>docsModule('meldingen.php')&&docsModule('waarschuwingen.php')&&docsModule('nieuws.php')?'live':'deels','uitleg'=>'Leesroutes draaien in de eigen motor en worden met de vergelijkingsworkflow tegen workers.dev gecontroleerd.'],
-    ['naam'=>'Eigen inname waarschuwingen en nieuws','staat'=>$eigenBronnen?'live':($proefRecent?'deels':'gepland'),'uitleg'=>$eigenBronnen?'Eigen inname schrijft zelf (NL-Alert, Burgernet, KNMI, Amber/Vermist Kind, VNOG, politie.nl, 112nieuws).':($proefRecent?'Draait als proef: leest alle bronnen en vergelijkt met de huidige gegevens, schrijft nog niets. Gegevens komen nog via de overname uit de Worker.':'Nu via de overname uit de Worker-database; eigen inname volgt.')],
+    ['naam'=>'Meldingen, waarschuwingen, nieuws en vaste routes','staat'=>docsModule('meldingen.php')&&docsModule('waarschuwingen.php')&&docsModule('nieuws.php')?'live':'deels','uitleg'=>'Alle leesroutes draaien in de eigen motor op deze server.'],
+    ['naam'=>'Eigen inname waarschuwingen en nieuws','staat'=>$eigenBronnen?'live':($proefRecent?'deels':'gepland'),'uitleg'=>$eigenBronnen?'Eigen inname schrijft zelf (NL-Alert, Burgernet, KNMI, Amber/Vermist Kind, VNOG, politie.nl, 112nieuws).':($proefRecent?'Draait als proef: leest alle bronnen en vergelijkt met de huidige gegevens, schrijft nog niets.':'Eigen inname meldt zich niet; zie de bronnen hierboven.')],
     ['naam'=>'Helikopters, luchtvaart, verkeer en radar','staat'=>$staat('adsb')==='live'&&$staat('verkeer')==='live'?'live':($lucht?'deels':'gepland'),
       'uitleg'=>$lucht?'Module staat op de server. Live zodra zowel de eigen vliegtuigdata als het eigen verkeer recent binnenkomen (zie hierboven).':'In aanbouw.'],
     ['naam'=>'Apple-diensten, toestellen, statistieken en beheer','staat'=>$staat('apple')==='live'?'live':($apple?'deels':'gepland'),
       'uitleg'=>$apple?'Module staat op de server. Live zodra de eigen motor zelf weer of routes heeft opgehaald.':'In aanbouw.'],
     ['naam'=>'Pushmeldingen','staat'=>$push?'live':(docsModule('push.php')?'uit':'gepland'),'uitleg'=>'Alle pushmeldingen (P2000, waarschuwingen, nieuws, helikopters en beheer) gaan via deze server.'],
-    ['naam'=>'Overstap van de apps en site naar api.a-alerts.nl','staat'=>setting('PUSH_ACTIEF')==='1'?'live':'gepland','uitleg'=>'Sinds 21-11-2026: alles draait hier; de oude Worker geeft alleen verzoeken van oude appversies door.'],
+    ['naam'=>'Overstap van de apps en site naar api.a-alerts.nl','staat'=>setting('PUSH_ACTIEF')==='1'?'live':'gepland','uitleg'=>'Sinds 21-11-2026: alles draait hier; de oude Worker op workers.dev is op 27-11-2026 verwijderd.'],
   ];
   // --- settings present (names only)
   foreach(['P2000_PAGE_API_URL'=>'P2000.page','P2000_CODE'=>'Koyeb-aanmelding (website)','KOYEB_SUBPROTOCOL'=>'Koyeb-reserve (Homey)','VERKEER_URL'=>'Verkeer','ADSB_LOL_API_KEY'=>'adsb.lol','KNMI_WMS_KEY'=>'KNMI radar',
     'APN_P8_CERT'=>'APNs','FCM_SERVICE_ACCOUNT'=>'FCM','WEB_WEATHERKIT_P8'=>'WeatherKit','MAPS_SERVER_API_P8'=>'Apple Maps','WEB_MAPKIT_JS_P8'=>'MapKit JS',
-    'HOMEY_WEBHOOK_ID'=>'Homey','BEHEER_USER'=>'Beheer-login','CLOUDFLARE_API_TOKEN'=>'D1-overname'] as $k=>$label)$out['config'][]=['label'=>$label,'aanwezig'=>docsSet($k)];
+    'HOMEY_WEBHOOK_ID'=>'Homey','BEHEER_USER'=>'Beheer-login','CLOUDFLARE_API_TOKEN'=>'D1-overname (afgerond)'] as $k=>$label)$out['config'][]=['label'=>$label,'aanwezig'=>docsSet($k)];
   return $out;
 }
