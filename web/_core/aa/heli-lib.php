@@ -8,6 +8,17 @@ declare(strict_types=1);
 require_once __DIR__.'/lucht.php';
 require_once __DIR__.'/meldingen.php';
 
+// Kept here (uploaded before lucht.php) so a half-finished upload never calls a function that is not there yet.
+/** True when a foreign trauma helicopter is in or close to the Netherlands (within AA_BUITENLAND_MARGE_KM of a Dutch town). */
+function aaBuitenlandInBeeld(array $h): bool {
+  $lat=$h['lat']??null; $lon=$h['lon']??null; if(!is_numeric($lat)||!is_numeric($lon))return false;
+  if($lat<50.6||$lat>53.8||$lon<3.0||$lon>7.5)return false;
+  $c=cos($lat*M_PI/180); $grens=(AA_BUITENLAND_MARGE_KM/111.2)**2;
+  foreach(aaData('woonplaatsen') as $p){ $dy=$p[2]-$lat; $dx=($p[3]-$lon)*$c; if($dx*$dx+$dy*$dy<=$grens)return true; }
+  return false;
+}
+/** The helicopter list as shown: foreign trauma helicopters only once they are in or near the Netherlands. */
+function aaZichtbareHelis(array $lijst): array { return array_values(array_filter($lijst,fn($h)=>($h['soort']??null)!=='buitenland'||aaBuitenlandInBeeld($h))); }
 /** JS Math.round */
 function aaLRound(float $x): float { return floor($x+0.5); }
 function aaLKm(array $a, array $b): float {

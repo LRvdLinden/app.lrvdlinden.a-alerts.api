@@ -101,16 +101,6 @@ function aaBuitenland(array $ac): ?array {
   if(!$naam)$naam=$reg!==''?$reg:($cs!==''?$cs:strtoupper($hex));
   return ['id'=>'buitenland-'.($hex?:strtolower(str_replace('-','',$reg))),'naam'=>$naam,'soort'=>'buitenland','icoon'=>$icoon,'callsigns'=>[],'herkenning'=>$herkenning];
 }
-/** True when a foreign trauma helicopter is in or close to the Netherlands (within AA_BUITENLAND_MARGE_KM of a Dutch town). */
-function aaBuitenlandInBeeld(array $h): bool {
-  $lat=$h['lat']??null; $lon=$h['lon']??null; if(!is_numeric($lat)||!is_numeric($lon))return false;
-  if($lat<50.6||$lat>53.8||$lon<3.0||$lon>7.5)return false;
-  $c=cos($lat*M_PI/180); $grens=(AA_BUITENLAND_MARGE_KM/111.2)**2;
-  foreach(aaData('woonplaatsen') as $p){ $dy=$p[2]-$lat; $dx=($p[3]-$lon)*$c; if($dx*$dx+$dy*$dy<=$grens)return true; }
-  return false;
-}
-/** The helicopter list as shown: foreign trauma helicopters only once they are in or near the Netherlands. */
-function aaZichtbareHelis(array $lijst): array { return array_values(array_filter($lijst,fn($h)=>($h['soort']??null)!=='buitenland'||aaBuitenlandInBeeld($h))); }
 function aaPositie(array $ac): ?array {
   if(is_numeric($ac['lat']??null)&&!is_string($ac['lat'])&&is_numeric($ac['lon']??null)&&!is_string($ac['lon']))return ['lat'=>$ac['lat'],'lon'=>$ac['lon'],'oud'=>(float)($ac['seen_pos']??($ac['seen']??0))];
   $l=$ac['lastPosition']??null;

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 // Recognition of the aircraft in /v1/helikopters and /v1/lucht (aa/lucht.php), without database or network.
-require __DIR__.'/../web/_core/aa/lucht.php';
+require __DIR__.'/../web/_core/aa/heli-lib.php';
 function t(bool $ok,string $naam):void{ if(!$ok){fwrite(STDERR,"FAIL: $naam\n");exit(1);} }
 $id=fn(array $ac)=>aaIdentify($ac,[]);
 $h=$id(['hex'=>'3ddc8a','flight'=>'CHX18 ','r'=>'D-HYAK','t'=>'H135']);
