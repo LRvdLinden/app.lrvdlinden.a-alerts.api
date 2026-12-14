@@ -2,7 +2,7 @@ name: Deploy API via cPanel HTTPS
 on:
   push:
     branches: [main]
-    paths: ["web/**", "tools/deploy_cpanel_https.py", ".github/workflows/deploy-cpanel.yml"]
+    paths: ["web/**", "tools/deploy_cpanel_https.py", "tools/deploy_ftps.sh", "tools/ftps.sh", ".github/workflows/deploy-cpanel.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -53,8 +53,23 @@ jobs:
             chmod("web/_core/docs-auth.local.php", 0600);
             echo "Docs hash generated in Actions runner; never committed.\n";
           '
-      - name: Upload via cPanel API HTTPS
+      # First FTPS (Imunify360 refuses the cPanel API from GitHub runners); the cPanel API only when FTPS fails.
+      - name: Upload via FTPS
+        id: ftps
         if: steps.klaar.outputs.klaar != '1'
+        continue-on-error: true
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME || secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_PORT: ${{ secrets.FTP_PORT }}
+          FTP_DIR: ${{ secrets.FTP_DIR }}
+          FTP_API_DIR: ${{ secrets.FTP_API_DIR }}
+        run: |
+          sudo apt-get install -y -qq lftp >/dev/null 2>&1 || true
+          bash tools/deploy_ftps.sh
+      - name: Upload via cPanel API HTTPS
+        if: steps.klaar.outputs.klaar != '1' && steps.ftps.outcome != 'success'
         env:
           VIMEXX_CPANEL_API_TOKEN: ${{ secrets.VIMEXX_CPANEL_API_TOKEN }}
           VIMEXX_CPANEL_USERNAME: ${{ secrets.VIMEXX_CPANEL_USERNAME }}
