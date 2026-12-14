@@ -5,13 +5,20 @@
 set -euo pipefail
 source "$(dirname "$0")/ftps.sh"
 ftps_connect
-# The API docroot as seen from the FTP login: FTP_API_DIR, else the usual cPanel places.
-kandidaten=("${FTP_API_DIR:-}" "public_html/api.a-alerts.nl" "api.a-alerts.nl" "${FTPS_TARGET%/}/api.a-alerts.nl" "../api.a-alerts.nl")
+# The API docroot as seen from the FTP login: FTP_API_DIR, the usual cPanel places, else a search (at most 5 levels
+# deep) for a folder with _core/aa/routes.php. A folder only counts when its index.php is that of this API.
+is_api(){ ftps_try "cat \"$1/index.php\"" 2>/dev/null | grep -q "A-Alerts API (api.a-alerts.nl)"; }
 doel=""
-for d in "${kandidaten[@]}"; do
+for d in "${FTP_API_DIR:-}" "public_html/api.a-alerts.nl" "api.a-alerts.nl" "${FTPS_TARGET%/}/api.a-alerts.nl" "." ; do
   [ -n "$d" ] || continue
-  if ftps_try "cls -1 \"$d/_core/aa/routes.php\" \"$d/index.php\"" 2>/dev/null | grep -q "routes.php"; then doel="$d"; break; fi
+  if is_api "$d"; then doel="$d"; break; fi
 done
+if [ -z "$doel" ]; then
+  while IFS= read -r pad; do
+    d="${pad%/_core/aa/routes.php}"
+    if is_api "$d"; then doel="$d"; break; fi
+  done < <(ftps_try "find --maxdepth=5 ." 2>/dev/null | grep '/_core/aa/routes\.php$' | head -5)
+fi
 [ -n "$doel" ] || { echo "::error::API-map niet gevonden of niet bewezen (zet secret FTP_API_DIR)."; exit 1; }
 echo "API-map gevonden (bewezen met _core/aa/routes.php)."
 n=$(find web -type f | wc -l)
