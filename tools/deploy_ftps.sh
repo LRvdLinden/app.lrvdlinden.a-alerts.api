@@ -24,7 +24,16 @@ echo "API-map gevonden (bewezen met _core/aa/routes.php)."
 n=$(find web -type f | wc -l)
 [ "$n" -gt 0 ] && [ "$n" -le 400 ] || { echo "::error::Onverwacht aantal bestanden: $n"; exit 1; }
 # mirror -R uploads everything (no --delete: nothing on the server is removed); a few in parallel, with retries.
-ftps_run "set net:max-retries 5; set net:persist-retries 3; mirror -R --parallel=3 --no-perms --verbose=0 web \"$doel\"" >/dev/null
+# Errors are shown with the folder, host and user names taken out (the log is public).
+log="$FTPS_TMP/mirror.txt"
+set +e
+ftps_run "set net:max-retries 5; set xfer:clobber on; mirror -R --parallel=2 --no-perms --verbose=1 web \"$doel\"" >"$log" 2>&1
+rc=$?
+set -e
+schoon(){ sed -e "s#$doel#<api>#g" -e "s#${FTPS_SERVER:-@@}#<server>#g" -e "s#${FTPS_USER:-@@}#<gebruiker>#g"; }
+echo "mirror klaar (code $rc): $(grep -c '^Transferring file' "$log" || true) bestanden verstuurd"
+grep -viE "^Transferring file|^Making directory|^Total:|^New:|^Modified:" "$log" | schoon | head -30 || true
+[ "$rc" = 0 ] || { echo "::error::Upload via FTPS mislukt (code $rc)."; exit 1; }
 # Proof: the file list of the API folder now holds the newest engine file of this commit.
 ftps_run "cls -1 \"$doel/_core/aa/\"" | grep -q "routes.php" || { echo "::error::Controle na upload mislukt."; exit 1; }
 echo "Deployment: alle $n API-bestanden geüpload via FTPS."
