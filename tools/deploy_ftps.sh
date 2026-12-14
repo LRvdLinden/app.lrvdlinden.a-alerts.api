@@ -5,20 +5,25 @@
 set -euo pipefail
 source "$(dirname "$0")/ftps.sh"
 ftps_connect
-# The API docroot as seen from the FTP login: FTP_API_DIR, the usual cPanel places, else a search (at most 5 levels
-# deep) for a folder with _core/aa/routes.php. A folder only counts when its index.php is that of this API.
-is_api(){ ftps_try "cat \"$1/index.php\"" 2>/dev/null | grep -q "A-Alerts API (api.a-alerts.nl)"; }
+# The API docroot as seen from the FTP login: FTP_API_DIR, the usual cPanel places, else a search with wildcards
+# (1 to 3 folders deep) for a folder with _core/aa/routes.php. A folder only counts when its index.php is that of this
+# API. Every server command has a time limit, so a slow listing never eats the whole job.
+kort(){ _ftps_to "$1" lftp -e "$_ftps_common; set cmd:fail-exit false; open --env-password -p $FTPS_PORT -u \"$FTPS_USER\" \"$FTPS_SERVER\"; $2; bye"; }
+is_api(){ kort 60 "cat \"$1/index.php\"" 2>/dev/null | grep -q "A-Alerts API (api.a-alerts.nl)"; }
+# Only well-known folder names are shown in the public log; anything else is masked.
+toon(){ awk -F/ '{for(i=1;i<=NF;i++){if($i!~/^(\.|public_html|domains|api\.a-alerts\.nl|a-alerts\.nl|www|htdocs|web|private_html)$/)$i="*"}; OFS="/"; print}' <<<"$1"; }
 doel=""
-for d in "${FTP_API_DIR:-}" "public_html/api.a-alerts.nl" "api.a-alerts.nl" "${FTPS_TARGET%/}/api.a-alerts.nl" "." ; do
+for d in "${FTP_API_DIR:-}" "public_html/api.a-alerts.nl" "api.a-alerts.nl" "domains/api.a-alerts.nl/public_html" "${FTPS_TARGET%/}/api.a-alerts.nl" "." ; do
   [ -n "$d" ] || continue
   if is_api "$d"; then doel="$d"; break; fi
 done
 if [ -z "$doel" ]; then
   while IFS= read -r pad; do
-    d="${pad%/_core/aa/routes.php}"
+    d="${pad%/_core/aa/routes.php}"; d="${d#./}"
     if is_api "$d"; then doel="$d"; break; fi
-  done < <(ftps_try "find --maxdepth=5 ." 2>/dev/null | grep '/_core/aa/routes\.php$' | head -5)
+  done < <(kort 180 "cls -1 */_core/aa/routes.php */*/_core/aa/routes.php */*/*/_core/aa/routes.php" 2>/dev/null | grep '_core/aa/routes\.php$' | head -5)
 fi
+[ -n "$doel" ] && echo "API-map: $(toon "$doel") (zet dit pad eventueel als secret FTP_API_DIR)"
 [ -n "$doel" ] || { echo "::error::API-map niet gevonden of niet bewezen (zet secret FTP_API_DIR)."; exit 1; }
 echo "API-map gevonden (bewezen met _core/aa/routes.php)."
 n=$(find web -type f | wc -l)
@@ -27,7 +32,7 @@ n=$(find web -type f | wc -l)
 # Errors are shown with the folder, host and user names taken out (the log is public).
 log="$FTPS_TMP/mirror.txt"
 set +e
-ftps_run "set net:max-retries 5; set xfer:clobber on; mirror -R --parallel=2 --no-perms --verbose=1 web \"$doel\"" >"$log" 2>&1
+_ftps_to 600 lftp -e "$_ftps_common; open --env-password -p $FTPS_PORT -u \"$FTPS_USER\" \"$FTPS_SERVER\"; set net:max-retries 5; set xfer:clobber on; mirror -R --parallel=2 --no-perms --verbose=1 web \"$doel\"; bye" >"$log" 2>&1
 rc=$?
 set -e
 schoon(){ sed -e "s#$doel#<api>#g" -e "s#${FTPS_SERVER:-@@}#<server>#g" -e "s#${FTPS_USER:-@@}#<gebruiker>#g"; }
