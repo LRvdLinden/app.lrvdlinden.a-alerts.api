@@ -13,7 +13,7 @@ is_api(){ kort 60 "cat \"$1/index.php\"" 2>/dev/null | grep -q "A-Alerts API (ap
 # Only well-known folder names are shown in the public log; anything else is masked.
 toon(){ awk -F/ '{for(i=1;i<=NF;i++){if($i!~/^(\.|public_html|domains|api\.a-alerts\.nl|a-alerts\.nl|www|htdocs|web|private_html)$/)$i="*"}; OFS="/"; print}' <<<"$1"; }
 doel=""
-for d in "${FTP_API_DIR:-}" "public_html/api.a-alerts.nl" "api.a-alerts.nl" "domains/api.a-alerts.nl/public_html" "${FTPS_TARGET%/}/api.a-alerts.nl" "." ; do
+for d in "${FTP_API_DIR:-}" "." "public_html/api.a-alerts.nl" "api.a-alerts.nl" "domains/api.a-alerts.nl/public_html" "${FTPS_TARGET%/}/api.a-alerts.nl"; do
   [ -n "$d" ] || continue
   if is_api "$d"; then doel="$d"; break; fi
 done
@@ -28,11 +28,16 @@ fi
 echo "API-map gevonden (bewezen met _core/aa/routes.php)."
 n=$(find web -type f | wc -l)
 [ "$n" -gt 0 ] && [ "$n" -le 400 ] || { echo "::error::Onverwacht aantal bestanden: $n"; exit 1; }
+# Only what changed: every file gets the time of its last commit, and mirror --only-newer skips what the server already
+# has newer (a file uploaded after its last commit). A full upload of all files took longer than the job may run.
+while IFS= read -r f; do
+  t=$(git log -1 --format=%ct -- "$f" 2>/dev/null); [ -n "$t" ] && touch -d "@$t" "$f"
+done < <(find web -type f)
 # mirror -R uploads everything (no --delete: nothing on the server is removed); a few in parallel, with retries.
 # Errors are shown with the folder, host and user names taken out (the log is public).
 log="$FTPS_TMP/mirror.txt"
 set +e
-_ftps_to 600 lftp -e "$_ftps_common; open --env-password -p $FTPS_PORT -u \"$FTPS_USER\" \"$FTPS_SERVER\"; set net:max-retries 5; set xfer:clobber on; mirror -R --parallel=2 --no-perms --verbose=1 web \"$doel\"; bye" >"$log" 2>&1
+_ftps_to 600 lftp -e "$_ftps_common; open --env-password -p $FTPS_PORT -u \"$FTPS_USER\" \"$FTPS_SERVER\"; set net:max-retries 5; set xfer:clobber on; mirror -R --only-newer --parallel=3 --no-perms --verbose=1 web \"$doel\"; bye" >"$log" 2>&1
 rc=$?
 set -e
 schoon(){ sed -e "s#$doel#<api>#g" -e "s#${FTPS_SERVER:-@@}#<server>#g" -e "s#${FTPS_USER:-@@}#<gebruiker>#g"; }
