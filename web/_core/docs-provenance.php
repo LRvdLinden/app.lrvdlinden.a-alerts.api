@@ -18,6 +18,7 @@ function docsSourceIds(array $endpoint): array {
  if(str_contains($path,'/radar'))return ['knmi_radar','mysql'];
  if(str_contains($path,'/kaart.png'))return ['mapkit','mysql'];
  if(str_contains($path,'/mapkit-token'))return ['mapkit'];
+ if(str_contains($path,'/verkeer/weg')||str_contains($path,'/verkeer/drip'))return ['ndw','pdok','mysql'];
  if(str_contains($path,'/verkeer'))return ['ndw','mysql'];
  if(str_contains($path,'/posten'))return ['p2000','applemaps','mysql'];
  if(str_contains($path,'/veiligheidsregio'))return ['vnog','site','mysql'];

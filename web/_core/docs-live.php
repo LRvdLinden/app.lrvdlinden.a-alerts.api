@@ -33,6 +33,8 @@ function docsLiveEndpoint(array $routes, string $selection, string $recordId='',
         }
         $query['limit']=(int)$limit;
     }
+    // Fixed parameters from the catalog (e.g. a spot for /v1/verkeer/weg); never from the user.
+    foreach(($selected['live_query']??[]) as $k=>$v)$query[(string)$k]=(string)$v;
     return [$selected,$path.($query?'?'.http_build_query($query):'')];
 }
 function docsLiveFetch(string $endpoint):array {

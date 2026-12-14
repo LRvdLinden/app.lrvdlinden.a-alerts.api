@@ -22,3 +22,5 @@ jobs:
         run: php test/lucht.php
 # Deployment of api.a-alerts.nl uses deploy-cpanel.yml via HTTPS only.
 # Old FTPS deployment was retired to prevent concurrent conflicting uploads.
+      - name: Snelwegbeeld (verkeer/weg)
+        run: php test/verkeer-weg.php

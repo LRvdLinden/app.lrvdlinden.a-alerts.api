@@ -18,6 +18,8 @@ const AA_TOKEN_HEADER='x-aalerts-token';
 /** Prefixes that need a token (GET only). Everything else (health, app, changelog, content, status, images, tiles, beheer, POST) stays as it was. */
 function aaToegangBeschermd(string $path): bool {
   if(preg_match('#^/v1/meldingen/[\w-]{8,64}/afbeelding\.png$#',$path)||str_starts_with($path,'/v1/nieuws/foto/'))return false;
+  // DRIP images: loaded as a plain image by the apps; the id is only known from /v1/verkeer/weg (which needs a token).
+  if(preg_match('#^/v1/verkeer/drip/[\w-]{8,64}\.png$#',$path))return false;
   return (bool)preg_match('#^/v1/(meldingen|waarschuwingen|nieuws|helikopters|lucht|verkeer|adsb|weer|statistiek|afkortingen|posten|locaties|veiligheidsregio)(/|$)#',$path);
 }
 function aaTokenMaak(string $soort, ?int $sec=null): string {
@@ -61,7 +63,8 @@ function aaToegang(string $path): void {
   if(!$geldig){
     // Enforced by default once a key is set (TOKEN_VERPLICHT=0 switches it off). The aircraft/traffic routes of 112Heli and mv3jet
     // stay in grace (tight rate limit) until those apps send a token.
-    $streng=setting('TOKEN_VERPLICHT')!=='0'&&!preg_match('#^/v1/(helikopters|lucht|verkeer|adsb|weer)(/|$)#',$path);
+    // /v1/verkeer/weg (motorway picture, A-Alerts 2.1.0) is new and never in grace: without a token nothing at all.
+    $streng=str_starts_with($path,'/v1/verkeer/weg')||(setting('TOKEN_VERPLICHT')!=='0'&&!preg_match('#^/v1/(helikopters|lucht|verkeer|adsb|weer)(/|$)#',$path));
     if($streng){ aaToegangTelt('geen:'.$ip,20)||aaToegangAfwijzen(429,'Te veel verzoeken',60); aaToegangAfwijzen(401,'Je hebt geen geldige token'); }
     if(!aaToegangTelt('anon:'.$ip,20))aaToegangAfwijzen(429,'Te veel verzoeken',60);
     // Grace for apps from before the token: a small piece of the latest data, nothing to page through.

@@ -151,7 +151,9 @@ function docsLiveState(): array {
   $out['bronnen'][]=['id'=>'verkeer','naam'=>'Verkeer (NDW, flitsers, werkzaamheden)','icoon'=>'/images/website/verkeer_file.png',
     'staat'=>!docsSet('VERKEER_URL')?'gepland':($vk&&$now-$vk<900000&&docsModule('routes-lucht.php')?'live':(docsModule('routes-lucht.php')?'deels':'gepland')),'laatst'=>docsModule('routes-lucht.php')?$vk:null,
     'detail'=>(docsSet('VERKEER_URL')?'Eigen cron (elke minuut) haalt de verkeerslijst op bij de eigen Koyeb-dienst (NDW open data en vaste flitsers). ':'Bron nog niet ingesteld. ')
-      .'Laatst bijgewerkt: '.docsAgo($vk).'; NDW laatst gelezen: '.docsAgo(docsMsOf(docsKv($db,'verkeer_vers'))).'.'];
+      .'Laatst bijgewerkt: '.docsAgo($vk).'; NDW laatst gelezen: '.docsAgo(docsMsOf(docsKv($db,'verkeer_vers'))).'. '
+      .(function()use($db){ $at=docsMsOf(docsKv($db,'verkeer_weg_at')); $w=json_decode((string)(docsKv($db,'verkeer_weg')??''),true);
+        return 'Snelwegbeeld (/v1/verkeer/weg): '.(is_array($w)?count($w['matrix']??[]).' matrixborden, '.count($w['tekstborden']??[]).' tekstborden, '.count($w['file']??[]).' filestukken per rijbaan en '.count($w['palen']??[]).' hectometerpalen in heel Nederland':'nog niet binnen').'; laatst opgehaald: '.docsAgo($at).'.'; })()];
   // --- Apple services and push
   $apple=docsModule('routes-apple.php');
   $wAt=$aa?(int)(docsScalar($db,'SELECT MAX(fetched_at) FROM weather')??0):0; $rAt=$aa?(int)(docsScalar($db,'SELECT MAX(at) FROM melding_routes')??0):0;
