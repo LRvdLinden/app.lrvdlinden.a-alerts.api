@@ -57,11 +57,26 @@ const AA_LUCHT_NAMEN=['GL5T'=>'Global 5000','GLF6'=>'Gulfstream G650','GLF5'=>'G
   'EUFI'=>'Eurofighter','TOR'=>'Tornado','F18'=>'F-18','F15'=>'F-15','RFAL'=>'Rafale','HAWK'=>'Hawk','B350'=>'King Air','BE20'=>'King Air','D228'=>'Dornier 228',
   'H60'=>'Black Hawk','H53'=>'CH-53','TIGR'=>'Tiger','EC45'=>'H145M','H145'=>'H145M','LYNX'=>'Lynx','EH10'=>'Merlin','A149'=>'AW149','EC25'=>'Caracal','H225'=>'Caracal','UH1'=>'Huey'];
 const AA_JAGERS=['F35','F16','EUFI','TOR','F18','F15','RFAL'];
-// Dutch military registrations (letter, dash, number) and the drawing that goes with the letter when the feed has no
-// type: D- Chinook, Q- Apache, N- NH90, S- Cougar, L- Pilatus PC-7, G- Hercules, F- F-35, J- F-16, T- A330 MRTT of the
-// NATO Multinational MRTT Fleet (registered in the Netherlands, T-054 to T-063).
-const AA_NL_MIL_PREFIX=['D'=>['chinook','Chinook'],'Q'=>['apache','Apache'],'N'=>['nh90','NH90'],'S'=>['cougar','Cougar'],'L'=>['les','Pilatus PC-7'],
-  'G'=>['hercules','Hercules'],'F'=>['f35','F-35'],'J'=>['f35','F-16'],'T'=>['tanker','A330 MRTT']];
+// Dutch military registrations (letter, dash, number) and the drawing that goes with them when the feed has no type
+// (the type from the feed always wins). Only ranges checked against public fleet lists: D-472…D-485 and D-601…D-606
+// Chinook, Q-31…Q-50 Apache (AH-64E), S-400…S-459 Cougar, N- NH90, L-01…L-13 Pilatus PC-7, G-273/G-275/G-781/G-988
+// Hercules, F-0xx F-35, J- F-16, V- Gulfstream (V-117, G650ER), T-054…T-063 A330 MRTT of the NATO MMF. Anything else
+// (for instance the older Q-17/Q-26/Q-29) gets the general drawing for a helicopter or aeroplane.
+function aaNlMilTekening(string $reg): ?array {
+  if(!preg_match('/^([A-Z])-(\d{2,3})$/',$reg,$m))return null; $n=(int)$m[2];
+  return match(true){
+    $m[1]==='D'&&(($n>=472&&$n<=485)||($n>=601&&$n<=606))=>['chinook','Chinook'],
+    $m[1]==='Q'&&$n>=31&&$n<=50=>['apache','Apache'],
+    $m[1]==='S'&&$n>=400&&$n<=459=>['cougar','Cougar'],
+    $m[1]==='N'=>['nh90','NH90'],
+    $m[1]==='L'&&$n>=1&&$n<=13=>['les','Pilatus PC-7'],
+    $m[1]==='G'&&in_array($n,[273,275,781,988],true)=>['hercules','Hercules'],
+    $m[1]==='F'&&$n<100=>['f35','F-35'],
+    $m[1]==='J'=>['f35','F-16'],
+    $m[1]==='V'=>['gulfstream','Gulfstream'],
+    $m[1]==='T'&&$n>=54&&$n<=63=>['tanker','A330 MRTT'],
+    default=>null };
+}
 const AA_LUCHT_HELI=['H47','H64','AS32','AS3B','NH90','H60','EC25','H225','EC45','EC35','A139','A189','LYNX','MRF1','TIGR','H53','S61','S92','A149','AW10','EH10','UH1','B412','B06'];
 
 /** Aircraft that are only recorded (jet.php), never shown on a map or in a list. */
@@ -146,7 +161,7 @@ function aaLuchtSoort(array $ac, array $learned): ?array {
   // Gulfstreams, A330s and H225s also fly as civil PH- aircraft, so those need the flag).
   $milReg=preg_match('/^([A-Z])-\d{2,3}$/',$reg,$mr)?$mr[1]:null;
   if(((int)($ac['dbFlags']??0)&1||preg_match('/^NAF\d/',$fl)||$milReg!==null||in_array(AA_LUCHT_TYPES[$type][0]??'',['reaper','c390'],true))&&aaIsNederlands($hex)){
-    [$icoon,$typeNaam]=AA_LUCHT_TYPES[$type]??($type===''&&isset(AA_NL_MIL_PREFIX[$milReg??''])?AA_NL_MIL_PREFIX[$milReg]:[in_array($type,AA_JAGERS,true)?'f35':($isHeli?'heli':'vliegtuig'),AA_LUCHT_NAMEN[$type]??$type]);
+    [$icoon,$typeNaam]=AA_LUCHT_TYPES[$type]??(($type===''?aaNlMilTekening($reg):null)??[in_array($type,AA_JAGERS,true)?'f35':($isHeli?'heli':'vliegtuig'),AA_LUCHT_NAMEN[$type]??$type]);
     $naam=trim("$typeNaam $reg")?:(trim((string)($ac['flight']??''))?:'Militair toestel');
     // The A330 MRTT tankers of the NATO Multinational MRTT Fleet are registered in the Netherlands (T-0xx).
     if($icoon==='tanker')return ['soort'=>'navo','icoon'=>'tanker','naam'=>trim('NAVO MMF-tanker '.$reg)];

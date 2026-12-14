@@ -32,4 +32,8 @@ t(($s(['hex'=>'480c14','r'=>'G-273','t'=>'C130'])['icoon']??'')==='hercules','G-
 t(($s(['hex'=>'c0ffee','r'=>'C-GCFK'])['soort']??'')==='kustwacht','C-GCFK Kustwacht');
 t(($s(['hex'=>'480c15','r'=>'PH-CGB'])['icoon']??'')==='kustwacht_dash8','PH-CGB Kustwacht');
 t($s(['hex'=>'4ca123','r'=>'D-472'])===null,'buitenlandse hex met D-nummer is geen Defensie');
+t(($s(['hex'=>'480c16','r'=>'V-117'])['icoon']??'')==='gulfstream','V-117 Gulfstream');
+t(($s(['hex'=>'480c17','r'=>'Q-17'])['icoon']??'')==='vliegtuig','Q-17 zonder type niet als Apache');
+t(($s(['hex'=>'480c18','r'=>'Q-17','t'=>'PC7'])['icoon']??'')==='les','type uit de feed gaat voor');
+t(($s(['hex'=>'480c19','r'=>'S-441'])['icoon']??'')==='cougar','S-441 Cougar');
 echo "PASS: luchtvaart-herkenning\n";
