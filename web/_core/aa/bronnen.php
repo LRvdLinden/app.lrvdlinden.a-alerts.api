@@ -398,6 +398,18 @@ const AA_REGIO_FEEDS=[
   'gld'=>['https://www.gld.nl/rss/apeldoorn.xml','aaParseGld'],
   'stentor'=>['https://www.destentor.nl/112-nieuws-apeldoorn//rss.xml','aaParseStentor'],
 ];
+/** Feeds that are switched off: not fetched any more, and their existing items are removed by housekeeping (apps need no new build). */
+const AA_REGIO_UIT=['gld','stentor'];
+/** Removes all items of switched-off feeds (with their photos, updates and stock photo). Once on the first run after deploy, then hourly via housekeeping. */
+function aaRegioUitOpruimen(): int {
+  $d=aaDb(); $uit=implode(',',array_fill(0,count(AA_REGIO_UIT),'?'));
+  $q=$d->prepare("SELECT id FROM nieuws WHERE soort = 'regionaal' AND bron IN ($uit)"); $q->execute(AA_REGIO_UIT); $ids=$q->fetchAll(PDO::FETCH_COLUMN);
+  foreach($ids as $id){
+    $d->prepare('DELETE FROM nieuws_fotos WHERE id IN (SELECT foto FROM nieuws WHERE id = ? AND foto IS NOT NULL)')->execute([$id]);
+    foreach(['nieuws_updates'=>'nieuws_id','nieuws_liveblog'=>'id','nieuws_stockfoto'=>'id','nieuws'=>'id'] as $t=>$c)$d->prepare("DELETE FROM $t WHERE $c = ?")->execute([$id]);
+  }
+  return count($ids);
+}
 function aaSyncRegioFeed(string $bron, int $now): int {
   [$url,$parse]=AA_REGIO_FEEDS[$bron];
   if(!AaProef::$aan&&$now-(int)(aaKvGet($bron.'_at')??0)<5*60000)return 0;
@@ -431,7 +443,8 @@ function aaBronnenHousekeeping(): void {
   $d->exec('DELETE FROM device_prefs WHERE token NOT IN (SELECT token FROM devices)');
   $d->exec('DELETE FROM waarschuwing_knmi WHERE id NOT IN (SELECT id FROM waarschuwingen)');
   $d->prepare("DELETE FROM kv WHERE `key` LIKE 'knmi_push:%' AND at < ?")->execute([$n-3*86400000]);
-  $grens=$n-90*86400000; $q=$d->prepare('SELECT id FROM nieuws WHERE at < ? AND updated_at < ?'); $q->execute([$grens,$grens]);
+  $grens=$n-90*86400000; $uit=implode(',',array_fill(0,count(AA_REGIO_UIT),'?'));
+  $q=$d->prepare("SELECT id FROM nieuws WHERE (at < ? AND updated_at < ?) OR (soort = 'regionaal' AND bron IN ($uit))"); $q->execute([$grens,$grens,...AA_REGIO_UIT]);
   foreach($q->fetchAll(PDO::FETCH_COLUMN) as $id){
     $d->prepare('DELETE FROM nieuws_fotos WHERE id IN (SELECT foto FROM nieuws_updates WHERE nieuws_id = ? AND foto IS NOT NULL)')->execute([$id]);
     $d->prepare('DELETE FROM nieuws_fotos WHERE id IN (SELECT foto FROM nieuws WHERE id = ? AND foto IS NOT NULL)')->execute([$id]);
@@ -472,7 +485,8 @@ if(PHP_SAPI==='cli'&&realpath($_SERVER['SCRIPT_FILENAME']??'')===realpath(__FILE
     try{ foreach(aaSyncPolitie($now) as $id){ aaSchrijf("UPDATE nieuws SET notified = '1' WHERE id = ?",[$id]); $nieuws[]=$id; } }
     catch(Throwable $e){ if($modus!=='proef')aaKvSet('nieuws_politie_status',aaJsJson(['ok'=>false,'at'=>$now,'fout'=>$e->getMessage()])); AaProef::$rapport['_fout'][]='politie: '.$e->getMessage(); }
     try{ foreach(aaSync112($now) as $id){ aaSchrijf("UPDATE nieuws SET notified = '1' WHERE id = ?",[$id]); $nieuws[]=$id; } }catch(Throwable $e){ AaProef::$rapport['_fout'][]='112: '.$e->getMessage(); }
-    foreach(array_keys(AA_REGIO_FEEDS) as $b){ try{ aaSyncRegioFeed($b,$now); }catch(Throwable $e){ AaProef::$rapport['_fout'][]=$b.': '.$e->getMessage(); } }
+    if(!AaProef::$aan&&aaKvGet('regio_uit_v1')===null){ try{ aaKvSet('regio_uit_v1',(string)aaRegioUitOpruimen()); }catch(Throwable $e){ error_log('[aa regio uit] '.$e->getMessage()); } }
+    foreach(array_diff(array_keys(AA_REGIO_FEEDS),AA_REGIO_UIT) as $b){ try{ aaSyncRegioFeed($b,$now); }catch(Throwable $e){ AaProef::$rapport['_fout'][]=$b.': '.$e->getMessage(); } }
     aaBronnenPush($toPush,$nieuws);
     if($modus!=='proef'&&(int)gmdate('i')===7){ try{ aaBronnenHousekeeping(); }catch(Throwable $e){ error_log('[aa bronnen housekeeping] '.$e->getMessage()); } }
     $rapport=['modus'=>$modus,'at'=>aaIso(aaNow()),'at_ms'=>aaNow(),'duur_s'=>round((aaNow()-$now)/1000,1),'pushes_klaar'=>count($toPush),'nieuws_nieuw'=>count($nieuws)]+AaProef::$rapport;
