@@ -1,0 +1,336 @@
+A|Aanhanger achter een brandweerwagen|Trailer behind a fire vehicle
+AA|Aanhangwagen (ook: ambulance)|Trailer (also: ambulance)
+AAA|Verwijde buikslagader, gevaarlijk als die scheurt|Abdominal aortic aneurysm
+AAAA|Verwijde buikslagader die acuut problemen geeft|Acute abdominal aortic aneurysm
+AB|Ademluchtvoertuig met extra ademlucht en beschermingsmiddelen|Breathing apparatus support vehicle
+ABA|Aanhanger met ademluchtmaterieel|Breathing apparatus trailer
+ABH|Ademluchtcontainer op een haakarm|Breathing apparatus hook-lift container
+AC|Alarmcentrale|Alarm centre
+ACUTE BUIK|Plotselinge hevige buikpijn, mogelijk door een ernstige ontsteking|Sudden severe abdominal pain
+AFD|Afdeling|Department
+AFO|Brandweerofficier van een luchthaven|Airport fire officer
+AGG|Aggregaat voor stroom|Power generator
+AH|Arbeidshygiëne: schoonmaken en controleren van brandweerkleding en materieel na een inzet|Occupational hygiene: cleaning gear after a call
+AHH|Arbeidshygiënecontainer op een haakarm|Occupational hygiene hook-lift container
+AHW|Aanhangwagen|Trailer
+ANGIO|Vaatonderzoek in het ziekenhuis|Vascular examination
+AOV|Adviseur openbare orde en veiligheid van de gemeente|Municipal public safety adviser
+AP|Pijn op de borst door zuurstoftekort in het hart|Chest pain from lack of oxygen to the heart
+ARB|Adviseur risicobeheersing en bevolkingszorg|Risk and public care adviser
+AS|Autospuit: brandweerwagen met pomp, zonder eigen watertank|Fire engine with a pump, no water tank
+ASS|Assistentie|Assistance
+ASTMA CARDIALE|Vocht in de longen doordat het hart niet goed pompt|Fluid in the lungs from heart failure
+AT|Arrestatieteam van de politie|Police arrest team
+ATBR|Bovenregionaal arrestatieteam van de politie|Supra-regional police arrest team
+AV|Aanvulling van de bemanning van een wagen|Extra crew for a vehicle
+AVP|Aanvalsplan: vooraf gemaakt plan voor een bijzonder gebouw|Pre-incident plan
+B|Besteld ambulancevervoer|Scheduled ambulance transport
+BAC|Brandweer actiecentrum|Fire service action centre
+BB|Bedrijfsbrandweer: eigen brandweer van een bedrijf|Company fire brigade
+BBK|Bereikbaarheidskaart met toegangen en gevaren van een gebouw|Building access map
+BBM|Bijzondere blusmiddelen|Special extinguishing agents
+BE|Berging|Recovery
+BEVO|Bevoorradingsunit|Supply unit
+BG|Blusgroep: brandweerwagens die samen een brand bestrijden|Fire attack group
+BIN|Binnenbrand: brand in een gebouw|Indoor fire
+BINBR|Binnenbrand: brand in een gebouw|Indoor fire
+BLS|Basic life support: reanimatie en AED|Basic life support
+BM|Voertuig met bijzonder materieel|Special equipment vehicle
+BMA|Aanhanger met bijzonder materieel|Special equipment trailer
+BMH|Haakarmcontainer met bijzonder materieel|Special equipment hook-lift container
+BO|Basisontsmetting: mensen schoonspoelen na contact met gevaarlijke stoffen|Basic decontamination
+BOE|Eenheid voor basisontsmetting|Basic decontamination unit
+BOH|Container voor basisontsmetting op een haakarm|Basic decontamination hook-lift container
+BOS|Brandstof, olie en smeermiddelen|Fuel, oil and lubricants
+BOT|Brandweer opvangteam: vangt brandweerlieden op na een heftige inzet|Fire service peer support team
+BP|Bron- of buispomp: pompt water uit de grond of een buis|Well or pipe pump
+BPA|Aanhanger met een bron- of buispomp|Well pump trailer
+BPH|Haakarmcontainer met een bron- of buispomp|Well pump hook-lift container
+BPHS|Specialistische haakarmcontainer met een grote bronpomp|Specialist well pump container
+BR|Brand (soms: beschikbare reserves)|Fire (sometimes: available reserves)
+BRB|Blusrobot: op afstand bestuurde blusmachine|Firefighting robot
+BRM|Brandweermotor|Fire service motorbike
+BRV|Brandweerboot|Fire boat
+BRW|Brandweer|Fire service
+BS|Brandstoftankwagen|Fuel tanker
+BSA|Brandstoftank op een aanhanger|Fuel tank trailer
+BSC|Brandstoftank in een container|Fuel tank container
+BSH|Brandstoftank op een haakarm|Fuel tank hook-lift container
+BU|Bijzondere uitrusting|Special equipment
+BUH|Bijzondere uitrusting in een haakarmcontainer|Special equipment hook-lift container
+BUL|Bijzondere uitrusting voor in de lucht|Airborne special equipment
+BUV|Bijzondere uitrusting voor op het water|Waterborne special equipment
+BUI|Buitenbrand: brand in de open lucht|Outdoor fire
+BUITBR|Buitenbrand: brand in de open lucht|Outdoor fire
+BURGER|Hulpverlening aan burgers|Assistance to the public
+BV|Bevelvoerder: leidinggevende op een brandweerwagen|Crew commander
+BVD|Bevelvoerder van dienst|Duty crew commander
+C2000|Het digitale radiosysteem van de hulpdiensten|Emergency services radio system
+CA|Calamiteitencoördinator (bij ambulance ook: kanker)|Emergency coordinator (ambulance: cancer)
+CABG|Bypassoperatie aan de kransslagaders|Coronary artery bypass surgery
+CAG|Onderzoek van de kransslagaders|Coronary angiography
+CARA|Verzamelnaam voor chronische longziekten zoals astma en COPD|Chronic lung diseases
+CARDIOCHIRURGIE|Hartchirurgie|Heart surgery
+CARDIOLOGIE|Afdeling hartziekten|Cardiology
+CB|Cobra-snijblusser: blust door een muur of dak heen|Cobra cutting extinguisher
+CBRN|Chemische, biologische, radiologische of nucleaire stoffen|CBRN substances
+CCO|Coördinator collegiale ondersteuning|Peer support coordinator
+CCU|Hartbewaking in het ziekenhuis|Coronary care unit
+CDT|Commandant|Commander
+CDt|Commandant van de brandweer|Fire chief
+CEH|Centrum eerste hulp|First aid centre
+CGV|Coördinator gewondenvervoer bij een groot ongeval|Casualty transport coordinator
+CHIR|Chirurgie|Surgery
+CI|Voertuig voor coördinatie en informatie|Coordination and information vehicle
+CIH|Haakarmcontainer voor coördinatie en informatie|Coordination and information container
+CO|Commandovoertuig|Command vehicle
+COB|Containerbrand|Container fire
+COH|Commandocontainer op een haakarm|Command hook-lift container
+COLLAPS|Flauwvallen door een te lage bloeddruk|Fainting from low blood pressure
+COMATEUS|In coma, niet aanspreekbaar|Comatose
+COP|Commando- of coördinatiepost|Command or coordination post
+COPD|Chronische longziekte waarbij ademen moeilijk gaat|COPD
+COV|Commandovoertuig|Command vehicle
+CP|Voertuig van het chemiepakteam|Chemical suit team vehicle
+CPA|Centrale post ambulancevervoer (meldkamer)|Ambulance dispatch centre
+CPH|Commandopost in een haakarmcontainer|Command post container
+CT|Crashtender voor vliegveldbranden (ambulance: CT-scan)|Airport crash tender (ambulance: CT scan)
+CTL|Centralist van de meldkamer|Dispatcher
+CTPI|Coördinatieteam plaats incident|On-scene coordination team
+CVA|Beroerte: bloeding of afsluiting in de hersenen|Stroke
+CVD|Commandant van dienst|Commander on duty
+CVE|Coördinator verkenningseenheden|Reconnaissance coordinator
+DA|Dienstauto|Service car
+DAT|Terreinvaardige dienstauto|All-terrain service car
+DB|Dienstbus|Service van
+DBT|Terreinvaardige dienstbus|All-terrain service van
+DCH|Decontaminatiecontainer op een haakarm|Decontamination container
+DCU|Decentrale uitgifte van materieel|Local equipment issue point
+DECO|Decontaminatie-unit|Decontamination unit
+DF|Defensie|Defence
+DIA|Directe inzet ambulance: de ambulance gaat meteen op pad|Direct ambulance dispatch
+DMD|Directie mobiele diensten|Mobile services directorate
+DO|Duty officer|Duty officer
+DP|Dompelpomp: pompt veel water weg of aan|Submersible pump
+DPA|Aanhanger met een dompelpomp|Submersible pump trailer
+DPH|Dompelpompcontainer op een haakarm|Submersible pump container
+DPHS|Specialistische dompelpompcontainer|Specialist submersible pump container
+DPU|Dompelpompunit|Submersible pump unit
+DPV|Vaartuig met een dompelpomp|Pump vessel
+DROC|Regionaal operationeel centrum|Regional operations centre
+DSI|Dienst Speciale Interventies van de politie|Police special interventions unit
+DV|Dienstvoertuig|Service vehicle
+DVT|Terreinvaardig dienstvoertuig|All-terrain service vehicle
+FL|Functionaris logistiek|Logistics officer
+FO|Forensische opsporing|Forensic investigation
+FR|First responder|First responder
+GIM|Geo-informatiemedewerker: maakt kaarten tijdens een crisis|GIS officer
+GIMCOPI|Geo-informatiemedewerker van het CoPI|GIS officer of the on-scene team
+GM|Gereedschap- en materiaalwagen|Tools and equipment vehicle
+GMH|Gereedschap- en materiaalcontainer op een haakarm|Tools container
+GMT|Terreinvaardige gereedschap- en materiaalwagen|All-terrain tools vehicle
+GO|Grootschalige ontsmetting van veel mensen tegelijk|Mass decontamination
+GOH|Container voor grootschalige ontsmetting|Mass decontamination container
+GP|Gaspakteam: brandweerlieden in gasdichte pakken|Gas-tight suit team
+GPA|Aanhanger van het gaspakteam|Gas suit team trailer
+GPC|Groepscommandant van het interne bijstandsteam van het gevangeniswezen|Prison support team commander
+GPH|Haakarmcontainer van het gaspakteam|Gas suit team container
+GPV|Voertuig van het gaspakteam|Gas suit team vehicle
+GRIP|Opschaling van de hulpdiensten bij een groot incident (1 lokaal tot 4 landelijk)|Emergency scale-up level (1 local to 4 national)
+GS|Eenheid gevaarlijke stoffen|Hazardous materials unit
+GSA|Aanhanger voor gevaarlijke stoffen|Hazmat trailer
+GSH|Haakarmcontainer voor gevaarlijke stoffen|Hazmat container
+GW|Grootschalige watervoorziening over grote afstand|Large-scale water supply
+GWTS|Groot watertransportsysteem|Large water transport system
+HA|Haakarmvoertuig: vrachtwagen die containers wisselt|Hook-lift truck
+HAA|Aanhanger voor een haakarmcontainer|Hook-lift container trailer
+HAB|Haakarmcontainer|Hook-lift container
+HAT|Terreinvaardig haakarmvoertuig|All-terrain hook-lift truck
+HB|Havenbedrijf|Port authority
+HBEB|Hoofd bron- en effectbestrijding|Head of source and effect control
+HBV|Vaartuig van het havenbedrijf|Port authority vessel
+HC|Handcrew: ploeg die natuurbranden met handgereedschap bestrijdt|Hand crew for wildfires
+HCH|Handcrewcontainer op een haakarm|Hand crew container
+HGO|Hoofd grootschalige ontsmetting|Head of mass decontamination
+HIN|Hoofd informatie|Head of information
+HON|Hoofd ondersteuning|Head of support
+HOVD|Hoofdofficier van dienst|Senior duty officer
+HRU|Unit die lange slangen weer opneemt|Hose recovery unit
+HV|Hulpverleningsvoertuig met zwaar reddingsgereedschap|Heavy rescue vehicle
+HVA|Hulpverleningsaanhanger|Rescue trailer
+HVH|Hulpverleningscontainer op een haakarm|Rescue container
+HVT|Terreinvaardig hulpverleningsvoertuig|All-terrain rescue vehicle
+HW|Hoogwerker met uitschuifbare arm en werkbak|Aerial platform
+HvD|Havenmeester van dienst|Harbour master on duty
+IBP|Industriële brandbestrijdingspool|Industrial firefighting pool
+IBV|Incidentbestrijdingsvaartuig van een haven|Port incident response vessel
+IC|Informatiecoördinator (ziekenhuis: intensive care)|Information coordinator (hospital: ICU)
+ICU|Informatie- en coördinatie-unit|Information and coordination unit
+IFV|Instituut Fysieke Veiligheid|Institute for Physical Safety
+IM|Informatiemanager|Information manager
+IMC|Informatiemanager van het CoPI|Information manager of the on-scene team
+IMO|Informatiemanager van het ROT|Information manager of the regional team
+IOC|Informatie operationeel centrum|Operational information centre
+IV|Voertuig voor informatievoorziening|Information vehicle
+IVN|Informatiemanager verspreiding natuurbrand|Wildfire spread information manager
+KC|Kazernecentrale|Fire station switchboard
+KHV|Voertuig voor hulpverlening aan de kust|Coastal rescue vehicle
+KR|Kraan|Crane
+Kr|Kraan|Crane
+KW|Voertuig voor kleinschalige watervoorziening|Small-scale water supply vehicle
+L|Leider|Leader
+LA|Landelijk adviseur|National adviser
+LCPS|Landelijk coördinatiecentrum patiëntenspreiding|National patient distribution centre
+LCU|Leidings- en coördinatie-unit|Command and coordination unit
+LDR|Ladder|Ladder
+LFO|Landelijke faciliteit ontmantelen|National dismantling facility
+LG|Lifeguardteam|Lifeguard team
+LI|Verlichtingsvoertuig|Lighting vehicle
+LIA|Verlichtingsaanhanger|Lighting trailer
+LIH|Verlichtingscontainer op een haakarm|Lighting container
+LO|Logistiek voertuig|Logistics vehicle
+LOH|Logistiekcontainer op een haakarm|Logistics container
+LP|Logistiek piket|Logistics on call
+MA|Voertuig voor medische assistentie|Medical assistance vehicle
+MCU|Multidisciplinaire commando-unit voor het CoPI|Multi-agency command unit
+MFT|Multifunctioneel terreinvoertuig|Multi-purpose all-terrain vehicle
+MI|Milieu-incidenten|Environmental incidents
+MIH|Haakarmcontainer voor milieu-incidenten|Environmental incident container
+MIK|Maritiem informatieknooppunt|Maritime information hub
+MKA|Meldkamer ambulancezorg|Ambulance dispatch
+MOB|Motorondersteuning brandweer|Fire service motorbike support
+MP|Meetploeg: meet gevaarlijke stoffen in de lucht|Measuring team
+MSA|Motorspuitaanhanger: losse pomp op een aanhanger|Trailer pump
+MSH|Haakarmcontainer met een boosterpomp|Booster pump container
+MTL|Materieel, techniek en logistiek|Equipment, technology and logistics
+NBH|Natuurbrandcontainer op een haakarm|Wildfire container
+NBT|Terreinvaardige natuurbrandwagen|All-terrain wildfire engine
+NRV|Boot van de nationale reddingsvloot|National rescue fleet boat
+O|Officier|Officer
+OA|Oefenaanhanger|Training trailer
+OCB|Operationeel centrum brandweer|Fire operations centre
+OCM|Operationeel coördinator meldkamer|Dispatch operations coordinator
+OCP|Operationeel centrum politie|Police operations centre
+OG|Voertuig van de omgevingsdienst|Environmental agency vehicle
+OINC|Oefenincident (gespreksgroep in C2000)|Exercise incident talkgroup
+OM|Operationeel manager|Operations manager
+OMA|Aanhanger met oefenmateriaal|Training equipment trailer
+OMH|Haakarmcontainer met oefenmateriaal|Training equipment container
+ON|Voertuig van een ondersteuningsteam|Support team vehicle
+ONT|Voertuig van een ondersteuningsteam|Support team vehicle
+OO|Opleiden, trainen en oefenen|Training and exercises
+OP|Operator|Operator
+OR|Oppervlaktereddingsteam: redt mensen uit het water zonder te duiken|Surface water rescue team
+ORT|Oppervlaktereddingsteam|Surface water rescue team
+OS|Voertuig met olieschermen|Oil boom vehicle
+OSC|On scene commander: leidt de hulp op zee|On-scene commander at sea
+OSH|Haakarmcontainer met olieschermen|Oil boom container
+OTH|Oefentank in een haakarmcontainer|Training tank container
+OVD|Officier van dienst|Duty officer
+OVDRAIL|Officier van dienst van het spoor|Rail duty officer
+PAT|Terreinvaardig voertuig voor patiëntenvervoer|All-terrain patient transport
+PBA|Poederblusaanhanger|Powder extinguisher trailer
+PBH|Poederbluscontainer op een haakarm|Powder extinguisher container
+PBM|Unit met persoonlijke beschermingsmiddelen|Personal protective equipment unit
+PC|Pelotonscommandant: leidt een groep brandweerwagens|Platoon commander
+PM|Personeel- en materieelwagen|Crew and equipment vehicle
+PMT|Terreinvaardige personeel- en materieelwagen|All-terrain crew and equipment vehicle
+PR|Preventie|Fire prevention
+PW|Provinciale waterstaat|Provincial roads and waterways authority
+QR|Voertuig van een quick response team|Quick response vehicle
+RA|Regionaal adviseur|Regional adviser
+RB|Reddingsbrigadevoertuig|Lifesaving brigade vehicle
+RBT|Terreinvaardig reddingsbrigadevoertuig|All-terrain lifesaving vehicle
+RBV|Boot van de reddingsbrigade|Lifesaving brigade boat
+RDGBW|Behandelcentrum Westland van het Reinier de Graaf ziekenhuis|Reinier de Graaf treatment centre Westland
+RH|Redteam hoogteverschillen: redt met touwen van hoogte of uit diepte|Rope rescue team
+RHIB|Snelle rubberboot met harde romp|Rigid-hull inflatable boat
+RI|Rieten-dakteam: bestrijdt branden in rieten daken|Thatched roof fire team
+RIA|Aanhanger van het rieten-dakteam|Thatched roof team trailer
+RMT|Terreinvaardig voertuig van de KNRM|KNRM all-terrain vehicle
+RMV|Reddingboot van de KNRM|KNRM lifeboat
+ROL|Regionaal operationeel leider|Regional operational leader
+RPA|Havenbedrijf Rotterdam|Rotterdam Port Authority
+RV|Redvoertuig voor zware hulpverlening|Heavy rescue truck
+RWC|Waterscooter voor redding|Rescue water craft
+SAA|Stroomaggregaat op een aanhanger|Generator trailer
+SAH|Stroomaggregaat in een haakarmcontainer|Generator container
+SB|Schuimblusvoertuig|Foam tender
+SBA|Schuimblusaanhanger|Foam trailer
+SBE|Specialistische brandbestrijdingseenheid|Specialist firefighting unit
+SBH|Schuimbluscontainer op een haakarm|Foam container
+SBT|Terreinvaardig schuimblusvoertuig|All-terrain foam tender
+SBV|Schuimblusvoertuig|Foam tender
+SHH|Haakarmcontainer voor specialistische technische hulpverlening|Specialist rescue container
+SI|Snel inzetbaar voertuig met kleine bemanning|Rapid response vehicle
+SIV|Snel interventievoertuig|Rapid intervention vehicle
+SL|Slangenwagen: legt lange slangleidingen|Hose layer
+SLA|Slangenaanhanger|Hose trailer
+SLH|Slangencontainer op een haakarm|Hose container
+SLHS|Specialistische slangencontainer|Specialist hose container
+SO|Apparaat dat slangen weer opneemt|Hose retrieval unit
+SOH|Haakarmcontainer die slangen weer opneemt|Hose retrieval container
+SPB|Voertuig voor specialistische blussing|Specialist firefighting vehicle
+SRT|Terreinvaardig voertuig van een surfreddingsteam|Surf rescue team vehicle
+SV|Voertuig met schuimvormend middel|Foam concentrate vehicle
+SVA|Aanhanger met schuimvormend middel|Foam concentrate trailer
+SVH|Haakarmcontainer met schuimvormend middel|Foam concentrate container
+SVM|Schuimvormend middel|Foam concentrate
+TBO|Team brandonderzoek: zoekt de oorzaak van een brand|Fire investigation team
+TC|Taakcommandant|Task commander
+TCO|Team collegiale ondersteuning na een heftige inzet|Peer support team
+TD|Technische dienst|Technical service
+TK|Trekker|Tractor unit
+TL|Teamleider|Team leader
+TO|Tactisch officier|Tactical officer
+TPE|Team parate eenheid|Standby unit team
+TS|Tankautospuit: de standaard brandweerwagen|Fire engine (pumper)
+TSC|Compacte tankautospuit|Compact fire engine
+TST|Terreinvaardige tankautospuit|All-terrain fire engine
+UHD|Ultrahogedrukblussysteem|Ultra-high pressure system
+VBH|Haakarmcontainer voor vakbekwaamheid (oefenen)|Training container
+VC|Verbindings- en commandovoertuig|Command and communications vehicle
+VD|Verbindingsdienst|Communications service
+VEB|Verkenningseenheid brandweer|Fire reconnaissance unit
+VG|Vrijwillig gedeelte van een kazerne|Volunteer section
+VI|Voertuig met een veetakel voor grote dieren|Animal hoist vehicle
+VIA|Aanhanger met een veetakel|Animal hoist trailer
+VK|Verkenningsvoertuig|Reconnaissance vehicle
+VKL|Verkenning vanuit de lucht|Aerial reconnaissance
+VKT|Terreinvaardig verkenningsvoertuig|All-terrain reconnaissance vehicle
+VL|Voorlichter|Press officer
+VLH|Voorlichtingscontainer op een haakarm|Public information container
+VN|Ventilator|Fan
+VNA|Ventilator op een aanhanger|Fan trailer
+VO|Vloeistofongevallenwagen: ruimt gelekte vloeistoffen op|Spill response vehicle
+VT|Veetakel|Animal hoist
+VW|Vrachtwagen|Lorry
+VWH|Vrachtwagen met haakarm|Hook-lift lorry
+VWS|Voorwaardenscheppende rit: ambulance verplaatst om de regio gedekt te houden|Ambulance coverage move
+VZ|Verzorgingsvoertuig: eten, drinken en rust|Welfare vehicle
+VZA|Verzorgingsaanhanger|Welfare trailer
+VZH|Verzorgingscontainer op een haakarm|Welfare container
+VZU|Verzorgingsunit|Welfare unit
+WB|Open waterbassin als voorraad bluswater|Open water tank
+WBH|Waterbassin in een haakarmcontainer|Water tank container
+WCH|Toiletcontainer op een haakarm|Toilet container
+WDA|Aanhanger voor wegdekreiniging|Road cleaning trailer
+WKA|Waterkanon op een aanhanger|Water cannon trailer
+WKH|Waterkanon in een haakarmcontainer|Water cannon container
+WO|Waterongevallenvoertuig met duikers|Water rescue vehicle
+WOA|Aanhanger voor waterongevallen|Water rescue trailer
+WOH|Haakarmcontainer voor waterongevallen|Water rescue container
+WOV|Boot voor waterongevallen|Water rescue boat
+WT|Watertankwagen|Water tender
+WTA|Watertankaanhanger|Water tank trailer
+WTH|Watertankcontainer op een haakarm|Water tank container
+WTS|Watertransportsysteem|Water transport system
+WTT|Terreinvaardige watertankwagen|All-terrain water tender
+ZCC|Zorgcoördinatiecentrum|Care coordination centre
+AED|AED|AED
+AGS|Adviseur gevaarlijke stoffen|Hazmat adviser
+AL|Autoladder|Aerial ladder
+ALS|Advanced life support|Advanced life support
+AM|Ambulance|Ambulance
+BABYLANCE|Ambulance met couveuse voor pasgeborenen|Ambulance with incubator for newborns
+BST|Benzinestation|Petrol station

@@ -1,5 +1,54 @@
 [
   {
+    "id": "2.1.0",
+    "title": "Snelwegbeeld en buitenlandse traumaheli's",
+    "version": "2.1.0",
+    "release_date": "2026-12-14T00:00:00Z",
+    "content": "<ul><li><b>Wat betekent deze melding?</b> Tik onder de meldingstekst voor een uitleg in gewone taal: wat voor melding het is, wat de afkortingen betekenen en hoe de melding binnenkwam</li><li><b>Veiligheidsregio's</b> als nieuwe kaartlaag: de grenzen van alle 25 regio's, elk in een eigen kleur. Kies zelf welke regio's je ziet; ingezoomd zie je in welke regio je kijkt</li><li><b>Afkortingen</b>: de lijst onder Instellingen bevat nu ruim 900 afkortingen en termen, met alle voertuigcodes van de brandweer, crisisteams en ambulancetermen. Bij een capcode zie je ook het roepnummer</li><li><b>Snelwegbeeld</b> bij een melding op de snelweg: hectometerpaaltjes, de matrixborden boven de rijstroken, tekstborden en de file op de weg. Ook op de grote kaart als je ver inzoomt</li><li>Als alles voorbij is, blijft alleen de melding staan</li><li><b>Buitenlandse traumaheli's</b>: de Duitse en Belgische traumahelikopters zie je zodra ze Nederland in vliegen, met eigen tekeningen</li><li>Meer toestellen van Defensie, de Kustwacht en de Lifeliners worden herkend</li></ul>"
+  },
+  {
+    "id": "2.0.10",
+    "title": "Juiste aantallen op de kaart",
+    "version": "2.0.10",
+    "release_date": "2026-12-12T00:00:00Z",
+    "content": "<ul><li>De aantallen in de knoppen boven de kaart tellen nu alleen de meldingen die je op de kaart ziet, met je filters voor plaatsen, straal en prioriteit</li><li>Kleine verbeteringen</li></ul>"
+  },
+  {
+    "id": "2.0.9",
+    "title": "Ronde markers en uitwaaieren op de kaart",
+    "version": "2.0.9",
+    "release_date": "2026-12-11T00:00:00Z",
+    "content": "<ul><li><b>Ronde markers</b> voor meldingen en waarschuwingen op de kaart, in het kaartje op de kaart en op de kaart bij een melding</li><li>Meerdere meldingen op één plek waaieren uit rond de plek, met NL-Alert, Burgernet en VNOG erbij; staat er maar één, dan zie je gewoon de marker</li><li>Nieuws van Omroep Gelderland en De Stentor staat er weer bij</li></ul>"
+  },
+  {
+    "id": "2.0.8",
+    "title": "Meldingen op één plek uitwaaieren",
+    "version": "2.0.8",
+    "release_date": "2026-12-10T00:00:00Z",
+    "content": "<ul><li><b>Meerdere meldingen op één plek</b> zie je op de kaart als een ring in de kleuren van de diensten, met het aantal. Tik erop en ze waaieren uit rond de plek, met NL-Alert, Burgernet en VNOG erbij</li><li><b>Nieuws</b> van Omroep Gelderland en De Stentor staat er weer bij</li><li>De tijdlijn werkt zich weer direct bij als je de app opent</li><li>Tik je op een melding over een nieuwe versie, dan opent de App Store</li></ul>"
+  },
+  {
+    "id": "2.0.7",
+    "title": "Reistijden op de A1 en A50",
+    "version": "2.0.7",
+    "release_date": "2026-12-07T00:00:00Z",
+    "content": "<ul><li><b>Reistijden</b> op de A1 en A50 rond Apeldoorn: per rijrichting de actuele reistijd en de vertraging (+x min), op de kaart bij de laag Verkeer</li><li><b>Nieuwe widget Reistijden</b> voor je beginscherm, toegangsscherm en Apple Watch</li><li>Files komen uit de nieuwe meetgegevens van NDW</li><li>Kleine verbeteringen en foutjes opgelost</li></ul>"
+  },
+  {
+    "id": "2.0.6",
+    "title": "Nieuwe helikopters",
+    "version": "2.0.6",
+    "release_date": "2026-12-05T00:00:00Z",
+    "content": "<ul><li><b>Nieuwe tekeningen</b> van de Lifeliner en de politiehelikopters (Zulu EC135 en AW139), op de kaart, bij meldingen en in Luchtvaart</li><li>Kleine verbeteringen en foutjes opgelost</li></ul>"
+  },
+  {
+    "id": "2.0.5",
+    "title": "Regionaal nieuws",
+    "version": "2.0.5",
+    "release_date": "2026-11-30T00:00:00Z",
+    "content": "<ul><li><b>Regionaal nieuws</b> van 112 Nieuws staat nu bij Nieuws met hun eigen foto's</li><li>Tik op een bericht van 112 Nieuws en hun artikel opent direct in de app, met een deelknop. Links naar andere sites openen in je browser</li><li>In de lijst zie je bij elk bericht een korte intro en de plaats</li><li>Het filter heet nu Regio</li><li><b>Luchtvaart:</b> toestellen van de Nederlandse Defensie zie je nu overal ter wereld, ook boven de Noordzee. Nieuw met een eigen tekening: de MQ-9 Reaper-drone, de C-390, de Caracal en de Gulfstream van Defensie, en van de NAVO de AWACS, de A330-tankers, de C-17 en de RQ-4D Phoenix. Zet ze aan bij Weergave</li><li>Nederlandse F-35's worden beter herkend</li></ul>"
+  },
+  {
     "id": "2.0.4",
     "title": "Beveiligde verbinding",
     "version": "2.0.4",

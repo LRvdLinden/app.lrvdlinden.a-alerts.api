@@ -264,5 +264,13 @@ function aaAfkortingen(): array {
   ];
   $items = [];
   foreach ($l as [$term, $nl, $en, $dienst, $hoofd]) $items[] = ['term' => $term, 'uitleg' => $nl, 'uitleg_en' => $en, 'dienst' => $dienst, 'hoofdletters' => $hoofd];
+  // The national vehicle and function codes (tools/afkortingen/maken.py): in the list for everyone, but never highlighted in an
+  // alert text (in_tekst false), because short codes such as "BE" or "OR" also occur as ordinary words.
+  $al=[]; foreach($items as $it)$al[mb_strtoupper($it['term'])]=true;
+  $extra=json_decode((string)@file_get_contents(__DIR__.'/data/afkortingen-extra.json'),true);
+  foreach(is_array($extra)?$extra:[] as $e){
+    $t=(string)($e['term']??''); if($t===''||isset($al[mb_strtoupper($t)]))continue; $al[mb_strtoupper($t)]=true;
+    $items[]=['term'=>$t,'uitleg'=>(string)$e['uitleg'],'uitleg_en'=>(string)$e['uitleg_en'],'dienst'=>$e['dienst']??null,'hoofdletters'=>true,'in_tekst'=>false];
+  }
   return ['bijgewerkt' => AA_AFKORTINGEN_VERSIE . 'T00:00:00.000Z', 'items' => $items];
 }

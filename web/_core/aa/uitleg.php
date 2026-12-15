@@ -347,7 +347,7 @@ function aaUitlegMaak(array $m, array $codeMap=[]): array {
   [$soort,$span]=aaUitlegSoort($t,$dienst,$m['locatie']??null,$start);
   // 5. Terms from /v1/afkortingen and the extra terms; longest first, never overlapping, never the priority codes (A1 is also a motorway).
   $termen=[];
-  foreach($lijst as $a){ if(preg_match('/^([AB][0-3]|P[1-3])$/',$a['term']))continue; $termen[]=[$a['term'],$a['uitleg'],$a['uitleg_en'],(bool)$a['hoofdletters']]; }
+  foreach($lijst as $a){ if(($a['in_tekst']??true)===false||preg_match('/^([AB][0-3]|P[1-3])$/',$a['term']))continue; $termen[]=[$a['term'],$a['uitleg'],$a['uitleg_en'],(bool)$a['hoofdletters']]; }
   usort($termen,fn($a,$b)=>mb_strlen($b[0])<=>mb_strlen($a[0]));
   $zoek=aaUitlegMasker($t,$m['locatie']??null);
   foreach($termen as [$term,$nl,$en,$hoofd]){

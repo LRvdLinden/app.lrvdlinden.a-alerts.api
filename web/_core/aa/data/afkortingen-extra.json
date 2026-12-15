@@ -1,0 +1,4466 @@
+[
+{
+"term": "A",
+"uitleg": "Aanhanger achter een brandweerwagen.",
+"uitleg_en": "Trailer behind a fire vehicle.",
+"dienst": "brandweer"
+},
+{
+"term": "AA",
+"uitleg": "Aanhangwagen (ook: ambulance).",
+"uitleg_en": "Trailer (also: ambulance).",
+"dienst": "brandweer"
+},
+{
+"term": "ABA",
+"uitleg": "Aanhanger met ademluchtmaterieel.",
+"uitleg_en": "Breathing apparatus trailer.",
+"dienst": "brandweer"
+},
+{
+"term": "ABH",
+"uitleg": "Ademluchtcontainer op een haakarm.",
+"uitleg_en": "Breathing apparatus hook-lift container.",
+"dienst": "brandweer"
+},
+{
+"term": "AC-CC",
+"uitleg": "Algemeen commandant crisiscommunicatie in het regionale crisisteam.",
+"uitleg_en": "Crisis communication commander in the regional team.",
+"dienst": "brandweer"
+},
+{
+"term": "AC-HB",
+"uitleg": "Algemeen commandant van het havenbedrijf.",
+"uitleg_en": "Port authority commander.",
+"dienst": "brandweer"
+},
+{
+"term": "AFO",
+"uitleg": "Brandweerofficier van een luchthaven.",
+"uitleg_en": "Airport fire officer.",
+"dienst": "brandweer"
+},
+{
+"term": "AGS-ROT",
+"uitleg": "Adviseur gevaarlijke stoffen (regionaal operationeel team).",
+"uitleg_en": "Hazmat adviser (regional operational team).",
+"dienst": "brandweer"
+},
+{
+"term": "AH",
+"uitleg": "Arbeidshygiëne: schoonmaken en controleren van brandweerkleding en materieel na een inzet.",
+"uitleg_en": "Occupational hygiene: cleaning gear after a call.",
+"dienst": "brandweer"
+},
+{
+"term": "AH-A",
+"uitleg": "Arbeidshygiëne (aanhanger).",
+"uitleg_en": "Occupational hygiene (trailer).",
+"dienst": "brandweer"
+},
+{
+"term": "AHH",
+"uitleg": "Arbeidshygiënecontainer op een haakarm.",
+"uitleg_en": "Occupational hygiene hook-lift container.",
+"dienst": "brandweer"
+},
+{
+"term": "AHW-NSA",
+"uitleg": "Aanhangwagen (noodstroomaggregaat).",
+"uitleg_en": "Trailer (emergency generator).",
+"dienst": "brandweer"
+},
+{
+"term": "AHW-OPL",
+"uitleg": "Aanhangwagen (opleiding).",
+"uitleg_en": "Trailer (training).",
+"dienst": "brandweer"
+},
+{
+"term": "AL-RES",
+"uitleg": "Autoladder (reserve).",
+"uitleg_en": "Aerial ladder (reserve).",
+"dienst": "brandweer"
+},
+{
+"term": "ARB",
+"uitleg": "Adviseur risicobeheersing en bevolkingszorg.",
+"uitleg_en": "Risk and public care adviser.",
+"dienst": null
+},
+{
+"term": "AS-IB",
+"uitleg": "Autospuit (industriële brandbestrijding).",
+"uitleg_en": "Fire engine with a pump, no water tank (industrial firefighting).",
+"dienst": "brandweer"
+},
+{
+"term": "AS/SBV",
+"uitleg": "Autospuit die ook schuim kan blussen.",
+"uitleg_en": "Pumper with foam capability.",
+"dienst": "brandweer"
+},
+{
+"term": "AT",
+"uitleg": "Arrestatieteam van de politie.",
+"uitleg_en": "Police arrest team.",
+"dienst": "politie"
+},
+{
+"term": "AV",
+"uitleg": "Aanvulling van de bemanning van een wagen.",
+"uitleg_en": "Extra crew for a vehicle.",
+"dienst": "brandweer"
+},
+{
+"term": "AAAA",
+"uitleg": "Verwijde buikslagader die acuut problemen geeft.",
+"uitleg_en": "Acute abdominal aortic aneurysm.",
+"dienst": "ambulance"
+},
+{
+"term": "A1 (OMS)",
+"uitleg": "Automatische brandmelding met de hoogste prioriteit: een handmelder of sprinkler is afgegaan.",
+"uitleg_en": "Automatic fire alarm, highest priority: manual call point or sprinkler.",
+"dienst": "brandweer"
+},
+{
+"term": "A2 (OMS)",
+"uitleg": "Automatische brandmelding van een rookmelder of sprinkler.",
+"uitleg_en": "Automatic fire alarm from a smoke detector or sprinkler.",
+"dienst": "brandweer"
+},
+{
+"term": "A3 (OMS)",
+"uitleg": "Automatische melding van een andere installatie, zoals gas- of ammoniakdetectie, gasblussing of inbraak.",
+"uitleg_en": "Automatic alarm from another system, such as gas detection or intrusion.",
+"dienst": "brandweer"
+},
+{
+"term": "A1 (Ambulance)",
+"uitleg": "Ambulance met spoed, met zwaailicht en sirene.",
+"uitleg_en": "Ambulance with lights and sirens.",
+"dienst": "ambulance"
+},
+{
+"term": "A2 (Ambulance)",
+"uitleg": "Ambulance met spoed, zonder zwaailicht en sirene.",
+"uitleg_en": "Urgent ambulance without lights and sirens.",
+"dienst": "ambulance"
+},
+{
+"term": "AC",
+"uitleg": "Alarmcentrale.",
+"uitleg_en": "Alarm centre.",
+"dienst": "brandweer"
+},
+{
+"term": "ACUTE BUIK",
+"uitleg": "Plotselinge hevige buikpijn, mogelijk door een ernstige ontsteking.",
+"uitleg_en": "Sudden severe abdominal pain.",
+"dienst": "ambulance"
+},
+{
+"term": "AFD",
+"uitleg": "Afdeling.",
+"uitleg_en": "Department.",
+"dienst": null
+},
+{
+"term": "AP",
+"uitleg": "Pijn op de borst door zuurstoftekort in het hart.",
+"uitleg_en": "Chest pain from lack of oxygen to the heart.",
+"dienst": "ambulance"
+},
+{
+"term": "ASS",
+"uitleg": "Assistentie.",
+"uitleg_en": "Assistance.",
+"dienst": null
+},
+{
+"term": "ASTMA CARDIALE",
+"uitleg": "Vocht in de longen doordat het hart niet goed pompt.",
+"uitleg_en": "Fluid in the lungs from heart failure.",
+"dienst": "ambulance"
+},
+{
+"term": "BAC",
+"uitleg": "Brandweer actiecentrum.",
+"uitleg_en": "Fire service action centre.",
+"dienst": "brandweer"
+},
+{
+"term": "BBM",
+"uitleg": "Bijzondere blusmiddelen.",
+"uitleg_en": "Special extinguishing agents.",
+"dienst": "brandweer"
+},
+{
+"term": "BE",
+"uitleg": "Berging.",
+"uitleg_en": "Recovery.",
+"dienst": "brandweer"
+},
+{
+"term": "BEVO",
+"uitleg": "Bevoorradingsunit.",
+"uitleg_en": "Supply unit.",
+"dienst": "brandweer"
+},
+{
+"term": "BM",
+"uitleg": "Voertuig met bijzonder materieel.",
+"uitleg_en": "Special equipment vehicle.",
+"dienst": "brandweer"
+},
+{
+"term": "BM-BBM",
+"uitleg": "Voertuig met bijzonder materieel (bijzondere blusmiddelen).",
+"uitleg_en": "Special equipment vehicle (special extinguishing agents).",
+"dienst": "brandweer"
+},
+{
+"term": "BM-BRB",
+"uitleg": "Voertuig met bijzonder materieel (blusrobot).",
+"uitleg_en": "Special equipment vehicle (firefighting robot).",
+"dienst": "brandweer"
+},
+{
+"term": "BM-HM",
+"uitleg": "Voertuig met bijzonder materieel (havenmeester).",
+"uitleg_en": "Special equipment vehicle (harbour master).",
+"dienst": "brandweer"
+},
+{
+"term": "BM-LCMS",
+"uitleg": "Voertuig met bijzonder materieel (landelijk crisismanagementsysteem).",
+"uitleg_en": "Special equipment vehicle (national crisis management system).",
+"dienst": "brandweer"
+},
+{
+"term": "BM-QD",
+"uitleg": "Voertuig met bijzonder materieel (quad).",
+"uitleg_en": "Special equipment vehicle (quad bike).",
+"dienst": "brandweer"
+},
+{
+"term": "BM-SC",
+"uitleg": "Voertuig met bijzonder materieel (scooter).",
+"uitleg_en": "Special equipment vehicle (scooter).",
+"dienst": "brandweer"
+},
+{
+"term": "BM-TR",
+"uitleg": "Voertuig met bijzonder materieel (trekker).",
+"uitleg_en": "Special equipment vehicle (tractor).",
+"dienst": "brandweer"
+},
+{
+"term": "BM-RES",
+"uitleg": "Voertuig met bijzonder materieel (reserve).",
+"uitleg_en": "Special equipment vehicle (reserve).",
+"dienst": "brandweer"
+},
+{
+"term": "BM-TUA",
+"uitleg": "Voertuig met bijzonder materieel (toiletunit op aanhanger).",
+"uitleg_en": "Special equipment vehicle (toilet trailer).",
+"dienst": "brandweer"
+},
+{
+"term": "BM-VDR",
+"uitleg": "Voertuig met bijzonder materieel (verkenningsdrone).",
+"uitleg_en": "Special equipment vehicle (reconnaissance drone).",
+"dienst": "brandweer"
+},
+{
+"term": "BM-VR",
+"uitleg": "Voertuig met bijzonder materieel (verreiker).",
+"uitleg_en": "Special equipment vehicle (telehandler).",
+"dienst": "brandweer"
+},
+{
+"term": "BMA",
+"uitleg": "Aanhanger met bijzonder materieel.",
+"uitleg_en": "Special equipment trailer.",
+"dienst": "brandweer"
+},
+{
+"term": "BMA-LI",
+"uitleg": "Aanhanger met bijzonder materieel (verlichting).",
+"uitleg_en": "Special equipment trailer (lighting).",
+"dienst": "brandweer"
+},
+{
+"term": "BMA-NWS",
+"uitleg": "Aanhanger met bijzonder materieel (waterscherm voor natuurbranden).",
+"uitleg_en": "Special equipment trailer (wildfire water curtain).",
+"dienst": "brandweer"
+},
+{
+"term": "BMA-OMA",
+"uitleg": "Aanhanger met bijzonder materieel (oefenmateriaal).",
+"uitleg_en": "Special equipment trailer (training equipment).",
+"dienst": "brandweer"
+},
+{
+"term": "BMA-OTO",
+"uitleg": "Aanhanger met bijzonder materieel (opleiden, trainen en oefenen).",
+"uitleg_en": "Special equipment trailer (training and exercises).",
+"dienst": "brandweer"
+},
+{
+"term": "BMA-SOB",
+"uitleg": "Aanhanger met bijzonder materieel (overbrugging van sporen en sloten).",
+"uitleg_en": "Special equipment trailer (track and ditch bridging).",
+"dienst": "brandweer"
+},
+{
+"term": "BMA-USR",
+"uitleg": "Aanhanger met bijzonder materieel (USAR-team voor ingestorte gebouwen).",
+"uitleg_en": "Special equipment trailer (USAR team).",
+"dienst": "brandweer"
+},
+{
+"term": "BMH",
+"uitleg": "Haakarmcontainer met bijzonder materieel.",
+"uitleg_en": "Special equipment hook-lift container.",
+"dienst": "brandweer"
+},
+{
+"term": "BMH-AC",
+"uitleg": "Haakarmcontainer met bijzonder materieel (ambulancecontainer).",
+"uitleg_en": "Special equipment hook-lift container (ambulance container).",
+"dienst": "brandweer"
+},
+{
+"term": "BMH-AGGLI",
+"uitleg": "Haakarmcontainer met bijzonder materieel (aggregaat en verlichting).",
+"uitleg_en": "Special equipment hook-lift container (generator and lighting).",
+"dienst": "brandweer"
+},
+{
+"term": "BMH-AH",
+"uitleg": "Haakarmcontainer met bijzonder materieel (arbeidshygiëne).",
+"uitleg_en": "Special equipment hook-lift container (occupational hygiene).",
+"dienst": "brandweer"
+},
+{
+"term": "BMH-BBM",
+"uitleg": "Haakarmcontainer met bijzonder materieel (bijzondere blusmiddelen).",
+"uitleg_en": "Special equipment hook-lift container (special extinguishing agents).",
+"dienst": "brandweer"
+},
+{
+"term": "BMH-BOB",
+"uitleg": "Haakarmcontainer met bijzonder materieel (bobcat (kleine shovel)).",
+"uitleg_en": "Special equipment hook-lift container (skid-steer loader).",
+"dienst": "brandweer"
+},
+{
+"term": "BMH-BOS",
+"uitleg": "Haakarmcontainer met bijzonder materieel (brandstof, olie en smeermiddelen).",
+"uitleg_en": "Special equipment hook-lift container (fuel and lubricants).",
+"dienst": "brandweer"
+},
+{
+"term": "BMH-BRB",
+"uitleg": "Haakarmcontainer met bijzonder materieel (blusrobot).",
+"uitleg_en": "Special equipment hook-lift container (firefighting robot).",
+"dienst": "brandweer"
+},
+{
+"term": "BMH-CBRN",
+"uitleg": "Haakarmcontainer met bijzonder materieel (CBRN-stoffen).",
+"uitleg_en": "Special equipment hook-lift container (CBRN substances).",
+"dienst": "brandweer"
+},
+{
+"term": "BMH-DU",
+"uitleg": "Haakarmcontainer met bijzonder materieel (decontaminatie-unit).",
+"uitleg_en": "Special equipment hook-lift container (decontamination unit).",
+"dienst": "brandweer"
+},
+{
+"term": "BMH-GOE",
+"uitleg": "Haakarmcontainer met bijzonder materieel (grootschalige ontsmettingseenheid).",
+"uitleg_en": "Special equipment hook-lift container (mass decontamination unit).",
+"dienst": "brandweer"
+},
+{
+"term": "BMH-GW",
+"uitleg": "Haakarmcontainer met bijzonder materieel (grootschalige watervoorziening).",
+"uitleg_en": "Special equipment hook-lift container (large-scale water supply).",
+"dienst": "brandweer"
+},
+{
+"term": "BMH-HPH",
+"uitleg": "Haakarmcontainer met bijzonder materieel (hydropomp voor het spoor).",
+"uitleg_en": "Special equipment hook-lift container (rail hydraulic pump).",
+"dienst": "brandweer"
+},
+{
+"term": "BMH-KR",
+"uitleg": "Haakarmcontainer met bijzonder materieel (met kraan).",
+"uitleg_en": "Special equipment hook-lift container (with crane).",
+"dienst": "brandweer"
+},
+{
+"term": "BMH-LGGB",
+"uitleg": "Haakarmcontainer met bijzonder materieel (logistiek voor grootschalige geneeskundige bijstand).",
+"uitleg_en": "Special equipment hook-lift container (logistics for large-scale medical support).",
+"dienst": "brandweer"
+},
+{
+"term": "BMH-LO",
+"uitleg": "Haakarmcontainer met bijzonder materieel (logistiek).",
+"uitleg_en": "Special equipment hook-lift container (logistics).",
+"dienst": "brandweer"
+},
+{
+"term": "BMH-LOBE",
+"uitleg": "Haakarmcontainer met bijzonder materieel (logistiek en bevoorrading).",
+"uitleg_en": "Special equipment hook-lift container (logistics and supply).",
+"dienst": "brandweer"
+},
+{
+"term": "BMH-MFH",
+"uitleg": "Haakarmcontainer met bijzonder materieel (multifunctionele container).",
+"uitleg_en": "Special equipment hook-lift container (multi-purpose container).",
+"dienst": "brandweer"
+},
+{
+"term": "BMH-MI",
+"uitleg": "Haakarmcontainer met bijzonder materieel (milieu-incidenten).",
+"uitleg_en": "Special equipment hook-lift container (environmental incidents).",
+"dienst": "brandweer"
+},
+{
+"term": "BMH-NBC",
+"uitleg": "Haakarmcontainer met bijzonder materieel (NBC-stoffen).",
+"uitleg_en": "Special equipment hook-lift container (NBC substances).",
+"dienst": "brandweer"
+},
+{
+"term": "BMH-OEF",
+"uitleg": "Haakarmcontainer met bijzonder materieel (oefenen).",
+"uitleg_en": "Special equipment hook-lift container (training).",
+"dienst": "brandweer"
+},
+{
+"term": "BMH-OTO",
+"uitleg": "Haakarmcontainer met bijzonder materieel (opleiden, trainen en oefenen).",
+"uitleg_en": "Special equipment hook-lift container (training and exercises).",
+"dienst": "brandweer"
+},
+{
+"term": "BMH-PB",
+"uitleg": "Haakarmcontainer met bijzonder materieel (platte bak).",
+"uitleg_en": "Special equipment hook-lift container (flatbed).",
+"dienst": "brandweer"
+},
+{
+"term": "BMH-SBB",
+"uitleg": "Haakarmcontainer met bijzonder materieel (scheepsbrandbestrijding).",
+"uitleg_en": "Special equipment hook-lift container (ship firefighting).",
+"dienst": "brandweer"
+},
+{
+"term": "BMH-SBH",
+"uitleg": "Haakarmcontainer met materieel om voertuigen of constructies te stabiliseren.",
+"uitleg_en": "Stabilisation equipment container.",
+"dienst": "brandweer"
+},
+{
+"term": "BMH-SOB",
+"uitleg": "Haakarmcontainer met bijzonder materieel (overbrugging van sporen en sloten).",
+"uitleg_en": "Special equipment hook-lift container (track and ditch bridging).",
+"dienst": "brandweer"
+},
+{
+"term": "BMH-ST",
+"uitleg": "Haakarmcontainer met bijzonder materieel (stutmaterieel).",
+"uitleg_en": "Special equipment hook-lift container (shoring equipment).",
+"dienst": "brandweer"
+},
+{
+"term": "BMH-STU-STE",
+"uitleg": "Haakarmcontainer met bijzonder materieel (stutten, stempels).",
+"uitleg_en": "Special equipment hook-lift container (shoring, props).",
+"dienst": "brandweer"
+},
+{
+"term": "BMH-TBO",
+"uitleg": "Haakarmcontainer met bijzonder materieel (team brandonderzoek).",
+"uitleg_en": "Special equipment hook-lift container (fire investigation team).",
+"dienst": "brandweer"
+},
+{
+"term": "BMH-THU",
+"uitleg": "Haakarmcontainer met bijzonder materieel (technische hulpverleningsunit).",
+"uitleg_en": "Special equipment hook-lift container (technical rescue unit).",
+"dienst": "brandweer"
+},
+{
+"term": "BMH-THU-RE",
+"uitleg": "Haakarmcontainer met bijzonder materieel (technische hulpverleningsunit, redding).",
+"uitleg_en": "Special equipment hook-lift container (technical rescue unit, rescue).",
+"dienst": "brandweer"
+},
+{
+"term": "BMH-TI",
+"uitleg": "Haakarmcontainer met bijzonder materieel (tunnelincidenten).",
+"uitleg_en": "Special equipment hook-lift container (tunnel incidents).",
+"dienst": "brandweer"
+},
+{
+"term": "BMH-TPB",
+"uitleg": "Haakarmcontainer met bijzonder materieel (tank(put)brandbestrijding).",
+"uitleg_en": "Special equipment hook-lift container (storage tank firefighting).",
+"dienst": "brandweer"
+},
+{
+"term": "BMH-UOO",
+"uitleg": "Haakarmcontainer met bijzonder materieel (unit operationele ondersteuning).",
+"uitleg_en": "Special equipment hook-lift container (operational support unit).",
+"dienst": "brandweer"
+},
+{
+"term": "BMH-VB",
+"uitleg": "Haakarmcontainer met bijzonder materieel (vakbekwaamheid (oefenen)).",
+"uitleg_en": "Special equipment hook-lift container (proficiency training).",
+"dienst": "brandweer"
+},
+{
+"term": "BMH-VL",
+"uitleg": "Haakarmcontainer met bijzonder materieel (voorlichting).",
+"uitleg_en": "Special equipment hook-lift container (public information).",
+"dienst": "brandweer"
+},
+{
+"term": "BMH-WB",
+"uitleg": "Haakarmcontainer met bijzonder materieel (wrakkenbak).",
+"uitleg_en": "Special equipment hook-lift container (wreck container).",
+"dienst": "brandweer"
+},
+{
+"term": "BO-DC",
+"uitleg": "Basisontsmetting (decontaminatie).",
+"uitleg_en": "Basic decontamination (decontamination).",
+"dienst": "brandweer"
+},
+{
+"term": "BOE",
+"uitleg": "Eenheid voor basisontsmetting.",
+"uitleg_en": "Basic decontamination unit.",
+"dienst": "brandweer"
+},
+{
+"term": "BOH",
+"uitleg": "Container voor basisontsmetting op een haakarm.",
+"uitleg_en": "Basic decontamination hook-lift container.",
+"dienst": "brandweer"
+},
+{
+"term": "BOH-DC",
+"uitleg": "Container voor basisontsmetting op een haakarm (decontaminatie).",
+"uitleg_en": "Basic decontamination hook-lift container (decontamination).",
+"dienst": "brandweer"
+},
+{
+"term": "BOS",
+"uitleg": "Brandstof, olie en smeermiddelen.",
+"uitleg_en": "Fuel, oil and lubricants.",
+"dienst": "brandweer"
+},
+{
+"term": "BP",
+"uitleg": "Bron- of buispomp: pompt water uit de grond of een buis.",
+"uitleg_en": "Well or pipe pump.",
+"dienst": "brandweer"
+},
+{
+"term": "BPA",
+"uitleg": "Aanhanger met een bron- of buispomp.",
+"uitleg_en": "Well pump trailer.",
+"dienst": "brandweer"
+},
+{
+"term": "BPH",
+"uitleg": "Haakarmcontainer met een bron- of buispomp.",
+"uitleg_en": "Well pump hook-lift container.",
+"dienst": "brandweer"
+},
+{
+"term": "BPHS",
+"uitleg": "Specialistische haakarmcontainer met een grote bronpomp.",
+"uitleg_en": "Specialist well pump container.",
+"dienst": "brandweer"
+},
+{
+"term": "BRV-G",
+"uitleg": "Brandweerboot (groot).",
+"uitleg_en": "Fire boat (large).",
+"dienst": "brandweer"
+},
+{
+"term": "BRV-K",
+"uitleg": "Brandweerboot (klein).",
+"uitleg_en": "Fire boat (small).",
+"dienst": "brandweer"
+},
+{
+"term": "BRV-M",
+"uitleg": "Brandweerboot (middelgroot).",
+"uitleg_en": "Fire boat (medium).",
+"dienst": "brandweer"
+},
+{
+"term": "BRV-WSC",
+"uitleg": "Brandweerboot (waterscooter).",
+"uitleg_en": "Fire boat (jet ski).",
+"dienst": "brandweer"
+},
+{
+"term": "BRV-Z",
+"uitleg": "Brandweerboot (zeer groot of zwaar).",
+"uitleg_en": "Fire boat (very large or heavy).",
+"dienst": "brandweer"
+},
+{
+"term": "BS",
+"uitleg": "Brandstoftankwagen.",
+"uitleg_en": "Fuel tanker.",
+"dienst": "brandweer"
+},
+{
+"term": "BSA",
+"uitleg": "Brandstoftank op een aanhanger.",
+"uitleg_en": "Fuel tank trailer.",
+"dienst": "brandweer"
+},
+{
+"term": "BSC",
+"uitleg": "Brandstoftank in een container.",
+"uitleg_en": "Fuel tank container.",
+"dienst": "brandweer"
+},
+{
+"term": "BSH",
+"uitleg": "Brandstoftank op een haakarm.",
+"uitleg_en": "Fuel tank hook-lift container.",
+"dienst": "brandweer"
+},
+{
+"term": "BU-BRB",
+"uitleg": "Bijzondere uitrusting (blusrobot).",
+"uitleg_en": "Special equipment (firefighting robot).",
+"dienst": "brandweer"
+},
+{
+"term": "BU-DK",
+"uitleg": "Bijzondere uitrusting (daklijnenset).",
+"uitleg_en": "Special equipment (roof line set).",
+"dienst": "brandweer"
+},
+{
+"term": "BU-DPGW",
+"uitleg": "Bijzondere uitrusting (dompelpomp voor grootschalige watervoorziening).",
+"uitleg_en": "Special equipment (pump for large-scale water supply).",
+"dienst": "brandweer"
+},
+{
+"term": "BU-DS",
+"uitleg": "Bijzondere uitrusting (druklucht-schuimsysteem).",
+"uitleg_en": "Special equipment (compressed air foam).",
+"dienst": "brandweer"
+},
+{
+"term": "BU-KST",
+"uitleg": "Bijzondere uitrusting (koelstoel).",
+"uitleg_en": "Special equipment (cooling chair).",
+"dienst": "brandweer"
+},
+{
+"term": "BU-MOR",
+"uitleg": "Bijzondere uitrusting (redgereedschap voor metro-ongevallen).",
+"uitleg_en": "Special equipment (metro rescue tools).",
+"dienst": "brandweer"
+},
+{
+"term": "BU-NWS",
+"uitleg": "Bijzondere uitrusting (waterscherm voor natuurbranden).",
+"uitleg_en": "Special equipment (wildfire water curtain).",
+"dienst": "brandweer"
+},
+{
+"term": "BU-PDB",
+"uitleg": "Bijzondere uitrusting (paardenbroek (tilband voor paarden)).",
+"uitleg_en": "Special equipment (horse lifting sling).",
+"dienst": "brandweer"
+},
+{
+"term": "BU-RK",
+"uitleg": "Bijzondere uitrusting (reddingskussen).",
+"uitleg_en": "Special equipment (rescue cushion).",
+"dienst": "brandweer"
+},
+{
+"term": "BU-RTV",
+"uitleg": "Bijzondere uitrusting (verlichting voor een rampterrein).",
+"uitleg_en": "Special equipment (disaster site lighting).",
+"dienst": "brandweer"
+},
+{
+"term": "BU-SA",
+"uitleg": "Bijzondere uitrusting (stroomaggregaat).",
+"uitleg_en": "Special equipment (generator).",
+"dienst": "brandweer"
+},
+{
+"term": "BU-SO",
+"uitleg": "Bijzondere uitrusting (slangen opnemen).",
+"uitleg_en": "Special equipment (hose retrieval).",
+"dienst": "brandweer"
+},
+{
+"term": "BU-TN",
+"uitleg": "Bijzondere uitrusting (tent).",
+"uitleg_en": "Special equipment (tent).",
+"dienst": "brandweer"
+},
+{
+"term": "BU-UHD",
+"uitleg": "Bijzondere uitrusting (ultrahogedrukblussysteem).",
+"uitleg_en": "Special equipment (ultra-high pressure system).",
+"dienst": "brandweer"
+},
+{
+"term": "BU-VI",
+"uitleg": "Bijzondere uitrusting (veetakel).",
+"uitleg_en": "Special equipment (animal hoist).",
+"dienst": "brandweer"
+},
+{
+"term": "BU-VN",
+"uitleg": "Bijzondere uitrusting (ventilator).",
+"uitleg_en": "Special equipment (fan).",
+"dienst": "brandweer"
+},
+{
+"term": "BU-VRB",
+"uitleg": "Bijzondere uitrusting (verkenningsrobot).",
+"uitleg_en": "Special equipment (reconnaissance robot).",
+"dienst": "brandweer"
+},
+{
+"term": "BU-VTHS",
+"uitleg": "Bijzondere uitrusting (spanningstester 25 kV voor het spoor).",
+"uitleg_en": "Special equipment (25 kV rail voltage tester).",
+"dienst": "brandweer"
+},
+{
+"term": "BU-VTLS",
+"uitleg": "Bijzondere uitrusting (spanningstester laagspanning).",
+"uitleg_en": "Special equipment (low-voltage tester).",
+"dienst": "brandweer"
+},
+{
+"term": "BU-WS",
+"uitleg": "Bijzondere uitrusting (waterscherm).",
+"uitleg_en": "Special equipment (water curtain).",
+"dienst": "brandweer"
+},
+{
+"term": "BU-ZS",
+"uitleg": "Bijzondere uitrusting (zichtscherm).",
+"uitleg_en": "Special equipment (privacy screen).",
+"dienst": "brandweer"
+},
+{
+"term": "BUH-DPG",
+"uitleg": "Bijzondere uitrusting in een haakarmcontainer (dompelpomp, grote capaciteit).",
+"uitleg_en": "Special equipment hook-lift container (submersible pump, large).",
+"dienst": "brandweer"
+},
+{
+"term": "BUH-DPK",
+"uitleg": "Bijzondere uitrusting in een haakarmcontainer (dompelpomp, kleine capaciteit).",
+"uitleg_en": "Special equipment hook-lift container (submersible pump, small).",
+"dienst": "brandweer"
+},
+{
+"term": "BUH-DPM",
+"uitleg": "Bijzondere uitrusting in een haakarmcontainer (dompelpomp, middelgrote capaciteit).",
+"uitleg_en": "Special equipment hook-lift container (submersible pump, medium).",
+"dienst": "brandweer"
+},
+{
+"term": "BUL-BID",
+"uitleg": "Bijzondere uitrusting voor in de lucht (drone voor binnen).",
+"uitleg_en": "Airborne special equipment (indoor drone).",
+"dienst": "brandweer"
+},
+{
+"term": "BUL-BUD",
+"uitleg": "Bijzondere uitrusting voor in de lucht (drone voor buiten).",
+"uitleg_en": "Airborne special equipment (outdoor drone).",
+"dienst": "brandweer"
+},
+{
+"term": "BUV-OWD",
+"uitleg": "Bijzondere uitrusting voor op het water (onderwaterdrone).",
+"uitleg_en": "Waterborne special equipment (underwater drone).",
+"dienst": "brandweer"
+},
+{
+"term": "BUV-SN",
+"uitleg": "Bijzondere uitrusting voor op het water (met sonar).",
+"uitleg_en": "Waterborne special equipment (with sonar).",
+"dienst": "brandweer"
+},
+{
+"term": "B",
+"uitleg": "Besteld ambulancevervoer.",
+"uitleg_en": "Scheduled ambulance transport.",
+"dienst": "ambulance"
+},
+{
+"term": "BR 1",
+"uitleg": "Brandmelding met hoge urgentie.",
+"uitleg_en": "Fire call, high urgency.",
+"dienst": "brandweer"
+},
+{
+"term": "BR 2",
+"uitleg": "Brandmelding met normale urgentie.",
+"uitleg_en": "Fire call, normal urgency.",
+"dienst": "brandweer"
+},
+{
+"term": "BR 3",
+"uitleg": "Brandmelding met lage urgentie.",
+"uitleg_en": "Fire call, low urgency.",
+"dienst": "brandweer"
+},
+{
+"term": "BURGER",
+"uitleg": "Hulpverlening aan burgers.",
+"uitleg_en": "Assistance to the public.",
+"dienst": null
+},
+{
+"term": "C-VE",
+"uitleg": "Coördinator verkenningseenheden.",
+"uitleg_en": "Reconnaissance coordinator.",
+"dienst": "brandweer"
+},
+{
+"term": "CA",
+"uitleg": "Calamiteitencoördinator (bij ambulance ook: kanker).",
+"uitleg_en": "Emergency coordinator (ambulance: cancer).",
+"dienst": "brandweer"
+},
+{
+"term": "CB",
+"uitleg": "Cobra-snijblusser: blust door een muur of dak heen.",
+"uitleg_en": "Cobra cutting extinguisher.",
+"dienst": "brandweer"
+},
+{
+"term": "CBRN-BU",
+"uitleg": "Chemische, biologische, radiologische of nucleaire stoffen (bevoorradingsunit).",
+"uitleg_en": "CBRN substances (supply unit).",
+"dienst": "brandweer"
+},
+{
+"term": "CBRN-HA",
+"uitleg": "Chemische, biologische, radiologische of nucleaire stoffen (haakarmvoertuig).",
+"uitleg_en": "CBRN substances (hook-lift truck).",
+"dienst": "brandweer"
+},
+{
+"term": "CCO",
+"uitleg": "Coördinator collegiale ondersteuning.",
+"uitleg_en": "Peer support coordinator.",
+"dienst": null
+},
+{
+"term": "CDT-B",
+"uitleg": "Commandant (brandweer).",
+"uitleg_en": "Commander (fire service).",
+"dienst": "brandweer"
+},
+{
+"term": "CI-B",
+"uitleg": "Voertuig voor coördinatie en informatie (brandweer).",
+"uitleg_en": "Coordination and information vehicle (fire service).",
+"dienst": "brandweer"
+},
+{
+"term": "CIH-B",
+"uitleg": "Haakarmcontainer voor coördinatie en informatie (brandweer).",
+"uitleg_en": "Coordination and information container (fire service).",
+"dienst": "brandweer"
+},
+{
+"term": "CO-FBO",
+"uitleg": "Commandovoertuig (blussen met bluszakken vanuit de lucht).",
+"uitleg_en": "Command vehicle (fire bucket operations).",
+"dienst": "brandweer"
+},
+{
+"term": "CO-LCM",
+"uitleg": "Commandovoertuig (leiding en coördinatie bij multidisciplinaire opschaling).",
+"uitleg_en": "Command vehicle (multi-agency command).",
+"dienst": "brandweer"
+},
+{
+"term": "CO-MU",
+"uitleg": "Commandovoertuig (multidisciplinair).",
+"uitleg_en": "Command vehicle (multi-agency).",
+"dienst": "brandweer"
+},
+{
+"term": "COH",
+"uitleg": "Commandocontainer op een haakarm.",
+"uitleg_en": "Command hook-lift container.",
+"dienst": "brandweer"
+},
+{
+"term": "COH-B",
+"uitleg": "Commandocontainer voor de bestrijding van tank(put)branden.",
+"uitleg_en": "Command container for storage tank fires.",
+"dienst": "brandweer"
+},
+{
+"term": "COH-MU",
+"uitleg": "Commandocontainer op een haakarm (multidisciplinair).",
+"uitleg_en": "Command hook-lift container (multi-agency).",
+"dienst": "brandweer"
+},
+{
+"term": "COP-DCU",
+"uitleg": "Commando- of coördinatiepost (decentrale uitgifte).",
+"uitleg_en": "Command or coordination post (local issue point).",
+"dienst": "brandweer"
+},
+{
+"term": "COP-HB",
+"uitleg": "Commando- of coördinatiepost (havenbedrijf).",
+"uitleg_en": "Command or coordination post (port authority).",
+"dienst": "brandweer"
+},
+{
+"term": "COP-RB",
+"uitleg": "Commando- of coördinatiepost (reddingsbrigade).",
+"uitleg_en": "Command or coordination post (lifesaving brigade).",
+"dienst": "brandweer"
+},
+{
+"term": "COV-VC1",
+"uitleg": "Commandovoertuig (commandobus).",
+"uitleg_en": "Command vehicle (command bus).",
+"dienst": "brandweer"
+},
+{
+"term": "CP",
+"uitleg": "Voertuig van het chemiepakteam.",
+"uitleg_en": "Chemical suit team vehicle.",
+"dienst": "brandweer"
+},
+{
+"term": "CT-DF",
+"uitleg": "Crashtender voor vliegveldbranden (Defensie).",
+"uitleg_en": "Airport crash tender (Defence).",
+"dienst": "brandweer"
+},
+{
+"term": "CTL-B",
+"uitleg": "Centralist van de meldkamer (brandweer).",
+"uitleg_en": "Dispatcher (fire service).",
+"dienst": "brandweer"
+},
+{
+"term": "CVE",
+"uitleg": "Coördinator verkenningseenheden.",
+"uitleg_en": "Reconnaissance coordinator.",
+"dienst": "brandweer"
+},
+{
+"term": "CABG",
+"uitleg": "Bypassoperatie aan de kransslagaders.",
+"uitleg_en": "Coronary artery bypass surgery.",
+"dienst": "ambulance"
+},
+{
+"term": "CA Dienst",
+"uitleg": "Chemisch adviesdienst: adviseert bij incidenten met chemische stoffen.",
+"uitleg_en": "Chemical advisory service.",
+"dienst": "brandweer"
+},
+{
+"term": "CARDIOCHIRURGIE",
+"uitleg": "Hartchirurgie.",
+"uitleg_en": "Heart surgery.",
+"dienst": "ambulance"
+},
+{
+"term": "CARDIOLOGIE",
+"uitleg": "Afdeling hartziekten.",
+"uitleg_en": "Cardiology.",
+"dienst": "ambulance"
+},
+{
+"term": "CHIR/ORTHO",
+"uitleg": "Chirurgie of orthopedie: behandeling van botten en gewrichten.",
+"uitleg_en": "Surgery or orthopaedics.",
+"dienst": "ambulance"
+},
+{
+"term": "COLLAPS",
+"uitleg": "Flauwvallen door een te lage bloeddruk.",
+"uitleg_en": "Fainting from low blood pressure.",
+"dienst": "ambulance"
+},
+{
+"term": "COMATEUS",
+"uitleg": "In coma, niet aanspreekbaar.",
+"uitleg_en": "Comatose.",
+"dienst": "ambulance"
+},
+{
+"term": "CPH",
+"uitleg": "Commandopost in een haakarmcontainer.",
+"uitleg_en": "Command post container.",
+"dienst": "brandweer"
+},
+{
+"term": "CVA <3> 3 UUR",
+"uitleg": "Beroerte waarbij het verschil telt of de klachten korter of langer dan 3 uur geleden begonnen.",
+"uitleg_en": "Stroke where onset within or beyond 3 hours matters.",
+"dienst": "ambulance"
+},
+{
+"term": "CVD-G",
+"uitleg": "Commandant van dienst geneeskundige zorg.",
+"uitleg_en": "Medical commander on duty.",
+"dienst": "ambulance"
+},
+{
+"term": "DA-AC-B",
+"uitleg": "Dienstauto van de algemeen commandant brandweer.",
+"uitleg_en": "Car of the fire service commander.",
+"dienst": "brandweer"
+},
+{
+"term": "DA-AGS",
+"uitleg": "Dienstauto (adviseur gevaarlijke stoffen).",
+"uitleg_en": "Service car (hazmat adviser).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-AGSR",
+"uitleg": "Dienstauto (adviseur gevaarlijke stoffen, reserve).",
+"uitleg_en": "Service car (hazmat adviser, reserve).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-AGSZ",
+"uitleg": "Dienstauto (adviseur gevaarlijke stoffen, zuid).",
+"uitleg_en": "Service car (hazmat adviser, south).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-BVL",
+"uitleg": "Dienstauto (Brandveilig Leven (voorlichting)).",
+"uitleg_en": "Service car (fire safety education).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-CBRN",
+"uitleg": "Dienstauto (CBRN-stoffen).",
+"uitleg_en": "Service car (CBRN substances).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-CC",
+"uitleg": "Dienstauto (clustercommandant).",
+"uitleg_en": "Service car (cluster commander).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-CoPI",
+"uitleg": "Dienstauto (CoPI).",
+"uitleg_en": "Service car (on-scene command team).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-CD",
+"uitleg": "Dienstauto (commandant).",
+"uitleg_en": "Service car (commander).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-CVD",
+"uitleg": "Dienstauto (commandant van dienst).",
+"uitleg_en": "Service car (commander on duty).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-CVDHM",
+"uitleg": "Dienstauto (commandant van dienst van de havenmeester).",
+"uitleg_en": "Service car (harbour master duty commander).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-CVE/AGO",
+"uitleg": "Dienstauto (coördinator verkenningseenheden, adviseur gevaarlijke stoffen in het operationeel team).",
+"uitleg_en": "Service car (reconnaissance coordinator, hazmat adviser in the operational team).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-FLO",
+"uitleg": "Dienstauto (functionaris logistiek).",
+"uitleg_en": "Service car (logistics officer).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-FRB",
+"uitleg": "Dienstauto (first responder brandweer).",
+"uitleg_en": "Service car (fire service first responder).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-GIM",
+"uitleg": "Dienstauto (geo-informatiemedewerker).",
+"uitleg_en": "Service car (GIS officer).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-GMK",
+"uitleg": "Dienstauto (meldkamercentralisten).",
+"uitleg_en": "Service car (dispatchers).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-HOD",
+"uitleg": "Dienstauto (hoofdofficier van dienst).",
+"uitleg_en": "Service car (senior duty officer).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-HODHM",
+"uitleg": "Dienstauto (hoofdofficier van dienst van de havenmeester).",
+"uitleg_en": "Service car (harbour master senior duty officer).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-HON",
+"uitleg": "Dienstauto (hoofd ondersteuning).",
+"uitleg_en": "Service car (head of support).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-HOVD/AGS",
+"uitleg": "Dienstauto (hoofdofficier van dienst, adviseur gevaarlijke stoffen).",
+"uitleg_en": "Service car (senior duty officer, hazmat adviser).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-HSB",
+"uitleg": "Dienstauto (hoofd sectie brandweer).",
+"uitleg_en": "Service car (head of fire section).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-ICT",
+"uitleg": "Dienstauto (ICT).",
+"uitleg_en": "Service car (IT).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-IM",
+"uitleg": "Dienstauto (informatiemanager).",
+"uitleg_en": "Service car (information manager).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-IMC",
+"uitleg": "Dienstauto (informatiemanager van het CoPI).",
+"uitleg_en": "Service car (on-scene information manager).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-LO",
+"uitleg": "Dienstauto (logistiek).",
+"uitleg_en": "Service car (logistics).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-MPL",
+"uitleg": "Dienstauto (meetplanleider).",
+"uitleg_en": "Service car (measurement plan leader).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-OVD",
+"uitleg": "Dienstauto (officier van dienst).",
+"uitleg_en": "Service car (duty officer).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-OVDBZ",
+"uitleg": "Dienstauto (officier van dienst bevolkingszorg).",
+"uitleg_en": "Service car (public care duty officer).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-OVDPRI",
+"uitleg": "Dienstauto (officier van dienst ProRail).",
+"uitleg_en": "Service car (ProRail duty officer).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-PCLO",
+"uitleg": "Dienstauto (pelotonscommandant logistiek).",
+"uitleg_en": "Service car (logistics platoon commander).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-PR",
+"uitleg": "Dienstauto (preventie).",
+"uitleg_en": "Service car (prevention).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-QRT",
+"uitleg": "Dienstauto (quick response team).",
+"uitleg_en": "Service car (quick response team).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-RES",
+"uitleg": "Dienstauto (reserve).",
+"uitleg_en": "Service car (reserve).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-T",
+"uitleg": "Dienstauto (terreinvaardig).",
+"uitleg_en": "Service car (all-terrain).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-TBO",
+"uitleg": "Dienstauto (team brandonderzoek).",
+"uitleg_en": "Service car (fire investigation team).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-TD",
+"uitleg": "Dienstauto (technische dienst).",
+"uitleg_en": "Service car (technical service).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-TOA",
+"uitleg": "Dienstauto (tactisch officier alarmcentrale).",
+"uitleg_en": "Service car (alarm centre tactical officer).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-VEB",
+"uitleg": "Dienstauto (verkenningseenheid brandweer).",
+"uitleg_en": "Service car (fire reconnaissance unit).",
+"dienst": "brandweer"
+},
+{
+"term": "DA-VL",
+"uitleg": "Dienstauto (voorlichting).",
+"uitleg_en": "Service car (public information).",
+"dienst": "brandweer"
+},
+{
+"term": "DAT-FRB",
+"uitleg": "Terreinvaardige dienstauto (first responder brandweer).",
+"uitleg_en": "All-terrain service car (fire service first responder).",
+"dienst": "brandweer"
+},
+{
+"term": "DAT-NB",
+"uitleg": "Terreinvaardige dienstauto (natuurbrandbestrijding).",
+"uitleg_en": "All-terrain service car (wildfire fighting).",
+"dienst": "brandweer"
+},
+{
+"term": "DAT-NBV",
+"uitleg": "Terreinvaardige dienstauto (natuurbrandverkenners).",
+"uitleg_en": "All-terrain service car (wildfire scouts).",
+"dienst": "brandweer"
+},
+{
+"term": "DAT-OVD",
+"uitleg": "Terreinvaardige dienstauto (officier van dienst).",
+"uitleg_en": "All-terrain service car (duty officer).",
+"dienst": "brandweer"
+},
+{
+"term": "DAT-VEB",
+"uitleg": "Terreinvaardige dienstauto (verkenningseenheid brandweer).",
+"uitleg_en": "All-terrain service car (fire reconnaissance unit).",
+"dienst": "brandweer"
+},
+{
+"term": "DB-AGS",
+"uitleg": "Dienstbus (adviseur gevaarlijke stoffen).",
+"uitleg_en": "Service van (hazmat adviser).",
+"dienst": "brandweer"
+},
+{
+"term": "DB-BVL",
+"uitleg": "Dienstbus (Brandveilig Leven (voorlichting)).",
+"uitleg_en": "Service van (fire safety education).",
+"dienst": "brandweer"
+},
+{
+"term": "DB-CBRN",
+"uitleg": "Dienstbus (CBRN-stoffen).",
+"uitleg_en": "Service van (CBRN substances).",
+"dienst": "brandweer"
+},
+{
+"term": "DB-FRB",
+"uitleg": "Dienstbus (first responder brandweer).",
+"uitleg_en": "Service van (fire service first responder).",
+"dienst": "brandweer"
+},
+{
+"term": "DB-G",
+"uitleg": "Dienstbus (groot).",
+"uitleg_en": "Service van (large).",
+"dienst": "brandweer"
+},
+{
+"term": "DB-GS",
+"uitleg": "Dienstbus (gevaarlijke stoffen).",
+"uitleg_en": "Service van (hazardous materials).",
+"dienst": "brandweer"
+},
+{
+"term": "DB-HC",
+"uitleg": "Dienstbus (handcrew).",
+"uitleg_en": "Service van (hand crew).",
+"dienst": "brandweer"
+},
+{
+"term": "DB-HOD",
+"uitleg": "Dienstbus (hoofdofficier van dienst).",
+"uitleg_en": "Service van (senior duty officer).",
+"dienst": "brandweer"
+},
+{
+"term": "DB-HRT",
+"uitleg": "Dienstbus (hoogtereddingsteam).",
+"uitleg_en": "Service van (high-angle rescue team).",
+"dienst": "brandweer"
+},
+{
+"term": "DB-IBGS",
+"uitleg": "Dienstbus (incidentbestrijding gevaarlijke stoffen).",
+"uitleg_en": "Service van (hazmat response).",
+"dienst": "brandweer"
+},
+{
+"term": "DB-ICB",
+"uitleg": "Dienstbus (informatie- en coördinatiebus).",
+"uitleg_en": "Service van (information and coordination van).",
+"dienst": "brandweer"
+},
+{
+"term": "DB-LO",
+"uitleg": "Dienstbus (logistiek).",
+"uitleg_en": "Service van (logistics).",
+"dienst": "brandweer"
+},
+{
+"term": "DB-MIRG",
+"uitleg": "Dienstbus (maritiem incident-responsteam).",
+"uitleg_en": "Service van (maritime incident response group).",
+"dienst": "brandweer"
+},
+{
+"term": "DB-MPL",
+"uitleg": "Dienstbus (meetplanleider).",
+"uitleg_en": "Service van (measurement plan leader).",
+"dienst": "brandweer"
+},
+{
+"term": "DB-OVD",
+"uitleg": "Dienstbus (officier van dienst).",
+"uitleg_en": "Service van (duty officer).",
+"dienst": "brandweer"
+},
+{
+"term": "DB-OVR",
+"uitleg": "Dienstbus (oppervlakteredding).",
+"uitleg_en": "Service van (surface rescue).",
+"dienst": "brandweer"
+},
+{
+"term": "DB-T",
+"uitleg": "Dienstbus (terreinvaardig).",
+"uitleg_en": "Service van (all-terrain).",
+"dienst": "brandweer"
+},
+{
+"term": "DB-T-G",
+"uitleg": "Dienstbus (terreinvaardig, groot).",
+"uitleg_en": "Service van (all-terrain, large).",
+"dienst": "brandweer"
+},
+{
+"term": "DB-TBO",
+"uitleg": "Dienstbus (team brandonderzoek).",
+"uitleg_en": "Service van (fire investigation team).",
+"dienst": "brandweer"
+},
+{
+"term": "DB-TD",
+"uitleg": "Dienstbus (technische dienst).",
+"uitleg_en": "Service van (technical service).",
+"dienst": "brandweer"
+},
+{
+"term": "DB-TDV",
+"uitleg": "Dienstbus (team digitale verkenning).",
+"uitleg_en": "Service van (digital reconnaissance team).",
+"dienst": "brandweer"
+},
+{
+"term": "DB-VEB",
+"uitleg": "Dienstbus (verkenningseenheid brandweer).",
+"uitleg_en": "Service van (fire reconnaissance unit).",
+"dienst": "brandweer"
+},
+{
+"term": "DBT-HOVD",
+"uitleg": "Terreinvaardige dienstbus (hoofdofficier van dienst).",
+"uitleg_en": "All-terrain service van (senior duty officer).",
+"dienst": "brandweer"
+},
+{
+"term": "DBT-OVD",
+"uitleg": "Terreinvaardige dienstbus (officier van dienst).",
+"uitleg_en": "All-terrain service van (duty officer).",
+"dienst": "brandweer"
+},
+{
+"term": "DCH",
+"uitleg": "Decontaminatiecontainer op een haakarm.",
+"uitleg_en": "Decontamination container.",
+"dienst": "brandweer"
+},
+{
+"term": "DCU",
+"uitleg": "Decentrale uitgifte van materieel.",
+"uitleg_en": "Local equipment issue point.",
+"dienst": null
+},
+{
+"term": "DECO",
+"uitleg": "Decontaminatie-unit.",
+"uitleg_en": "Decontamination unit.",
+"dienst": "brandweer"
+},
+{
+"term": "DMD",
+"uitleg": "Directie mobiele diensten.",
+"uitleg_en": "Mobile services directorate.",
+"dienst": null
+},
+{
+"term": "DO-HCC",
+"uitleg": "Duty officer (havencoördinatiecentrum).",
+"uitleg_en": "Duty officer (port coordination centre).",
+"dienst": "brandweer"
+},
+{
+"term": "DP (A/H)",
+"uitleg": "Dompelpomp, op een aanhanger of in een haakarmcontainer.",
+"uitleg_en": "Submersible pump, on a trailer or hook-lift container.",
+"dienst": "brandweer"
+},
+{
+"term": "DP-GW",
+"uitleg": "Dompelpomp (grootschalige watervoorziening).",
+"uitleg_en": "Submersible pump (large-scale water supply).",
+"dienst": "brandweer"
+},
+{
+"term": "DP-PLS",
+"uitleg": "Dompelpomp (peloton specialistische blussing).",
+"uitleg_en": "Submersible pump (specialist firefighting platoon).",
+"dienst": "brandweer"
+},
+{
+"term": "DP-PLW",
+"uitleg": "Dompelpomp (peloton grootschalige watervoorziening).",
+"uitleg_en": "Submersible pump (water supply platoon).",
+"dienst": "brandweer"
+},
+{
+"term": "DPA-GW",
+"uitleg": "Aanhanger met een dompelpomp (grootschalige watervoorziening).",
+"uitleg_en": "Submersible pump trailer (large-scale water supply).",
+"dienst": "brandweer"
+},
+{
+"term": "DPH-HCP",
+"uitleg": "Dompelpompcontainer op een haakarm (zeer grote pompcapaciteit).",
+"uitleg_en": "Submersible pump container (high-capacity pumping).",
+"dienst": "brandweer"
+},
+{
+"term": "DPH-GW",
+"uitleg": "Dompelpompcontainer op een haakarm (grootschalige watervoorziening).",
+"uitleg_en": "Submersible pump container (large-scale water supply).",
+"dienst": "brandweer"
+},
+{
+"term": "DPH-SO",
+"uitleg": "Dompelpompcontainer op een haakarm (slangen opnemen).",
+"uitleg_en": "Submersible pump container (hose retrieval).",
+"dienst": "brandweer"
+},
+{
+"term": "DPH-TPB",
+"uitleg": "Dompelpompcontainer op een haakarm (tank(put)brandbestrijding).",
+"uitleg_en": "Submersible pump container (storage tank firefighting).",
+"dienst": "brandweer"
+},
+{
+"term": "DPHS",
+"uitleg": "Specialistische dompelpompcontainer.",
+"uitleg_en": "Specialist submersible pump container.",
+"dienst": "brandweer"
+},
+{
+"term": "DPU",
+"uitleg": "Dompelpompunit.",
+"uitleg_en": "Submersible pump unit.",
+"dienst": "brandweer"
+},
+{
+"term": "DPV-TPB",
+"uitleg": "Vaartuig met een dompelpomp (tank(put)brandbestrijding).",
+"uitleg_en": "Pump vessel (storage tank firefighting).",
+"dienst": "brandweer"
+},
+{
+"term": "DROC",
+"uitleg": "Regionaal operationeel centrum.",
+"uitleg_en": "Regional operations centre.",
+"dienst": null
+},
+{
+"term": "DV-AC",
+"uitleg": "Dienstvoertuig van de algemeen commandant.",
+"uitleg_en": "Vehicle of the general commander.",
+"dienst": "brandweer"
+},
+{
+"term": "DV-AC-B",
+"uitleg": "Dienstvoertuig van de algemeen commandant brandweerzorg.",
+"uitleg_en": "Vehicle of the fire service commander.",
+"dienst": "brandweer"
+},
+{
+"term": "DV-AGS",
+"uitleg": "Dienstvoertuig (adviseur gevaarlijke stoffen).",
+"uitleg_en": "Service vehicle (hazmat adviser).",
+"dienst": "brandweer"
+},
+{
+"term": "DV-CA",
+"uitleg": "Dienstvoertuig (calamiteitencoördinator).",
+"uitleg_en": "Service vehicle (emergency coordinator).",
+"dienst": "brandweer"
+},
+{
+"term": "DV-CVD",
+"uitleg": "Dienstvoertuig (commandant van dienst).",
+"uitleg_en": "Service vehicle (commander on duty).",
+"dienst": "brandweer"
+},
+{
+"term": "DV-CVE",
+"uitleg": "Dienstvoertuig (coördinator verkenningseenheden).",
+"uitleg_en": "Service vehicle (reconnaissance coordinator).",
+"dienst": "brandweer"
+},
+{
+"term": "DV-FLO",
+"uitleg": "Dienstvoertuig (functionaris logistiek).",
+"uitleg_en": "Service vehicle (logistics officer).",
+"dienst": "brandweer"
+},
+{
+"term": "DV-FRB",
+"uitleg": "Dienstvoertuig (first responder brandweer).",
+"uitleg_en": "Service vehicle (fire service first responder).",
+"dienst": "brandweer"
+},
+{
+"term": "DV-GIM",
+"uitleg": "Dienstvoertuig (geo-informatiemedewerker).",
+"uitleg_en": "Service vehicle (GIS officer).",
+"dienst": "brandweer"
+},
+{
+"term": "DV-GP",
+"uitleg": "Dienstvoertuig (gaspakteam).",
+"uitleg_en": "Service vehicle (gas suit team).",
+"dienst": "brandweer"
+},
+{
+"term": "DV-HBZ",
+"uitleg": "Dienstvoertuig (hoofd brandweerzorg).",
+"uitleg_en": "Service vehicle (head of fire services).",
+"dienst": "brandweer"
+},
+{
+"term": "DV-HOD",
+"uitleg": "Dienstvoertuig (hoofdofficier van dienst).",
+"uitleg_en": "Service vehicle (senior duty officer).",
+"dienst": "brandweer"
+},
+{
+"term": "DV-HON-B",
+"uitleg": "Dienstvoertuig (hoofd ondersteuning, brandweer).",
+"uitleg_en": "Service vehicle (head of support, fire service).",
+"dienst": "brandweer"
+},
+{
+"term": "DV-ICT",
+"uitleg": "Dienstvoertuig (ICT).",
+"uitleg_en": "Service vehicle (IT).",
+"dienst": "brandweer"
+},
+{
+"term": "DV-IM",
+"uitleg": "Dienstvoertuig (informatiemanager).",
+"uitleg_en": "Service vehicle (information manager).",
+"dienst": "brandweer"
+},
+{
+"term": "DV-LC",
+"uitleg": "Dienstvoertuig (leider CoPI).",
+"uitleg_en": "Service vehicle (on-scene team leader).",
+"dienst": "brandweer"
+},
+{
+"term": "DV-LO",
+"uitleg": "Dienstvoertuig (logistiek).",
+"uitleg_en": "Service vehicle (logistics).",
+"dienst": "brandweer"
+},
+{
+"term": "DV-LOT",
+"uitleg": "Dienstvoertuig (leider operationeel team).",
+"uitleg_en": "Service vehicle (operational team leader).",
+"dienst": "brandweer"
+},
+{
+"term": "DV-OVD",
+"uitleg": "Dienstvoertuig (officier van dienst).",
+"uitleg_en": "Service vehicle (duty officer).",
+"dienst": "brandweer"
+},
+{
+"term": "DV-OVDBZ",
+"uitleg": "Dienstvoertuig (officier van dienst bevolkingszorg).",
+"uitleg_en": "Service vehicle (public care duty officer).",
+"dienst": "brandweer"
+},
+{
+"term": "DV-PA",
+"uitleg": "Dienstvoertuig (patiëntenvervoer).",
+"uitleg_en": "Service vehicle (patient transport).",
+"dienst": "brandweer"
+},
+{
+"term": "DV-PCC",
+"uitleg": "Dienstvoertuig (plaatsvervangend compagniescommandant).",
+"uitleg_en": "Service vehicle (deputy company commander).",
+"dienst": "brandweer"
+},
+{
+"term": "DV-PCL",
+"uitleg": "Dienstvoertuig (pelotonscommandant logistiek).",
+"uitleg_en": "Service vehicle (logistics platoon commander).",
+"dienst": "brandweer"
+},
+{
+"term": "DV-PRV",
+"uitleg": "Dienstvoertuig (preventie).",
+"uitleg_en": "Service vehicle (prevention).",
+"dienst": "brandweer"
+},
+{
+"term": "DV-SO",
+"uitleg": "Dienstvoertuig (slangen opnemen).",
+"uitleg_en": "Service vehicle (hose retrieval).",
+"dienst": "brandweer"
+},
+{
+"term": "DV-TBO",
+"uitleg": "Dienstvoertuig (team brandonderzoek).",
+"uitleg_en": "Service vehicle (fire investigation team).",
+"dienst": "brandweer"
+},
+{
+"term": "DV-TD",
+"uitleg": "Dienstvoertuig (technische dienst).",
+"uitleg_en": "Service vehicle (technical service).",
+"dienst": "brandweer"
+},
+{
+"term": "DV-TDV",
+"uitleg": "Dienstvoertuig (team digitale verkenning).",
+"uitleg_en": "Service vehicle (digital reconnaissance team).",
+"dienst": "brandweer"
+},
+{
+"term": "DV-RES",
+"uitleg": "Dienstvoertuig (reserve).",
+"uitleg_en": "Service vehicle (reserve).",
+"dienst": "brandweer"
+},
+{
+"term": "DV-VEB",
+"uitleg": "Dienstvoertuig (verkenningseenheid brandweer).",
+"uitleg_en": "Service vehicle (fire reconnaissance unit).",
+"dienst": "brandweer"
+},
+{
+"term": "DV-VL",
+"uitleg": "Dienstvoertuig (voorlichting).",
+"uitleg_en": "Service vehicle (public information).",
+"dienst": "brandweer"
+},
+{
+"term": "DV-DR",
+"uitleg": "Dienstvoertuig (droneteam).",
+"uitleg_en": "Service vehicle (drone team).",
+"dienst": "brandweer"
+},
+{
+"term": "DV-IMO",
+"uitleg": "Dienstvoertuig (informatiemanager van het ROT).",
+"uitleg_en": "Service vehicle (regional information manager).",
+"dienst": "brandweer"
+},
+{
+"term": "DVT",
+"uitleg": "Terreinvaardig dienstvoertuig.",
+"uitleg_en": "All-terrain service vehicle.",
+"dienst": "brandweer"
+},
+{
+"term": "FL",
+"uitleg": "Functionaris logistiek.",
+"uitleg_en": "Logistics officer.",
+"dienst": "brandweer"
+},
+{
+"term": "GIM",
+"uitleg": "Geo-informatiemedewerker: maakt kaarten tijdens een crisis.",
+"uitleg_en": "GIS officer.",
+"dienst": null
+},
+{
+"term": "GIM-ROT",
+"uitleg": "Geo-informatiemedewerker (regionaal operationeel team).",
+"uitleg_en": "GIS officer (regional operational team).",
+"dienst": null
+},
+{
+"term": "GIMCOPI",
+"uitleg": "Geo-informatiemedewerker van het CoPI.",
+"uitleg_en": "GIS officer of the on-scene team.",
+"dienst": null
+},
+{
+"term": "GM-AH",
+"uitleg": "Gereedschap- en materiaalwagen (arbeidshygiëne).",
+"uitleg_en": "Tools and equipment vehicle (occupational hygiene).",
+"dienst": "brandweer"
+},
+{
+"term": "GM-LO",
+"uitleg": "Gereedschap- en materiaalwagen (logistiek).",
+"uitleg_en": "Tools and equipment vehicle (logistics).",
+"dienst": "brandweer"
+},
+{
+"term": "GM-OVR",
+"uitleg": "Gereedschap- en materiaalwagen (oppervlakteredding).",
+"uitleg_en": "Tools and equipment vehicle (surface rescue).",
+"dienst": "brandweer"
+},
+{
+"term": "GM-SL",
+"uitleg": "Gereedschap- en materiaalwagen (slangen).",
+"uitleg_en": "Tools and equipment vehicle (hoses).",
+"dienst": "brandweer"
+},
+{
+"term": "GM-TD",
+"uitleg": "Gereedschap- en materiaalwagen (technische dienst).",
+"uitleg_en": "Tools and equipment vehicle (technical service).",
+"dienst": "brandweer"
+},
+{
+"term": "GM-VIA",
+"uitleg": "Gereedschap- en materiaalwagen (veetakelaanhanger).",
+"uitleg_en": "Tools and equipment vehicle (animal hoist trailer).",
+"dienst": "brandweer"
+},
+{
+"term": "GMH",
+"uitleg": "Gereedschap- en materiaalcontainer op een haakarm.",
+"uitleg_en": "Tools container.",
+"dienst": "brandweer"
+},
+{
+"term": "GMT",
+"uitleg": "Terreinvaardige gereedschap- en materiaalwagen.",
+"uitleg_en": "All-terrain tools vehicle.",
+"dienst": "brandweer"
+},
+{
+"term": "GOH",
+"uitleg": "Container voor grootschalige ontsmetting.",
+"uitleg_en": "Mass decontamination container.",
+"dienst": "brandweer"
+},
+{
+"term": "GOH-BEVO",
+"uitleg": "Container voor grootschalige ontsmetting (bevoorrading).",
+"uitleg_en": "Mass decontamination container (supply).",
+"dienst": "brandweer"
+},
+{
+"term": "GOH-DC",
+"uitleg": "Container voor grootschalige ontsmetting (decontaminatie).",
+"uitleg_en": "Mass decontamination container (decontamination).",
+"dienst": "brandweer"
+},
+{
+"term": "GOH-GGO",
+"uitleg": "Container voor grootschalige ontsmetting (ontsmetten van gebouwen).",
+"uitleg_en": "Mass decontamination container (building decontamination).",
+"dienst": "brandweer"
+},
+{
+"term": "GOH-LO",
+"uitleg": "Container voor grootschalige ontsmetting (logistiek).",
+"uitleg_en": "Mass decontamination container (logistics).",
+"dienst": "brandweer"
+},
+{
+"term": "GPA",
+"uitleg": "Aanhanger van het gaspakteam.",
+"uitleg_en": "Gas suit team trailer.",
+"dienst": "brandweer"
+},
+{
+"term": "GPC",
+"uitleg": "Groepscommandant van het interne bijstandsteam van het gevangeniswezen.",
+"uitleg_en": "Prison support team commander.",
+"dienst": null
+},
+{
+"term": "GPH",
+"uitleg": "Haakarmcontainer van het gaspakteam.",
+"uitleg_en": "Gas suit team container.",
+"dienst": "brandweer"
+},
+{
+"term": "GPV",
+"uitleg": "Voertuig van het gaspakteam.",
+"uitleg_en": "Gas suit team vehicle.",
+"dienst": "brandweer"
+},
+{
+"term": "GS-S",
+"uitleg": "Eenheid gevaarlijke stoffen (specialistisch).",
+"uitleg_en": "Hazardous materials unit (specialist).",
+"dienst": "brandweer"
+},
+{
+"term": "GS-SI",
+"uitleg": "Eenheid gevaarlijke stoffen (snel inzetbaar).",
+"uitleg_en": "Hazardous materials unit (rapid response).",
+"dienst": "brandweer"
+},
+{
+"term": "GSA",
+"uitleg": "Aanhanger voor gevaarlijke stoffen.",
+"uitleg_en": "Hazmat trailer.",
+"dienst": "brandweer"
+},
+{
+"term": "GSA-S",
+"uitleg": "Aanhanger voor gevaarlijke stoffen (specialistisch).",
+"uitleg_en": "Hazmat trailer (specialist).",
+"dienst": "brandweer"
+},
+{
+"term": "GSH-DCR",
+"uitleg": "Haakarmcontainer voor gevaarlijke stoffen (decontaminatie regionaal).",
+"uitleg_en": "Hazmat container (regional decontamination).",
+"dienst": "brandweer"
+},
+{
+"term": "GSH-LOG",
+"uitleg": "Haakarmcontainer voor gevaarlijke stoffen (logistiek).",
+"uitleg_en": "Hazmat container (logistics).",
+"dienst": "brandweer"
+},
+{
+"term": "GSH-OHB",
+"uitleg": "Haakarmcontainer voor gevaarlijke stoffen (ontmantelingsunit).",
+"uitleg_en": "Hazmat container (dismantling unit).",
+"dienst": "brandweer"
+},
+{
+"term": "GSH-OT",
+"uitleg": "Haakarmcontainer voor gevaarlijke stoffen (ontsmettingstent).",
+"uitleg_en": "Hazmat container (decontamination tent).",
+"dienst": "brandweer"
+},
+{
+"term": "GSH-PBM",
+"uitleg": "Haakarmcontainer voor gevaarlijke stoffen (persoonlijke beschermingsmiddelen).",
+"uitleg_en": "Hazmat container (protective equipment).",
+"dienst": "brandweer"
+},
+{
+"term": "GSH-S",
+"uitleg": "Haakarmcontainer voor gevaarlijke stoffen (specialistisch).",
+"uitleg_en": "Hazmat container (specialist).",
+"dienst": "brandweer"
+},
+{
+"term": "GSH-VO",
+"uitleg": "Haakarmcontainer voor gevaarlijke stoffen (vloeistofongevallen).",
+"uitleg_en": "Hazmat container (spill response).",
+"dienst": "brandweer"
+},
+{
+"term": "GSH-DCN",
+"uitleg": "Haakarmcontainer voor gevaarlijke stoffen (decontaminatie NBC).",
+"uitleg_en": "Hazmat container (NBC decontamination).",
+"dienst": "brandweer"
+},
+{
+"term": "GWTS-G",
+"uitleg": "Groot watertransportsysteem (groot).",
+"uitleg_en": "Large water transport system (large).",
+"dienst": "brandweer"
+},
+{
+"term": "GWTS-M",
+"uitleg": "Groot watertransportsysteem (middelgroot).",
+"uitleg_en": "Large water transport system (medium).",
+"dienst": "brandweer"
+},
+{
+"term": "GRIP 1",
+"uitleg": "Opschaling ter plaatse: de hulpdiensten werken samen in een CoPI.",
+"uitleg_en": "Scale-up on scene: services work together in an on-scene team.",
+"dienst": null
+},
+{
+"term": "GRIP 2",
+"uitleg": "Regionale opschaling: ook het regionale crisisteam (ROT) doet mee.",
+"uitleg_en": "Regional scale-up with the regional crisis team.",
+"dienst": null
+},
+{
+"term": "GRIP 3",
+"uitleg": "Opschaling waarbij de burgemeester met een beleidsteam meebeslist.",
+"uitleg_en": "Scale-up with the mayor and a policy team.",
+"dienst": null
+},
+{
+"term": "GRIP 4",
+"uitleg": "Opschaling over meerdere gemeenten met het regionale beleidsteam.",
+"uitleg_en": "Scale-up across municipalities with the regional policy team.",
+"dienst": null
+},
+{
+"term": "HA-AH",
+"uitleg": "Haakarmvoertuig (arbeidshygiëne).",
+"uitleg_en": "Hook-lift truck (occupational hygiene).",
+"dienst": "brandweer"
+},
+{
+"term": "HA-BB",
+"uitleg": "Haakarmvoertuig (bedrijfsbrandweer).",
+"uitleg_en": "Hook-lift truck (company fire brigade).",
+"dienst": "brandweer"
+},
+{
+"term": "HA-CBRN",
+"uitleg": "Haakarmvoertuig (CBRN-stoffen).",
+"uitleg_en": "Hook-lift truck (CBRN substances).",
+"dienst": "brandweer"
+},
+{
+"term": "HA-G",
+"uitleg": "Haakarmvoertuig (groot).",
+"uitleg_en": "Hook-lift truck (large).",
+"dienst": "brandweer"
+},
+{
+"term": "HA-K",
+"uitleg": "Haakarmvoertuig (klein).",
+"uitleg_en": "Hook-lift truck (small).",
+"dienst": "brandweer"
+},
+{
+"term": "HA-KR",
+"uitleg": "Haakarmvoertuig (met kraan).",
+"uitleg_en": "Hook-lift truck (with crane).",
+"dienst": "brandweer"
+},
+{
+"term": "HA-KR-HVH",
+"uitleg": "Haakarmvoertuig (met kraan, hulpverleningscontainer).",
+"uitleg_en": "Hook-lift truck (with crane, rescue container).",
+"dienst": "brandweer"
+},
+{
+"term": "HA-M",
+"uitleg": "Haakarmvoertuig (middelgroot).",
+"uitleg_en": "Hook-lift truck (medium).",
+"dienst": "brandweer"
+},
+{
+"term": "HA-RES",
+"uitleg": "Haakarmvoertuig (reserve).",
+"uitleg_en": "Hook-lift truck (reserve).",
+"dienst": "brandweer"
+},
+{
+"term": "HA-T",
+"uitleg": "Haakarmvoertuig (terreinvaardig).",
+"uitleg_en": "Hook-lift truck (all-terrain).",
+"dienst": "brandweer"
+},
+{
+"term": "HA-T-G",
+"uitleg": "Haakarmvoertuig (terreinvaardig, groot).",
+"uitleg_en": "Hook-lift truck (all-terrain, large).",
+"dienst": "brandweer"
+},
+{
+"term": "HA-T-K",
+"uitleg": "Haakarmvoertuig (terreinvaardig, klein).",
+"uitleg_en": "Hook-lift truck (all-terrain, small).",
+"dienst": "brandweer"
+},
+{
+"term": "HA-T-M",
+"uitleg": "Haakarmvoertuig (terreinvaardig, middelgroot).",
+"uitleg_en": "Hook-lift truck (all-terrain, medium).",
+"dienst": "brandweer"
+},
+{
+"term": "HA-T-Z",
+"uitleg": "Haakarmvoertuig (terreinvaardig, zeer groot of zwaar).",
+"uitleg_en": "Hook-lift truck (all-terrain, very large or heavy).",
+"dienst": "brandweer"
+},
+{
+"term": "HA-Z",
+"uitleg": "Haakarmvoertuig (zeer groot of zwaar).",
+"uitleg_en": "Hook-lift truck (very large or heavy).",
+"dienst": "brandweer"
+},
+{
+"term": "HAA",
+"uitleg": "Aanhanger voor een haakarmcontainer.",
+"uitleg_en": "Hook-lift container trailer.",
+"dienst": "brandweer"
+},
+{
+"term": "HAB-K",
+"uitleg": "Haakarmcontainer (klein).",
+"uitleg_en": "Hook-lift container (small).",
+"dienst": "brandweer"
+},
+{
+"term": "HAB-SBE",
+"uitleg": "Haakarmcontainer (specialistische brandbestrijding).",
+"uitleg_en": "Hook-lift container (specialist firefighting).",
+"dienst": "brandweer"
+},
+{
+"term": "HAT-DF",
+"uitleg": "Terreinvaardig haakarmvoertuig (Defensie).",
+"uitleg_en": "All-terrain hook-lift truck (Defence).",
+"dienst": "brandweer"
+},
+{
+"term": "HAT-G",
+"uitleg": "Terreinvaardig haakarmvoertuig (groot).",
+"uitleg_en": "All-terrain hook-lift truck (large).",
+"dienst": "brandweer"
+},
+{
+"term": "HAT-KR",
+"uitleg": "Terreinvaardig haakarmvoertuig (met kraan).",
+"uitleg_en": "All-terrain hook-lift truck (with crane).",
+"dienst": "brandweer"
+},
+{
+"term": "HB",
+"uitleg": "Havenbedrijf.",
+"uitleg_en": "Port authority.",
+"dienst": null
+},
+{
+"term": "HBEB-B",
+"uitleg": "Hoofd bron- en effectbestrijding (brandweer).",
+"uitleg_en": "Head of source and effect control (fire service).",
+"dienst": "brandweer"
+},
+{
+"term": "HBV",
+"uitleg": "Vaartuig van het havenbedrijf.",
+"uitleg_en": "Port authority vessel.",
+"dienst": "brandweer"
+},
+{
+"term": "HC",
+"uitleg": "Handcrew: ploeg die natuurbranden met handgereedschap bestrijdt.",
+"uitleg_en": "Hand crew for wildfires.",
+"dienst": "brandweer"
+},
+{
+"term": "HCH",
+"uitleg": "Handcrewcontainer op een haakarm.",
+"uitleg_en": "Hand crew container.",
+"dienst": "brandweer"
+},
+{
+"term": "HGO-B",
+"uitleg": "Hoofd grootschalige ontsmetting (brandweer).",
+"uitleg_en": "Head of mass decontamination (fire service).",
+"dienst": "brandweer"
+},
+{
+"term": "HIN-B",
+"uitleg": "Hoofd informatie (brandweer).",
+"uitleg_en": "Head of information (fire service).",
+"dienst": "brandweer"
+},
+{
+"term": "HON-B",
+"uitleg": "Hoofd ondersteuning (brandweer).",
+"uitleg_en": "Head of support (fire service).",
+"dienst": "brandweer"
+},
+{
+"term": "HOVD-HB",
+"uitleg": "Hoofdofficier van dienst (havenbedrijf).",
+"uitleg_en": "Senior duty officer (port authority).",
+"dienst": "brandweer"
+},
+{
+"term": "HRU",
+"uitleg": "Unit die lange slangen weer opneemt.",
+"uitleg_en": "Hose recovery unit.",
+"dienst": "brandweer"
+},
+{
+"term": "HV-BB",
+"uitleg": "Hulpverleningsvoertuig met zwaar reddingsgereedschap (bedrijfsbrandweer).",
+"uitleg_en": "Heavy rescue vehicle (company fire brigade).",
+"dienst": "brandweer"
+},
+{
+"term": "HV-KR",
+"uitleg": "Hulpverleningsvoertuig met zwaar reddingsgereedschap (met kraan).",
+"uitleg_en": "Heavy rescue vehicle (with crane).",
+"dienst": "brandweer"
+},
+{
+"term": "HV-PLB",
+"uitleg": "Hulpverleningsvoertuig met zwaar reddingsgereedschap (basispeloton).",
+"uitleg_en": "Heavy rescue vehicle (basic platoon).",
+"dienst": "brandweer"
+},
+{
+"term": "HV-PLG",
+"uitleg": "Hulpverleningsvoertuig met zwaar reddingsgereedschap (peloton gevaarlijke stoffen).",
+"uitleg_en": "Heavy rescue vehicle (hazmat platoon).",
+"dienst": "brandweer"
+},
+{
+"term": "HV-PLR",
+"uitleg": "Hulpverleningsvoertuig met zwaar reddingsgereedschap (peloton redding).",
+"uitleg_en": "Heavy rescue vehicle (rescue platoon).",
+"dienst": "brandweer"
+},
+{
+"term": "HV-T",
+"uitleg": "Hulpverleningsvoertuig met zwaar reddingsgereedschap (terreinvaardig).",
+"uitleg_en": "Heavy rescue vehicle (all-terrain).",
+"dienst": "brandweer"
+},
+{
+"term": "HV-VB",
+"uitleg": "Hulpverleningsvoertuig met zwaar reddingsgereedschap (vakbekwaamheid (oefenen)).",
+"uitleg_en": "Heavy rescue vehicle (proficiency training).",
+"dienst": "brandweer"
+},
+{
+"term": "HV-VZ",
+"uitleg": "Hulpverleningsvoertuig met zwaar reddingsgereedschap (verzorging).",
+"uitleg_en": "Heavy rescue vehicle (welfare).",
+"dienst": "brandweer"
+},
+{
+"term": "HVA",
+"uitleg": "Hulpverleningsaanhanger.",
+"uitleg_en": "Rescue trailer.",
+"dienst": "brandweer"
+},
+{
+"term": "HvD-HCC",
+"uitleg": "Havenmeester van dienst (havencoördinatiecentrum).",
+"uitleg_en": "Harbour master on duty (port coordination centre).",
+"dienst": "brandweer"
+},
+{
+"term": "HVH-I",
+"uitleg": "Hulpverleningscontainer op een haakarm (instorting).",
+"uitleg_en": "Rescue container (building collapse).",
+"dienst": "brandweer"
+},
+{
+"term": "HVH-KR",
+"uitleg": "Hulpverleningscontainer op een haakarm (met kraan).",
+"uitleg_en": "Rescue container (with crane).",
+"dienst": "brandweer"
+},
+{
+"term": "HVH-L",
+"uitleg": "Hulpverleningscontainer op een haakarm (lichtinstallatie).",
+"uitleg_en": "Rescue container (lighting).",
+"dienst": "brandweer"
+},
+{
+"term": "HVH-OTO",
+"uitleg": "Hulpverleningscontainer op een haakarm (opleiden, trainen en oefenen).",
+"uitleg_en": "Rescue container (training and exercises).",
+"dienst": "brandweer"
+},
+{
+"term": "HVH-R",
+"uitleg": "Hulpverleningscontainer op een haakarm (redding).",
+"uitleg_en": "Rescue container (rescue).",
+"dienst": "brandweer"
+},
+{
+"term": "HVH-RTV",
+"uitleg": "Hulpverleningscontainer op een haakarm (verlichting voor een rampterrein).",
+"uitleg_en": "Rescue container (disaster site lighting).",
+"dienst": "brandweer"
+},
+{
+"term": "HVH-SAM",
+"uitleg": "Hulpverleningscontainer op een haakarm (samenwerking IJsselmeer).",
+"uitleg_en": "Rescue container (IJsselmeer cooperation).",
+"dienst": "brandweer"
+},
+{
+"term": "HVT-KR",
+"uitleg": "Terreinvaardig hulpverleningsvoertuig (met kraan).",
+"uitleg_en": "All-terrain rescue vehicle (with crane).",
+"dienst": "brandweer"
+},
+{
+"term": "HW-IB",
+"uitleg": "Hoogwerker met uitschuifbare arm en werkbak (industriële brandbestrijding).",
+"uitleg_en": "Aerial platform (industrial firefighting).",
+"dienst": "brandweer"
+},
+{
+"term": "HW-RES",
+"uitleg": "Hoogwerker met uitschuifbare arm en werkbak (reserve).",
+"uitleg_en": "Aerial platform (reserve).",
+"dienst": "brandweer"
+},
+{
+"term": "IBP-BP",
+"uitleg": "Industriële brandbestrijdingspool (bron- of buispomp).",
+"uitleg_en": "Industrial firefighting pool (well or pipe pump).",
+"dienst": "brandweer"
+},
+{
+"term": "IBV-PA",
+"uitleg": "Incidentbestrijdingsvaartuig van een haven (patiëntenvervoer).",
+"uitleg_en": "Port incident response vessel (patient transport).",
+"dienst": "brandweer"
+},
+{
+"term": "IBV-RPA",
+"uitleg": "Incidentbestrijdingsvaartuig van een haven (havenbedrijf Rotterdam).",
+"uitleg_en": "Port incident response vessel (Rotterdam port authority).",
+"dienst": "brandweer"
+},
+{
+"term": "IC-ROT",
+"uitleg": "Informatiecoördinator (regionaal operationeel team).",
+"uitleg_en": "Information coordinator (regional operational team).",
+"dienst": null
+},
+{
+"term": "ICU",
+"uitleg": "Informatie- en coördinatie-unit.",
+"uitleg_en": "Information and coordination unit.",
+"dienst": null
+},
+{
+"term": "IM-COPI",
+"uitleg": "Informatiemanager (CoPI).",
+"uitleg_en": "Information manager (on-scene command team).",
+"dienst": null
+},
+{
+"term": "IM-GBT",
+"uitleg": "Informatiemanager (gemeentelijk beleidsteam).",
+"uitleg_en": "Information manager (municipal policy team).",
+"dienst": null
+},
+{
+"term": "IM-ROT",
+"uitleg": "Informatiemanager (regionaal operationeel team).",
+"uitleg_en": "Information manager (regional operational team).",
+"dienst": null
+},
+{
+"term": "IMC",
+"uitleg": "Informatiemanager van het CoPI.",
+"uitleg_en": "Information manager of the on-scene team.",
+"dienst": null
+},
+{
+"term": "IMO",
+"uitleg": "Informatiemanager van het ROT.",
+"uitleg_en": "Information manager of the regional team.",
+"dienst": null
+},
+{
+"term": "IFV",
+"uitleg": "Instituut Fysieke Veiligheid.",
+"uitleg_en": "Institute for Physical Safety.",
+"dienst": null
+},
+{
+"term": "IV",
+"uitleg": "Voertuig voor informatievoorziening.",
+"uitleg_en": "Information vehicle.",
+"dienst": "brandweer"
+},
+{
+"term": "IVN",
+"uitleg": "Informatiemanager verspreiding natuurbrand.",
+"uitleg_en": "Wildfire spread information manager.",
+"dienst": "brandweer"
+},
+{
+"term": "KHV",
+"uitleg": "Voertuig voor hulpverlening aan de kust.",
+"uitleg_en": "Coastal rescue vehicle.",
+"dienst": "brandweer"
+},
+{
+"term": "KW",
+"uitleg": "Voertuig voor kleinschalige watervoorziening.",
+"uitleg_en": "Small-scale water supply vehicle.",
+"dienst": "brandweer"
+},
+{
+"term": "L-COPI",
+"uitleg": "Leider (CoPI).",
+"uitleg_en": "Leader (on-scene command team).",
+"dienst": null
+},
+{
+"term": "LA-GS",
+"uitleg": "Landelijk adviseur (gevaarlijke stoffen).",
+"uitleg_en": "National adviser (hazardous materials).",
+"dienst": "brandweer"
+},
+{
+"term": "LA-NB",
+"uitleg": "Landelijk adviseur (natuurbrandbestrijding).",
+"uitleg_en": "National adviser (wildfire fighting).",
+"dienst": "brandweer"
+},
+{
+"term": "LA-SIB",
+"uitleg": "Landelijk adviseur (scheepsincidentbestrijding).",
+"uitleg_en": "National adviser (ship incident response).",
+"dienst": "brandweer"
+},
+{
+"term": "LA-STH",
+"uitleg": "Landelijk adviseur (specialistische technische hulpverlening).",
+"uitleg_en": "National adviser (specialist technical rescue).",
+"dienst": "brandweer"
+},
+{
+"term": "LA-TDV",
+"uitleg": "Landelijk adviseur (team digitale verkenning).",
+"uitleg_en": "National adviser (digital reconnaissance team).",
+"dienst": "brandweer"
+},
+{
+"term": "LCU",
+"uitleg": "Leidings- en coördinatie-unit.",
+"uitleg_en": "Command and coordination unit.",
+"dienst": null
+},
+{
+"term": "LDR",
+"uitleg": "Ladder.",
+"uitleg_en": "Ladder.",
+"dienst": "brandweer"
+},
+{
+"term": "LFO",
+"uitleg": "Landelijke faciliteit ontmantelen.",
+"uitleg_en": "National dismantling facility.",
+"dienst": "brandweer"
+},
+{
+"term": "LG",
+"uitleg": "Lifeguardteam.",
+"uitleg_en": "Lifeguard team.",
+"dienst": null
+},
+{
+"term": "LI (A/H)",
+"uitleg": "Verlichtingsvoertuig, op een aanhanger of in een haakarmcontainer.",
+"uitleg_en": "Lighting vehicle, on a trailer or hook-lift container.",
+"dienst": "brandweer"
+},
+{
+"term": "LIA-RTV",
+"uitleg": "Verlichtingsaanhanger (verlichting voor een rampterrein).",
+"uitleg_en": "Lighting trailer (disaster site lighting).",
+"dienst": "brandweer"
+},
+{
+"term": "LIH-RTV",
+"uitleg": "Verlichtingscontainer op een haakarm (verlichting voor een rampterrein).",
+"uitleg_en": "Lighting container (disaster site lighting).",
+"dienst": "brandweer"
+},
+{
+"term": "LO",
+"uitleg": "Logistiek voertuig.",
+"uitleg_en": "Logistics vehicle.",
+"dienst": "brandweer"
+},
+{
+"term": "LO-ICT",
+"uitleg": "Logistiek voertuig (ICT).",
+"uitleg_en": "Logistics vehicle (IT).",
+"dienst": "brandweer"
+},
+{
+"term": "LO-KR",
+"uitleg": "Logistiek voertuig (met kraan).",
+"uitleg_en": "Logistics vehicle (with crane).",
+"dienst": "brandweer"
+},
+{
+"term": "LOH",
+"uitleg": "Logistiekcontainer op een haakarm.",
+"uitleg_en": "Logistics container.",
+"dienst": "brandweer"
+},
+{
+"term": "LOH-GGB",
+"uitleg": "Logistiekcontainer op een haakarm (grootschalige geneeskundige bijstand).",
+"uitleg_en": "Logistics container (large-scale medical support).",
+"dienst": "brandweer"
+},
+{
+"term": "LOH-KR",
+"uitleg": "Logistiekcontainer op een haakarm (met kraan).",
+"uitleg_en": "Logistics container (with crane).",
+"dienst": "brandweer"
+},
+{
+"term": "LOH-O",
+"uitleg": "Logistiekcontainer op een haakarm (open uitvoering).",
+"uitleg_en": "Logistics container (open body).",
+"dienst": "brandweer"
+},
+{
+"term": "LP-HM",
+"uitleg": "Logistiek piket (havenmeester).",
+"uitleg_en": "Logistics on call (harbour master).",
+"dienst": "brandweer"
+},
+{
+"term": "MFT",
+"uitleg": "Multifunctioneel terreinvoertuig.",
+"uitleg_en": "Multi-purpose all-terrain vehicle.",
+"dienst": "brandweer"
+},
+{
+"term": "MFT-PA",
+"uitleg": "Multifunctioneel terreinvoertuig (patiëntenvervoer).",
+"uitleg_en": "Multi-purpose all-terrain vehicle (patient transport).",
+"dienst": "brandweer"
+},
+{
+"term": "MFT-RB",
+"uitleg": "Multifunctioneel terreinvoertuig (reddingsbrigade).",
+"uitleg_en": "Multi-purpose all-terrain vehicle (lifesaving brigade).",
+"dienst": "brandweer"
+},
+{
+"term": "MFT-STH",
+"uitleg": "Multifunctioneel terreinvoertuig (specialistische technische hulpverlening).",
+"uitleg_en": "Multi-purpose all-terrain vehicle (specialist technical rescue).",
+"dienst": "brandweer"
+},
+{
+"term": "MFT-VER",
+"uitleg": "Multifunctioneel terreinvoertuig (verreiker).",
+"uitleg_en": "Multi-purpose all-terrain vehicle (telehandler).",
+"dienst": "brandweer"
+},
+{
+"term": "MI",
+"uitleg": "Milieu-incidenten.",
+"uitleg_en": "Environmental incidents.",
+"dienst": "brandweer"
+},
+{
+"term": "MIH-VO",
+"uitleg": "Haakarmcontainer voor milieu-incidenten (vloeistofongevallen).",
+"uitleg_en": "Environmental incident container (spill response).",
+"dienst": "brandweer"
+},
+{
+"term": "MIK",
+"uitleg": "Maritiem informatieknooppunt.",
+"uitleg_en": "Maritime information hub.",
+"dienst": null
+},
+{
+"term": "MOB",
+"uitleg": "Motorondersteuning brandweer.",
+"uitleg_en": "Fire service motorbike support.",
+"dienst": "brandweer"
+},
+{
+"term": "MP-HM",
+"uitleg": "Meetploeg (havenmeester).",
+"uitleg_en": "Measuring team (harbour master).",
+"dienst": "brandweer"
+},
+{
+"term": "MSA-G",
+"uitleg": "Motorspuitaanhanger (groot).",
+"uitleg_en": "Trailer pump (large).",
+"dienst": "brandweer"
+},
+{
+"term": "MSA-K",
+"uitleg": "Motorspuitaanhanger (klein).",
+"uitleg_en": "Trailer pump (small).",
+"dienst": "brandweer"
+},
+{
+"term": "MSA-M",
+"uitleg": "Motorspuitaanhanger (middelgroot).",
+"uitleg_en": "Trailer pump (medium).",
+"dienst": "brandweer"
+},
+{
+"term": "MSH-HCP",
+"uitleg": "Haakarmcontainer met een boosterpomp (zeer grote pompcapaciteit).",
+"uitleg_en": "Booster pump container (high-capacity pumping).",
+"dienst": "brandweer"
+},
+{
+"term": "MSH-TPB",
+"uitleg": "Haakarmcontainer met een boosterpomp (tank(put)brandbestrijding).",
+"uitleg_en": "Booster pump container (storage tank firefighting).",
+"dienst": "brandweer"
+},
+{
+"term": "MTL",
+"uitleg": "Materieel, techniek en logistiek.",
+"uitleg_en": "Equipment, technology and logistics.",
+"dienst": "brandweer"
+},
+{
+"term": "NBH",
+"uitleg": "Natuurbrandcontainer op een haakarm.",
+"uitleg_en": "Wildfire container.",
+"dienst": "brandweer"
+},
+{
+"term": "NBT-G",
+"uitleg": "Terreinvaardige natuurbrandwagen (groot).",
+"uitleg_en": "All-terrain wildfire engine (large).",
+"dienst": "brandweer"
+},
+{
+"term": "NBT-K",
+"uitleg": "Terreinvaardige natuurbrandwagen (klein).",
+"uitleg_en": "All-terrain wildfire engine (small).",
+"dienst": "brandweer"
+},
+{
+"term": "NBT-M",
+"uitleg": "Terreinvaardige natuurbrandwagen (middelgroot).",
+"uitleg_en": "All-terrain wildfire engine (medium).",
+"dienst": "brandweer"
+},
+{
+"term": "NBT-OZM",
+"uitleg": "Terreinvaardige natuurbrandwagen (ook zonder monitor).",
+"uitleg_en": "All-terrain wildfire engine (also without monitor).",
+"dienst": "brandweer"
+},
+{
+"term": "NBT-Z",
+"uitleg": "Terreinvaardige natuurbrandwagen (zeer groot of zwaar).",
+"uitleg_en": "All-terrain wildfire engine (very large or heavy).",
+"dienst": "brandweer"
+},
+{
+"term": "NRV",
+"uitleg": "Boot van de nationale reddingsvloot.",
+"uitleg_en": "National rescue fleet boat.",
+"dienst": null
+},
+{
+"term": "O-BAC / MPL",
+"uitleg": "Officier van het brandweeractiecentrum of meetplanleider.",
+"uitleg_en": "Fire action centre officer or measurement plan leader.",
+"dienst": "brandweer"
+},
+{
+"term": "OA",
+"uitleg": "Oefenaanhanger.",
+"uitleg_en": "Training trailer.",
+"dienst": "brandweer"
+},
+{
+"term": "OCB",
+"uitleg": "Operationeel centrum brandweer.",
+"uitleg_en": "Fire operations centre.",
+"dienst": "brandweer"
+},
+{
+"term": "OCM",
+"uitleg": "Operationeel coördinator meldkamer.",
+"uitleg_en": "Dispatch operations coordinator.",
+"dienst": null
+},
+{
+"term": "OCP",
+"uitleg": "Operationeel centrum politie.",
+"uitleg_en": "Police operations centre.",
+"dienst": "politie"
+},
+{
+"term": "OG",
+"uitleg": "Voertuig van de omgevingsdienst.",
+"uitleg_en": "Environmental agency vehicle.",
+"dienst": null
+},
+{
+"term": "OINC",
+"uitleg": "Oefenincident (gespreksgroep in C2000).",
+"uitleg_en": "Exercise incident talkgroup.",
+"dienst": null
+},
+{
+"term": "OM-HCC",
+"uitleg": "Operationeel manager (havencoördinatiecentrum).",
+"uitleg_en": "Operations manager (port coordination centre).",
+"dienst": "brandweer"
+},
+{
+"term": "OM-HM",
+"uitleg": "Operationeel manager (havenmeester).",
+"uitleg_en": "Operations manager (harbour master).",
+"dienst": "brandweer"
+},
+{
+"term": "OMA",
+"uitleg": "Aanhanger met oefenmateriaal.",
+"uitleg_en": "Training equipment trailer.",
+"dienst": "brandweer"
+},
+{
+"term": "OMH",
+"uitleg": "Haakarmcontainer met oefenmateriaal.",
+"uitleg_en": "Training equipment container.",
+"dienst": "brandweer"
+},
+{
+"term": "ON-AFT",
+"uitleg": "Voertuig van een ondersteuningsteam (afhijsen van tuilijnen).",
+"uitleg_en": "Support team vehicle (lowering guy lines).",
+"dienst": "brandweer"
+},
+{
+"term": "ON-BBM",
+"uitleg": "Voertuig van een ondersteuningsteam (bijzondere blusmiddelen).",
+"uitleg_en": "Support team vehicle (special extinguishing agents).",
+"dienst": "brandweer"
+},
+{
+"term": "ON-BO",
+"uitleg": "Voertuig van een ondersteuningsteam (basisontsmetting).",
+"uitleg_en": "Support team vehicle (basic decontamination).",
+"dienst": "brandweer"
+},
+{
+"term": "ON-BRB",
+"uitleg": "Voertuig van een ondersteuningsteam (blusrobot).",
+"uitleg_en": "Support team vehicle (firefighting robot).",
+"dienst": "brandweer"
+},
+{
+"term": "ON-BRV",
+"uitleg": "Voertuig van een ondersteuningsteam (brandweerboot).",
+"uitleg_en": "Support team vehicle (fire boat).",
+"dienst": "brandweer"
+},
+{
+"term": "ON-GO",
+"uitleg": "Voertuig van een ondersteuningsteam (grootschalige ontsmetting).",
+"uitleg_en": "Support team vehicle (mass decontamination).",
+"dienst": "brandweer"
+},
+{
+"term": "ON-GP",
+"uitleg": "Voertuig van een ondersteuningsteam (gaspakteam).",
+"uitleg_en": "Support team vehicle (gas suit team).",
+"dienst": "brandweer"
+},
+{
+"term": "ON-GS",
+"uitleg": "Voertuig van een ondersteuningsteam (gevaarlijke stoffen).",
+"uitleg_en": "Support team vehicle (hazardous materials).",
+"dienst": "brandweer"
+},
+{
+"term": "ON-GW",
+"uitleg": "Voertuig van een ondersteuningsteam (grootschalige watervoorziening).",
+"uitleg_en": "Support team vehicle (large-scale water supply).",
+"dienst": "brandweer"
+},
+{
+"term": "ON-HV",
+"uitleg": "Voertuig van een ondersteuningsteam (hulpverlening).",
+"uitleg_en": "Support team vehicle (rescue).",
+"dienst": "brandweer"
+},
+{
+"term": "ON-LI",
+"uitleg": "Voertuig van een ondersteuningsteam (verlichting).",
+"uitleg_en": "Support team vehicle (lighting).",
+"dienst": "brandweer"
+},
+{
+"term": "ON-LO",
+"uitleg": "Voertuig van een ondersteuningsteam (logistiek).",
+"uitleg_en": "Support team vehicle (logistics).",
+"dienst": "brandweer"
+},
+{
+"term": "ON-LT",
+"uitleg": "Voertuig van een ondersteuningsteam (langstransport).",
+"uitleg_en": "Support team vehicle (long-distance transport).",
+"dienst": "brandweer"
+},
+{
+"term": "ON-OS",
+"uitleg": "Voertuig van een ondersteuningsteam (olieschermen).",
+"uitleg_en": "Support team vehicle (oil booms).",
+"dienst": "brandweer"
+},
+{
+"term": "ON-PLL",
+"uitleg": "Voertuig van een ondersteuningsteam (peloton logistiek).",
+"uitleg_en": "Support team vehicle (logistics platoon).",
+"dienst": "brandweer"
+},
+{
+"term": "ON-PLR",
+"uitleg": "Voertuig van een ondersteuningsteam (peloton redding).",
+"uitleg_en": "Support team vehicle (rescue platoon).",
+"dienst": "brandweer"
+},
+{
+"term": "ON-PLW",
+"uitleg": "Voertuig van een ondersteuningsteam (peloton grootschalige watervoorziening).",
+"uitleg_en": "Support team vehicle (water supply platoon).",
+"dienst": "brandweer"
+},
+{
+"term": "ON-RI",
+"uitleg": "Voertuig van een ondersteuningsteam (rieten daken).",
+"uitleg_en": "Support team vehicle (thatched roofs).",
+"dienst": "brandweer"
+},
+{
+"term": "ON-SB",
+"uitleg": "Voertuig van een ondersteuningsteam (schuimblus).",
+"uitleg_en": "Support team vehicle (foam).",
+"dienst": "brandweer"
+},
+{
+"term": "ON-SBB",
+"uitleg": "Voertuig van een ondersteuningsteam (scheepsbrandbestrijding).",
+"uitleg_en": "Support team vehicle (ship firefighting).",
+"dienst": "brandweer"
+},
+{
+"term": "ON-SOB",
+"uitleg": "Voertuig van een ondersteuningsteam (overbrugging van sporen en sloten).",
+"uitleg_en": "Support team vehicle (track and ditch bridging).",
+"dienst": "brandweer"
+},
+{
+"term": "ON-SPB",
+"uitleg": "Voertuig van een ondersteuningsteam (specialistische blussing).",
+"uitleg_en": "Support team vehicle (specialist firefighting).",
+"dienst": "brandweer"
+},
+{
+"term": "ON-STH",
+"uitleg": "Voertuig van een ondersteuningsteam (specialistische technische hulpverlening).",
+"uitleg_en": "Support team vehicle (specialist technical rescue).",
+"dienst": "brandweer"
+},
+{
+"term": "ON-SV",
+"uitleg": "Voertuig van een ondersteuningsteam (schuimvormend middel).",
+"uitleg_en": "Support team vehicle (foam concentrate).",
+"dienst": "brandweer"
+},
+{
+"term": "ON-TPB",
+"uitleg": "Voertuig van een ondersteuningsteam (tank(put)brandbestrijding).",
+"uitleg_en": "Support team vehicle (storage tank firefighting).",
+"dienst": "brandweer"
+},
+{
+"term": "ON-UHD",
+"uitleg": "Voertuig van een ondersteuningsteam (ultrahogedrukblussysteem).",
+"uitleg_en": "Support team vehicle (ultra-high pressure system).",
+"dienst": "brandweer"
+},
+{
+"term": "ON-VI",
+"uitleg": "Voertuig van een ondersteuningsteam (veetakel).",
+"uitleg_en": "Support team vehicle (animal hoist).",
+"dienst": "brandweer"
+},
+{
+"term": "ON-VN",
+"uitleg": "Voertuig van een ondersteuningsteam (ventilator).",
+"uitleg_en": "Support team vehicle (fan).",
+"dienst": "brandweer"
+},
+{
+"term": "ON-VZ",
+"uitleg": "Voertuig van een ondersteuningsteam (verzorging).",
+"uitleg_en": "Support team vehicle (welfare).",
+"dienst": "brandweer"
+},
+{
+"term": "ON-WO",
+"uitleg": "Voertuig van een ondersteuningsteam (waterongevallen).",
+"uitleg_en": "Support team vehicle (water rescue).",
+"dienst": "brandweer"
+},
+{
+"term": "ONT",
+"uitleg": "Voertuig van een ondersteuningsteam.",
+"uitleg_en": "Support team vehicle.",
+"dienst": "brandweer"
+},
+{
+"term": "ONT-HV",
+"uitleg": "Voertuig van een ondersteuningsteam (hulpverlening).",
+"uitleg_en": "Support team vehicle (rescue).",
+"dienst": "brandweer"
+},
+{
+"term": "OO",
+"uitleg": "Opleiden, trainen en oefenen.",
+"uitleg_en": "Training and exercises.",
+"dienst": "brandweer"
+},
+{
+"term": "OP-TDV",
+"uitleg": "Operator (team digitale verkenning).",
+"uitleg_en": "Operator (digital reconnaissance team).",
+"dienst": "brandweer"
+},
+{
+"term": "OR",
+"uitleg": "Oppervlaktereddingsteam: redt mensen uit het water zonder te duiken.",
+"uitleg_en": "Surface water rescue team.",
+"dienst": "brandweer"
+},
+{
+"term": "ORT-WS",
+"uitleg": "Oppervlaktereddingsteam (waterscherm).",
+"uitleg_en": "Surface water rescue team (water curtain).",
+"dienst": "brandweer"
+},
+{
+"term": "OS",
+"uitleg": "Voertuig met olieschermen.",
+"uitleg_en": "Oil boom vehicle.",
+"dienst": "brandweer"
+},
+{
+"term": "OSH",
+"uitleg": "Haakarmcontainer met olieschermen.",
+"uitleg_en": "Oil boom container.",
+"dienst": "brandweer"
+},
+{
+"term": "OTH",
+"uitleg": "Oefentank in een haakarmcontainer.",
+"uitleg_en": "Training tank container.",
+"dienst": "brandweer"
+},
+{
+"term": "OVD-BB",
+"uitleg": "Officier van dienst (bedrijfsbrandweer).",
+"uitleg_en": "Duty officer (company fire brigade).",
+"dienst": "brandweer"
+},
+{
+"term": "OVD-DF",
+"uitleg": "Officier van dienst (Defensie).",
+"uitleg_en": "Duty officer (Defence).",
+"dienst": "brandweer"
+},
+{
+"term": "OVD-HB",
+"uitleg": "Officier van dienst (havenbedrijf).",
+"uitleg_en": "Duty officer (port authority).",
+"dienst": "brandweer"
+},
+{
+"term": "OVD-HM",
+"uitleg": "Officier van dienst (havenmeester).",
+"uitleg_en": "Duty officer (harbour master).",
+"dienst": "brandweer"
+},
+{
+"term": "OVD-MB",
+"uitleg": "Officier van dienst (marinebrandweer).",
+"uitleg_en": "Duty officer (navy fire service).",
+"dienst": "brandweer"
+},
+{
+"term": "OVD-NA",
+"uitleg": "Officier van dienst (via noodalarmering).",
+"uitleg_en": "Duty officer (via emergency alerting).",
+"dienst": "brandweer"
+},
+{
+"term": "OVD-NO",
+"uitleg": "Officier van dienst (noodprocedure).",
+"uitleg_en": "Duty officer (emergency procedure).",
+"dienst": "brandweer"
+},
+{
+"term": "OVD-RB",
+"uitleg": "Officier van dienst (reddingsbrigade).",
+"uitleg_en": "Duty officer (lifesaving brigade).",
+"dienst": "brandweer"
+},
+{
+"term": "OVDRAIL",
+"uitleg": "Officier van dienst van het spoor.",
+"uitleg_en": "Rail duty officer.",
+"dienst": "brandweer"
+},
+{
+"term": "PAT",
+"uitleg": "Terreinvaardig voertuig voor patiëntenvervoer.",
+"uitleg_en": "All-terrain patient transport.",
+"dienst": "brandweer"
+},
+{
+"term": "PBA",
+"uitleg": "Poederblusaanhanger.",
+"uitleg_en": "Powder extinguisher trailer.",
+"dienst": "brandweer"
+},
+{
+"term": "PBH",
+"uitleg": "Poederbluscontainer op een haakarm.",
+"uitleg_en": "Powder extinguisher container.",
+"dienst": "brandweer"
+},
+{
+"term": "PBM",
+"uitleg": "Unit met persoonlijke beschermingsmiddelen.",
+"uitleg_en": "Personal protective equipment unit.",
+"dienst": "brandweer"
+},
+{
+"term": "PC-GO",
+"uitleg": "Pelotonscommandant (grootschalige ontsmetting).",
+"uitleg_en": "Platoon commander (mass decontamination).",
+"dienst": "brandweer"
+},
+{
+"term": "PC-GS",
+"uitleg": "Pelotonscommandant (gevaarlijke stoffen).",
+"uitleg_en": "Platoon commander (hazardous materials).",
+"dienst": "brandweer"
+},
+{
+"term": "PC-GW",
+"uitleg": "Pelotonscommandant (grootschalige watervoorziening).",
+"uitleg_en": "Platoon commander (large-scale water supply).",
+"dienst": "brandweer"
+},
+{
+"term": "PC-GWNB",
+"uitleg": "Pelotonscommandant (grootschalige watervoorziening bij natuurbrand).",
+"uitleg_en": "Platoon commander (water supply for wildfires).",
+"dienst": "brandweer"
+},
+{
+"term": "PC-NB",
+"uitleg": "Pelotonscommandant (natuurbrandbestrijding).",
+"uitleg_en": "Platoon commander (wildfire fighting).",
+"dienst": "brandweer"
+},
+{
+"term": "PC-R",
+"uitleg": "Pelotonscommandant (redding).",
+"uitleg_en": "Platoon commander (rescue).",
+"dienst": "brandweer"
+},
+{
+"term": "PC-SBB",
+"uitleg": "Pelotonscommandant (scheepsbrandbestrijding).",
+"uitleg_en": "Platoon commander (ship firefighting).",
+"dienst": "brandweer"
+},
+{
+"term": "PC-SPB",
+"uitleg": "Pelotonscommandant (specialistische blussing).",
+"uitleg_en": "Platoon commander (specialist firefighting).",
+"dienst": "brandweer"
+},
+{
+"term": "PC-TPB",
+"uitleg": "Pelotonscommandant (tank(put)brandbestrijding).",
+"uitleg_en": "Platoon commander (storage tank firefighting).",
+"dienst": "brandweer"
+},
+{
+"term": "PM HSNS",
+"uitleg": "Personeel- en materieelwagen van het spoorteam voor hoog- en normaalspanning.",
+"uitleg_en": "Crew vehicle of the rail voltage team.",
+"dienst": "brandweer"
+},
+{
+"term": "PM-4WD",
+"uitleg": "Personeel- en materieelwagen (vierwielaandrijving).",
+"uitleg_en": "Crew and equipment vehicle (four-wheel drive).",
+"dienst": "brandweer"
+},
+{
+"term": "PM-AGS",
+"uitleg": "Personeel- en materieelwagen (adviseur gevaarlijke stoffen).",
+"uitleg_en": "Crew and equipment vehicle (hazmat adviser).",
+"dienst": "brandweer"
+},
+{
+"term": "PM-AH",
+"uitleg": "Personeel- en materieelwagen (arbeidshygiëne).",
+"uitleg_en": "Crew and equipment vehicle (occupational hygiene).",
+"dienst": "brandweer"
+},
+{
+"term": "PM-BB",
+"uitleg": "Personeel- en materieelwagen (bedrijfsbrandweer).",
+"uitleg_en": "Crew and equipment vehicle (company fire brigade).",
+"dienst": "brandweer"
+},
+{
+"term": "PM-BBM",
+"uitleg": "Personeel- en materieelwagen (bijzondere blusmiddelen).",
+"uitleg_en": "Crew and equipment vehicle (special extinguishing agents).",
+"dienst": "brandweer"
+},
+{
+"term": "PM-CB",
+"uitleg": "Personeel- en materieelwagen (cobra-snijblusser).",
+"uitleg_en": "Crew and equipment vehicle (cobra cutting extinguisher).",
+"dienst": "brandweer"
+},
+{
+"term": "PM-DR",
+"uitleg": "Personeel- en materieelwagen (droneteam).",
+"uitleg_en": "Crew and equipment vehicle (drone team).",
+"dienst": "brandweer"
+},
+{
+"term": "PM-DS",
+"uitleg": "Personeel- en materieelwagen (druklucht-schuimsysteem).",
+"uitleg_en": "Crew and equipment vehicle (compressed air foam).",
+"dienst": "brandweer"
+},
+{
+"term": "PM-FRB",
+"uitleg": "Personeel- en materieelwagen (first responder brandweer).",
+"uitleg_en": "Crew and equipment vehicle (fire service first responder).",
+"dienst": "brandweer"
+},
+{
+"term": "PM-GSI",
+"uitleg": "Personeel- en materieelwagen (incidentbestrijding gevaarlijke stoffen).",
+"uitleg_en": "Crew and equipment vehicle (hazmat response).",
+"dienst": "brandweer"
+},
+{
+"term": "PM-HRT",
+"uitleg": "Personeel- en materieelwagen (hoogtereddingsteam).",
+"uitleg_en": "Crew and equipment vehicle (high-angle rescue team).",
+"dienst": "brandweer"
+},
+{
+"term": "PM-KR",
+"uitleg": "Personeel- en materieelwagen (met kraan).",
+"uitleg_en": "Crew and equipment vehicle (with crane).",
+"dienst": "brandweer"
+},
+{
+"term": "PM-LO",
+"uitleg": "Personeel- en materieelwagen (logistiek).",
+"uitleg_en": "Crew and equipment vehicle (logistics).",
+"dienst": "brandweer"
+},
+{
+"term": "PM-MSA",
+"uitleg": "Personeel- en materieelwagen (motorspuitaanhanger).",
+"uitleg_en": "Crew and equipment vehicle (trailer pump).",
+"dienst": "brandweer"
+},
+{
+"term": "PM-NB",
+"uitleg": "Personeel- en materieelwagen (natuurbrandbestrijding).",
+"uitleg_en": "Crew and equipment vehicle (wildfire fighting).",
+"dienst": "brandweer"
+},
+{
+"term": "PM-ORT",
+"uitleg": "Personeel- en materieelwagen (oppervlaktereddingsteam).",
+"uitleg_en": "Crew and equipment vehicle (surface water rescue team).",
+"dienst": "brandweer"
+},
+{
+"term": "PM-QRT",
+"uitleg": "Personeel- en materieelwagen (quick response team).",
+"uitleg_en": "Crew and equipment vehicle (quick response team).",
+"dienst": "brandweer"
+},
+{
+"term": "PM-RI",
+"uitleg": "Personeel- en materieelwagen (rieten daken).",
+"uitleg_en": "Crew and equipment vehicle (thatched roofs).",
+"dienst": "brandweer"
+},
+{
+"term": "PM-RK",
+"uitleg": "Personeel- en materieelwagen (reddingskussen).",
+"uitleg_en": "Crew and equipment vehicle (rescue cushion).",
+"dienst": "brandweer"
+},
+{
+"term": "PM-RO",
+"uitleg": "Personeel- en materieelwagen (rijopleiding (bij TS: rellen en ordeverstoringen)).",
+"uitleg_en": "Crew and equipment vehicle (driver training (TS: riots)).",
+"dienst": "brandweer"
+},
+{
+"term": "PM-SHE",
+"uitleg": "Personeel- en materieelwagen (specialistische hulpverleningseenheden).",
+"uitleg_en": "Crew and equipment vehicle (specialist rescue units).",
+"dienst": "brandweer"
+},
+{
+"term": "PM-SL",
+"uitleg": "Personeel- en materieelwagen (slangen).",
+"uitleg_en": "Crew and equipment vehicle (hoses).",
+"dienst": "brandweer"
+},
+{
+"term": "PM-T",
+"uitleg": "Personeel- en materieelwagen (terreinvaardig).",
+"uitleg_en": "Crew and equipment vehicle (all-terrain).",
+"dienst": "brandweer"
+},
+{
+"term": "PM-TBO",
+"uitleg": "Personeel- en materieelwagen (team brandonderzoek).",
+"uitleg_en": "Crew and equipment vehicle (fire investigation team).",
+"dienst": "brandweer"
+},
+{
+"term": "PM-TD",
+"uitleg": "Personeel- en materieelwagen (technische dienst).",
+"uitleg_en": "Crew and equipment vehicle (technical service).",
+"dienst": "brandweer"
+},
+{
+"term": "PM-TDV",
+"uitleg": "Personeel- en materieelwagen (team digitale verkenning).",
+"uitleg_en": "Crew and equipment vehicle (digital reconnaissance team).",
+"dienst": "brandweer"
+},
+{
+"term": "PM-UHD",
+"uitleg": "Personeel- en materieelwagen (ultrahogedrukblussysteem).",
+"uitleg_en": "Crew and equipment vehicle (ultra-high pressure system).",
+"dienst": "brandweer"
+},
+{
+"term": "PM-VB",
+"uitleg": "Personeel- en materieelwagen (vakbekwaamheid (oefenen)).",
+"uitleg_en": "Crew and equipment vehicle (proficiency training).",
+"dienst": "brandweer"
+},
+{
+"term": "PM-VEB",
+"uitleg": "Personeel- en materieelwagen (verkenningseenheid brandweer).",
+"uitleg_en": "Crew and equipment vehicle (fire reconnaissance unit).",
+"dienst": "brandweer"
+},
+{
+"term": "PM-WO",
+"uitleg": "Personeel- en materieelwagen (waterongevallen).",
+"uitleg_en": "Crew and equipment vehicle (water rescue).",
+"dienst": "brandweer"
+},
+{
+"term": "PMT-USR",
+"uitleg": "Terreinvaardige personeel- en materieelwagen (USAR-team voor ingestorte gebouwen).",
+"uitleg_en": "All-terrain crew and equipment vehicle (USAR team).",
+"dienst": "brandweer"
+},
+{
+"term": "PR",
+"uitleg": "Preventie.",
+"uitleg_en": "Fire prevention.",
+"dienst": "brandweer"
+},
+{
+"term": "PW",
+"uitleg": "Provinciale waterstaat.",
+"uitleg_en": "Provincial roads and waterways authority.",
+"dienst": null
+},
+{
+"term": "QR",
+"uitleg": "Voertuig van een quick response team.",
+"uitleg_en": "Quick response vehicle.",
+"dienst": "brandweer"
+},
+{
+"term": "RA-NB",
+"uitleg": "Regionaal adviseur (natuurbrandbestrijding).",
+"uitleg_en": "Regional adviser (wildfire fighting).",
+"dienst": "brandweer"
+},
+{
+"term": "RBV",
+"uitleg": "Boot van de reddingsbrigade.",
+"uitleg_en": "Lifesaving brigade boat.",
+"dienst": "brandweer"
+},
+{
+"term": "RBV-WSC",
+"uitleg": "Boot van de reddingsbrigade (waterscooter).",
+"uitleg_en": "Lifesaving brigade boat (jet ski).",
+"dienst": "brandweer"
+},
+{
+"term": "RDGBW",
+"uitleg": "Behandelcentrum Westland van het Reinier de Graaf ziekenhuis.",
+"uitleg_en": "Reinier de Graaf treatment centre Westland.",
+"dienst": "ambulance"
+},
+{
+"term": "RHIB",
+"uitleg": "Snelle rubberboot met harde romp.",
+"uitleg_en": "Rigid-hull inflatable boat.",
+"dienst": "brandweer"
+},
+{
+"term": "RI",
+"uitleg": "Rieten-dakteam: bestrijdt branden in rieten daken.",
+"uitleg_en": "Thatched roof fire team.",
+"dienst": "brandweer"
+},
+{
+"term": "RIA",
+"uitleg": "Aanhanger van het rieten-dakteam.",
+"uitleg_en": "Thatched roof team trailer.",
+"dienst": "brandweer"
+},
+{
+"term": "RMT-KHV",
+"uitleg": "Terreinvaardig voertuig van de KNRM (voertuig voor hulpverlening aan de kust).",
+"uitleg_en": "KNRM all-terrain vehicle (coastal rescue vehicle).",
+"dienst": null
+},
+{
+"term": "RMV",
+"uitleg": "Reddingboot van de KNRM.",
+"uitleg_en": "KNRM lifeboat.",
+"dienst": null
+},
+{
+"term": "RMV-WSC",
+"uitleg": "Reddingboot van de KNRM (waterscooter).",
+"uitleg_en": "KNRM lifeboat (jet ski).",
+"dienst": null
+},
+{
+"term": "RPA",
+"uitleg": "Havenbedrijf Rotterdam.",
+"uitleg_en": "Rotterdam Port Authority.",
+"dienst": null
+},
+{
+"term": "RV-AF",
+"uitleg": "Redvoertuig voor zware hulpverlening (afhijsen).",
+"uitleg_en": "Heavy rescue truck (lifting).",
+"dienst": "brandweer"
+},
+{
+"term": "RWC",
+"uitleg": "Waterscooter voor redding.",
+"uitleg_en": "Rescue water craft.",
+"dienst": "brandweer"
+},
+{
+"term": "SAA",
+"uitleg": "Stroomaggregaat op een aanhanger.",
+"uitleg_en": "Generator trailer.",
+"dienst": "brandweer"
+},
+{
+"term": "SAH",
+"uitleg": "Stroomaggregaat in een haakarmcontainer.",
+"uitleg_en": "Generator container.",
+"dienst": "brandweer"
+},
+{
+"term": "SB-BA",
+"uitleg": "Schuimblusvoertuig (met blusarm).",
+"uitleg_en": "Foam tender (with extinguishing boom).",
+"dienst": "brandweer"
+},
+{
+"term": "SB-BB",
+"uitleg": "Schuimblusvoertuig (bedrijfsbrandweer).",
+"uitleg_en": "Foam tender (company fire brigade).",
+"dienst": "brandweer"
+},
+{
+"term": "SB-G",
+"uitleg": "Schuimblusvoertuig (groot).",
+"uitleg_en": "Foam tender (large).",
+"dienst": "brandweer"
+},
+{
+"term": "SB-IB",
+"uitleg": "Schuimblusvoertuig (industriële brandbestrijding).",
+"uitleg_en": "Foam tender (industrial firefighting).",
+"dienst": "brandweer"
+},
+{
+"term": "SB-PLS",
+"uitleg": "Schuimblusvoertuig (peloton specialistische blussing).",
+"uitleg_en": "Foam tender (specialist firefighting platoon).",
+"dienst": "brandweer"
+},
+{
+"term": "SB-WT",
+"uitleg": "Schuimblusvoertuig (watertank).",
+"uitleg_en": "Foam tender (water tank).",
+"dienst": "brandweer"
+},
+{
+"term": "SB-Z",
+"uitleg": "Schuimblusvoertuig (zeer groot of zwaar).",
+"uitleg_en": "Foam tender (very large or heavy).",
+"dienst": "brandweer"
+},
+{
+"term": "SBA",
+"uitleg": "Schuimblusaanhanger.",
+"uitleg_en": "Foam trailer.",
+"dienst": "brandweer"
+},
+{
+"term": "SBE-H",
+"uitleg": "Specialistische brandbestrijdingseenheid (haakarmcontainer).",
+"uitleg_en": "Specialist firefighting unit (hook-lift container).",
+"dienst": "brandweer"
+},
+{
+"term": "SBH",
+"uitleg": "Schuimbluscontainer op een haakarm.",
+"uitleg_en": "Foam container.",
+"dienst": "brandweer"
+},
+{
+"term": "SBH-G",
+"uitleg": "Schuimbluscontainer op een haakarm (groot).",
+"uitleg_en": "Foam container (large).",
+"dienst": "brandweer"
+},
+{
+"term": "SBH-Z",
+"uitleg": "Schuimbluscontainer op een haakarm (zeer groot of zwaar).",
+"uitleg_en": "Foam container (very large or heavy).",
+"dienst": "brandweer"
+},
+{
+"term": "SBV-G",
+"uitleg": "Schuimblusvoertuig (groot).",
+"uitleg_en": "Foam tender (large).",
+"dienst": "brandweer"
+},
+{
+"term": "SBV-K",
+"uitleg": "Schuimblusvoertuig (klein).",
+"uitleg_en": "Foam tender (small).",
+"dienst": "brandweer"
+},
+{
+"term": "SBV-M",
+"uitleg": "Schuimblusvoertuig (middelgroot).",
+"uitleg_en": "Foam tender (medium).",
+"dienst": "brandweer"
+},
+{
+"term": "SBV-Z",
+"uitleg": "Schuimblusvoertuig (zeer groot of zwaar).",
+"uitleg_en": "Foam tender (very large or heavy).",
+"dienst": "brandweer"
+},
+{
+"term": "SHH-LO",
+"uitleg": "Haakarmcontainer voor specialistische technische hulpverlening (logistiek).",
+"uitleg_en": "Specialist rescue container (logistics).",
+"dienst": "brandweer"
+},
+{
+"term": "SHH-RD",
+"uitleg": "Haakarmcontainer voor specialistische technische hulpverlening (redding).",
+"uitleg_en": "Specialist rescue container (rescue).",
+"dienst": "brandweer"
+},
+{
+"term": "SHH-ST",
+"uitleg": "Haakarmcontainer voor specialistische technische hulpverlening (stutmaterieel).",
+"uitleg_en": "Specialist rescue container (shoring equipment).",
+"dienst": "brandweer"
+},
+{
+"term": "SI",
+"uitleg": "Snel inzetbaar voertuig met kleine bemanning.",
+"uitleg_en": "Rapid response vehicle.",
+"dienst": "brandweer"
+},
+{
+"term": "SI-2",
+"uitleg": "Snel inzetbaar voertuig met kleine bemanning (bemanning van 2 of 3).",
+"uitleg_en": "Rapid response vehicle (crew of 2 or 3).",
+"dienst": "brandweer"
+},
+{
+"term": "SI-2 RES",
+"uitleg": "Snel inzetbaar voertuig met kleine bemanning (bemanning van 2 of 3, reserve).",
+"uitleg_en": "Rapid response vehicle (crew of 2 or 3, reserve).",
+"dienst": "brandweer"
+},
+{
+"term": "SL (A/H)",
+"uitleg": "Slangenwagen, op een aanhanger of in een haakarmcontainer.",
+"uitleg_en": "Hose layer, on a trailer or hook-lift container.",
+"dienst": "brandweer"
+},
+{
+"term": "SL-GW",
+"uitleg": "Slangenwagen (grootschalige watervoorziening).",
+"uitleg_en": "Hose layer (large-scale water supply).",
+"dienst": "brandweer"
+},
+{
+"term": "SL-KW",
+"uitleg": "Slangenwagen (voertuig voor kleinschalige watervoorziening).",
+"uitleg_en": "Hose layer (small-scale water supply vehicle).",
+"dienst": "brandweer"
+},
+{
+"term": "SL-PLS",
+"uitleg": "Slangenwagen (peloton specialistische blussing).",
+"uitleg_en": "Hose layer (specialist firefighting platoon).",
+"dienst": "brandweer"
+},
+{
+"term": "SL-PLW",
+"uitleg": "Slangenwagen (peloton grootschalige watervoorziening).",
+"uitleg_en": "Hose layer (water supply platoon).",
+"dienst": "brandweer"
+},
+{
+"term": "SLA",
+"uitleg": "Slangenaanhanger.",
+"uitleg_en": "Hose trailer.",
+"dienst": "brandweer"
+},
+{
+"term": "SLA-KW",
+"uitleg": "Slangenaanhanger (voertuig voor kleinschalige watervoorziening).",
+"uitleg_en": "Hose trailer (small-scale water supply vehicle).",
+"dienst": "brandweer"
+},
+{
+"term": "SLH-GW",
+"uitleg": "Slangencontainer op een haakarm (grootschalige watervoorziening).",
+"uitleg_en": "Hose container (large-scale water supply).",
+"dienst": "brandweer"
+},
+{
+"term": "SLH-TPB",
+"uitleg": "Slangencontainer op een haakarm (tank(put)brandbestrijding).",
+"uitleg_en": "Hose container (storage tank firefighting).",
+"dienst": "brandweer"
+},
+{
+"term": "SLH+DPA",
+"uitleg": "Slangencontainer samen met een dompelpompaanhanger.",
+"uitleg_en": "Hose container with a submersible pump trailer.",
+"dienst": "brandweer"
+},
+{
+"term": "SLHS",
+"uitleg": "Specialistische slangencontainer.",
+"uitleg_en": "Specialist hose container.",
+"dienst": "brandweer"
+},
+{
+"term": "SO",
+"uitleg": "Apparaat dat slangen weer opneemt.",
+"uitleg_en": "Hose retrieval unit.",
+"dienst": "brandweer"
+},
+{
+"term": "SOH-TPB",
+"uitleg": "Haakarmcontainer die slangen weer opneemt (tank(put)brandbestrijding).",
+"uitleg_en": "Hose retrieval container (storage tank firefighting).",
+"dienst": "brandweer"
+},
+{
+"term": "SPB",
+"uitleg": "Voertuig voor specialistische blussing.",
+"uitleg_en": "Specialist firefighting vehicle.",
+"dienst": "brandweer"
+},
+{
+"term": "SRT",
+"uitleg": "Terreinvaardig voertuig van een surfreddingsteam.",
+"uitleg_en": "Surf rescue team vehicle.",
+"dienst": "brandweer"
+},
+{
+"term": "SV",
+"uitleg": "Voertuig met schuimvormend middel.",
+"uitleg_en": "Foam concentrate vehicle.",
+"dienst": "brandweer"
+},
+{
+"term": "SV-A",
+"uitleg": "Voertuig met schuimvormend middel (aanhanger).",
+"uitleg_en": "Foam concentrate vehicle (trailer).",
+"dienst": "brandweer"
+},
+{
+"term": "SV-H",
+"uitleg": "Voertuig met schuimvormend middel (haakarmcontainer).",
+"uitleg_en": "Foam concentrate vehicle (hook-lift container).",
+"dienst": "brandweer"
+},
+{
+"term": "SV-PLS",
+"uitleg": "Voertuig met schuimvormend middel (peloton specialistische blussing).",
+"uitleg_en": "Foam concentrate vehicle (specialist firefighting platoon).",
+"dienst": "brandweer"
+},
+{
+"term": "SVA",
+"uitleg": "Aanhanger met schuimvormend middel.",
+"uitleg_en": "Foam concentrate trailer.",
+"dienst": "brandweer"
+},
+{
+"term": "SVA-TPB",
+"uitleg": "Aanhanger met schuimvormend middel (tank(put)brandbestrijding).",
+"uitleg_en": "Foam concentrate trailer (storage tank firefighting).",
+"dienst": "brandweer"
+},
+{
+"term": "SVH",
+"uitleg": "Haakarmcontainer met schuimvormend middel.",
+"uitleg_en": "Foam concentrate container.",
+"dienst": "brandweer"
+},
+{
+"term": "SVH-TPB",
+"uitleg": "Haakarmcontainer met schuimvormend middel (tank(put)brandbestrijding).",
+"uitleg_en": "Foam concentrate container (storage tank firefighting).",
+"dienst": "brandweer"
+},
+{
+"term": "SVM-O",
+"uitleg": "Schuimvormend middel (open uitvoering).",
+"uitleg_en": "Foam concentrate (open body).",
+"dienst": "brandweer"
+},
+{
+"term": "TC-B",
+"uitleg": "Taakcommandant (brandweer).",
+"uitleg_en": "Task commander (fire service).",
+"dienst": "brandweer"
+},
+{
+"term": "TD-HM",
+"uitleg": "Technische dienst (havenmeester).",
+"uitleg_en": "Technical service (harbour master).",
+"dienst": "brandweer"
+},
+{
+"term": "TK",
+"uitleg": "Trekker.",
+"uitleg_en": "Tractor unit.",
+"dienst": "brandweer"
+},
+{
+"term": "TK-G",
+"uitleg": "Trekker (groot).",
+"uitleg_en": "Tractor unit (large).",
+"dienst": "brandweer"
+},
+{
+"term": "TK-K",
+"uitleg": "Trekker (klein).",
+"uitleg_en": "Tractor unit (small).",
+"dienst": "brandweer"
+},
+{
+"term": "TL-HC",
+"uitleg": "Teamleider (handcrew).",
+"uitleg_en": "Team leader (hand crew).",
+"dienst": "brandweer"
+},
+{
+"term": "TL-QRT",
+"uitleg": "Teamleider (quick response team).",
+"uitleg_en": "Team leader (quick response team).",
+"dienst": "brandweer"
+},
+{
+"term": "TL-RH",
+"uitleg": "Teamleider (redteam hoogteverschillen).",
+"uitleg_en": "Team leader (rope rescue team).",
+"dienst": "brandweer"
+},
+{
+"term": "TL-STH",
+"uitleg": "Teamleider (specialistische technische hulpverlening).",
+"uitleg_en": "Team leader (specialist technical rescue).",
+"dienst": "brandweer"
+},
+{
+"term": "TL-TDV",
+"uitleg": "Teamleider (team digitale verkenning).",
+"uitleg_en": "Team leader (digital reconnaissance team).",
+"dienst": "brandweer"
+},
+{
+"term": "TO-MKB",
+"uitleg": "Tactisch officier (meldkamer brandweer).",
+"uitleg_en": "Tactical officer (fire dispatch).",
+"dienst": "brandweer"
+},
+{
+"term": "TPE",
+"uitleg": "Team parate eenheid.",
+"uitleg_en": "Standby unit team.",
+"dienst": "brandweer"
+},
+{
+"term": "TS - VEB",
+"uitleg": "Tankautospuit die ook als verkenningseenheid werkt.",
+"uitleg_en": "Fire engine used as a reconnaissance unit.",
+"dienst": "brandweer"
+},
+{
+"term": "TS-2",
+"uitleg": "Tankautospuit (bemanning van 2 of 3).",
+"uitleg_en": "Fire engine (crew of 2 or 3).",
+"dienst": "brandweer"
+},
+{
+"term": "TS-4",
+"uitleg": "Tankautospuit (bemanning van 4).",
+"uitleg_en": "Fire engine (crew of 4).",
+"dienst": "brandweer"
+},
+{
+"term": "TS-6",
+"uitleg": "Tankautospuit (bemanning van 6).",
+"uitleg_en": "Fire engine (crew of 6).",
+"dienst": "brandweer"
+},
+{
+"term": "TS-7",
+"uitleg": "Tankautospuit (bemanning van 7).",
+"uitleg_en": "Fire engine (crew of 7).",
+"dienst": "brandweer"
+},
+{
+"term": "TS-8",
+"uitleg": "Tankautospuit (bemanning van 8).",
+"uitleg_en": "Fire engine (crew of 8).",
+"dienst": "brandweer"
+},
+{
+"term": "TS-9",
+"uitleg": "Tankautospuit (bemanning van 9).",
+"uitleg_en": "Fire engine (crew of 9).",
+"dienst": "brandweer"
+},
+{
+"term": "TS-10",
+"uitleg": "Tankautospuit (bemanning van 10).",
+"uitleg_en": "Fire engine (crew of 10).",
+"dienst": "brandweer"
+},
+{
+"term": "TS-BB",
+"uitleg": "Tankautospuit (bedrijfsbrandweer).",
+"uitleg_en": "Fire engine (company fire brigade).",
+"dienst": "brandweer"
+},
+{
+"term": "TS-BBM",
+"uitleg": "Tankautospuit (bijzondere blusmiddelen).",
+"uitleg_en": "Fire engine (special extinguishing agents).",
+"dienst": "brandweer"
+},
+{
+"term": "TS-BO",
+"uitleg": "Tankautospuit (basisontsmetting).",
+"uitleg_en": "Fire engine (basic decontamination).",
+"dienst": "brandweer"
+},
+{
+"term": "TS-CB",
+"uitleg": "Tankautospuit (cobra-snijblusser).",
+"uitleg_en": "Fire engine (cobra cutting extinguisher).",
+"dienst": "brandweer"
+},
+{
+"term": "TS-DF",
+"uitleg": "Tankautospuit (Defensie).",
+"uitleg_en": "Fire engine (Defence).",
+"dienst": "brandweer"
+},
+{
+"term": "TS-GO",
+"uitleg": "Tankautospuit (grootschalige ontsmetting).",
+"uitleg_en": "Fire engine (mass decontamination).",
+"dienst": "brandweer"
+},
+{
+"term": "TS-IB",
+"uitleg": "Tankautospuit (industriële brandbestrijding).",
+"uitleg_en": "Fire engine (industrial firefighting).",
+"dienst": "brandweer"
+},
+{
+"term": "TS-IS",
+"uitleg": "Tankautospuit (industrie).",
+"uitleg_en": "Fire engine (industry).",
+"dienst": "brandweer"
+},
+{
+"term": "TS-NB",
+"uitleg": "Tankautospuit (natuurbrandbestrijding).",
+"uitleg_en": "Fire engine (wildfire fighting).",
+"dienst": "brandweer"
+},
+{
+"term": "TS-OPL",
+"uitleg": "Tankautospuit (opleiding).",
+"uitleg_en": "Fire engine (training).",
+"dienst": "brandweer"
+},
+{
+"term": "TS-OPS",
+"uitleg": "Tankautospuit (inzet bij opschaling).",
+"uitleg_en": "Fire engine (for scale-up operations).",
+"dienst": "brandweer"
+},
+{
+"term": "TS-OTO",
+"uitleg": "Tankautospuit (opleiden, trainen en oefenen).",
+"uitleg_en": "Fire engine (training and exercises).",
+"dienst": "brandweer"
+},
+{
+"term": "TS-PLB",
+"uitleg": "Tankautospuit (basispeloton).",
+"uitleg_en": "Fire engine (basic platoon).",
+"dienst": "brandweer"
+},
+{
+"term": "TS-PLG",
+"uitleg": "Tankautospuit (peloton gevaarlijke stoffen).",
+"uitleg_en": "Fire engine (hazmat platoon).",
+"dienst": "brandweer"
+},
+{
+"term": "TS-PLR",
+"uitleg": "Tankautospuit (peloton redding).",
+"uitleg_en": "Fire engine (rescue platoon).",
+"dienst": "brandweer"
+},
+{
+"term": "TS-PLS",
+"uitleg": "Tankautospuit (peloton specialistische blussing).",
+"uitleg_en": "Fire engine (specialist firefighting platoon).",
+"dienst": "brandweer"
+},
+{
+"term": "TS-PLW",
+"uitleg": "Tankautospuit (peloton grootschalige watervoorziening).",
+"uitleg_en": "Fire engine (water supply platoon).",
+"dienst": "brandweer"
+},
+{
+"term": "TS-RES",
+"uitleg": "Tankautospuit (reserve).",
+"uitleg_en": "Fire engine (reserve).",
+"dienst": "brandweer"
+},
+{
+"term": "TS-RO",
+"uitleg": "Tankautospuit die ook bij rellen en ordeverstoringen kan worden ingezet.",
+"uitleg_en": "Fire engine equipped for riots.",
+"dienst": "brandweer"
+},
+{
+"term": "TS-SBB",
+"uitleg": "Tankautospuit (scheepsbrandbestrijding).",
+"uitleg_en": "Fire engine (ship firefighting).",
+"dienst": "brandweer"
+},
+{
+"term": "TS-SBV",
+"uitleg": "Tankautospuit (schuimblus).",
+"uitleg_en": "Fire engine (foam).",
+"dienst": "brandweer"
+},
+{
+"term": "TS-SK",
+"uitleg": "Tankautospuit met extra slagkracht.",
+"uitleg_en": "Fire engine with extra capacity.",
+"dienst": "brandweer"
+},
+{
+"term": "TS-T",
+"uitleg": "Tankautospuit (terreinvaardig).",
+"uitleg_en": "Fire engine (all-terrain).",
+"dienst": "brandweer"
+},
+{
+"term": "TS-T-#NB",
+"uitleg": "Terreinvaardige tankautospuit voor natuurbranden, in een afwijkende uitvoering.",
+"uitleg_en": "Special all-terrain wildfire engine.",
+"dienst": "brandweer"
+},
+{
+"term": "TS-T-NB",
+"uitleg": "Tankautospuit (terreinvaardig, natuurbrandbestrijding).",
+"uitleg_en": "Fire engine (all-terrain, wildfire fighting).",
+"dienst": "brandweer"
+},
+{
+"term": "TS-TM",
+"uitleg": "Tankautospuit (techniek en materieel).",
+"uitleg_en": "Fire engine (technology and equipment).",
+"dienst": "brandweer"
+},
+{
+"term": "TS-VB",
+"uitleg": "Tankautospuit (vakbekwaamheid (oefenen)).",
+"uitleg_en": "Fire engine (proficiency training).",
+"dienst": "brandweer"
+},
+{
+"term": "TS-WS",
+"uitleg": "Tankautospuit (waterscherm).",
+"uitleg_en": "Fire engine (water curtain).",
+"dienst": "brandweer"
+},
+{
+"term": "TSC-6",
+"uitleg": "Compacte tankautospuit (bemanning van 6).",
+"uitleg_en": "Compact fire engine (crew of 6).",
+"dienst": "brandweer"
+},
+{
+"term": "TST-6",
+"uitleg": "Terreinvaardige tankautospuit (bemanning van 6).",
+"uitleg_en": "All-terrain fire engine (crew of 6).",
+"dienst": "brandweer"
+},
+{
+"term": "TST-7",
+"uitleg": "Terreinvaardige tankautospuit (bemanning van 7).",
+"uitleg_en": "All-terrain fire engine (crew of 7).",
+"dienst": "brandweer"
+},
+{
+"term": "TST-7NB",
+"uitleg": "Terreinvaardige tankautospuit (bemanning van 7, natuurbrand).",
+"uitleg_en": "All-terrain fire engine (crew of 7, wildfire).",
+"dienst": "brandweer"
+},
+{
+"term": "TST-8",
+"uitleg": "Terreinvaardige tankautospuit (bemanning van 8).",
+"uitleg_en": "All-terrain fire engine (crew of 8).",
+"dienst": "brandweer"
+},
+{
+"term": "TST-8NB",
+"uitleg": "Terreinvaardige tankautospuit (bemanning van 8, natuurbrand).",
+"uitleg_en": "All-terrain fire engine (crew of 8, wildfire).",
+"dienst": "brandweer"
+},
+{
+"term": "TST-9",
+"uitleg": "Terreinvaardige tankautospuit (bemanning van 9).",
+"uitleg_en": "All-terrain fire engine (crew of 9).",
+"dienst": "brandweer"
+},
+{
+"term": "TST-DF",
+"uitleg": "Terreinvaardige tankautospuit (Defensie).",
+"uitleg_en": "All-terrain fire engine (Defence).",
+"dienst": "brandweer"
+},
+{
+"term": "TST-NB",
+"uitleg": "Terreinvaardige tankautospuit (natuurbrandbestrijding).",
+"uitleg_en": "All-terrain fire engine (wildfire fighting).",
+"dienst": "brandweer"
+},
+{
+"term": "TST-NBB",
+"uitleg": "Terreinvaardige tankautospuit (natuurbrandbestrijding).",
+"uitleg_en": "All-terrain fire engine (wildfire fighting).",
+"dienst": "brandweer"
+},
+{
+"term": "TST-NBB RES",
+"uitleg": "Terreinvaardige tankautospuit (natuurbrandbestrijding, reserve).",
+"uitleg_en": "All-terrain fire engine (wildfire fighting, reserve).",
+"dienst": "brandweer"
+},
+{
+"term": "TST-RES",
+"uitleg": "Terreinvaardige tankautospuit (reserve).",
+"uitleg_en": "All-terrain fire engine (reserve).",
+"dienst": "brandweer"
+},
+{
+"term": "VBH",
+"uitleg": "Haakarmcontainer voor vakbekwaamheid (oefenen).",
+"uitleg_en": "Training container.",
+"dienst": "brandweer"
+},
+{
+"term": "VC-2",
+"uitleg": "Verbindings- en commandowagen.",
+"uitleg_en": "Command and communications vehicle.",
+"dienst": "brandweer"
+},
+{
+"term": "VC-3",
+"uitleg": "Verbindings- en commandowagen.",
+"uitleg_en": "Command and communications vehicle.",
+"dienst": "brandweer"
+},
+{
+"term": "VC-BT",
+"uitleg": "Autospuit die ook schuim kan blussen.",
+"uitleg_en": "Pumper with foam capability.",
+"dienst": "brandweer"
+},
+{
+"term": "VD",
+"uitleg": "Verbindingsdienst.",
+"uitleg_en": "Communications service.",
+"dienst": "brandweer"
+},
+{
+"term": "VD-MOB",
+"uitleg": "Verbindingsdienst (mobiel opstelpunt C2000).",
+"uitleg_en": "Communications service (mobile C2000 site).",
+"dienst": "brandweer"
+},
+{
+"term": "VD-MOP",
+"uitleg": "Verbindingsdienst (mobiel opstelpunt C2000).",
+"uitleg_en": "Communications service (mobile C2000 site).",
+"dienst": "brandweer"
+},
+{
+"term": "VEB-HS",
+"uitleg": "Verkenningseenheid brandweer (hoogspanning).",
+"uitleg_en": "Fire reconnaissance unit (high voltage).",
+"dienst": "brandweer"
+},
+{
+"term": "VIA",
+"uitleg": "Aanhanger met een veetakel.",
+"uitleg_en": "Animal hoist trailer.",
+"dienst": "brandweer"
+},
+{
+"term": "VK",
+"uitleg": "Verkenningsvoertuig.",
+"uitleg_en": "Reconnaissance vehicle.",
+"dienst": "brandweer"
+},
+{
+"term": "VK-GS",
+"uitleg": "Verkenningsvoertuig (gevaarlijke stoffen).",
+"uitleg_en": "Reconnaissance vehicle (hazardous materials).",
+"dienst": "brandweer"
+},
+{
+"term": "VK-TDV",
+"uitleg": "Verkenningsvoertuig (team digitale verkenning).",
+"uitleg_en": "Reconnaissance vehicle (digital reconnaissance team).",
+"dienst": "brandweer"
+},
+{
+"term": "VKL-DRG",
+"uitleg": "Verkenning vanuit de lucht (grote drone).",
+"uitleg_en": "Aerial reconnaissance (large drone).",
+"dienst": "brandweer"
+},
+{
+"term": "VKL-NB",
+"uitleg": "Verkenning vanuit de lucht (natuurbrandbestrijding).",
+"uitleg_en": "Aerial reconnaissance (wildfire fighting).",
+"dienst": "brandweer"
+},
+{
+"term": "VKT",
+"uitleg": "Terreinvaardig verkenningsvoertuig.",
+"uitleg_en": "All-terrain reconnaissance vehicle.",
+"dienst": "brandweer"
+},
+{
+"term": "VKT-NB",
+"uitleg": "Terreinvaardig verkenningsvoertuig (natuurbrandbestrijding).",
+"uitleg_en": "All-terrain reconnaissance vehicle (wildfire fighting).",
+"dienst": "brandweer"
+},
+{
+"term": "VL-U",
+"uitleg": "Voorlichtingsunit.",
+"uitleg_en": "Public information unit.",
+"dienst": "brandweer"
+},
+{
+"term": "VLH",
+"uitleg": "Voorlichtingscontainer op een haakarm.",
+"uitleg_en": "Public information container.",
+"dienst": "brandweer"
+},
+{
+"term": "VN-A",
+"uitleg": "Ventilator (aanhanger).",
+"uitleg_en": "Fan (trailer).",
+"dienst": "brandweer"
+},
+{
+"term": "VNA",
+"uitleg": "Ventilator op een aanhanger.",
+"uitleg_en": "Fan trailer.",
+"dienst": "brandweer"
+},
+{
+"term": "VT",
+"uitleg": "Veetakel.",
+"uitleg_en": "Animal hoist.",
+"dienst": "brandweer"
+},
+{
+"term": "VW",
+"uitleg": "Vrachtwagen.",
+"uitleg_en": "Lorry.",
+"dienst": "brandweer"
+},
+{
+"term": "VW-AH",
+"uitleg": "Vrachtwagen (arbeidshygiëne).",
+"uitleg_en": "Lorry (occupational hygiene).",
+"dienst": "brandweer"
+},
+{
+"term": "VW-BM",
+"uitleg": "Vrachtwagen (voertuig met bijzonder materieel).",
+"uitleg_en": "Lorry (special equipment vehicle).",
+"dienst": "brandweer"
+},
+{
+"term": "VW-H",
+"uitleg": "Vrachtwagen (haakarmcontainer).",
+"uitleg_en": "Lorry (hook-lift container).",
+"dienst": "brandweer"
+},
+{
+"term": "VW-KR",
+"uitleg": "Vrachtwagen (met kraan).",
+"uitleg_en": "Lorry (with crane).",
+"dienst": "brandweer"
+},
+{
+"term": "VW-LO",
+"uitleg": "Vrachtwagen (logistiek).",
+"uitleg_en": "Lorry (logistics).",
+"dienst": "brandweer"
+},
+{
+"term": "VW-O",
+"uitleg": "Vrachtwagen (open uitvoering).",
+"uitleg_en": "Lorry (open body).",
+"dienst": "brandweer"
+},
+{
+"term": "VWH",
+"uitleg": "Vrachtwagen met haakarm.",
+"uitleg_en": "Hook-lift lorry.",
+"dienst": "brandweer"
+},
+{
+"term": "VZ-AH",
+"uitleg": "Verzorgingsvoertuig (arbeidshygiëne).",
+"uitleg_en": "Welfare vehicle (occupational hygiene).",
+"dienst": "brandweer"
+},
+{
+"term": "VZ-KA",
+"uitleg": "Verzorgingsvoertuig (met kantine).",
+"uitleg_en": "Welfare vehicle (with canteen).",
+"dienst": "brandweer"
+},
+{
+"term": "VZ-WC",
+"uitleg": "Verzorgingsvoertuig (met toiletten).",
+"uitleg_en": "Welfare vehicle (with toilets).",
+"dienst": "brandweer"
+},
+{
+"term": "VZA",
+"uitleg": "Verzorgingsaanhanger.",
+"uitleg_en": "Welfare trailer.",
+"dienst": "brandweer"
+},
+{
+"term": "VZA-WC",
+"uitleg": "Verzorgingsaanhanger (met toiletten).",
+"uitleg_en": "Welfare trailer (with toilets).",
+"dienst": "brandweer"
+},
+{
+"term": "VZH",
+"uitleg": "Verzorgingscontainer op een haakarm.",
+"uitleg_en": "Welfare container.",
+"dienst": "brandweer"
+},
+{
+"term": "VZH-AH",
+"uitleg": "Verzorgingscontainer op een haakarm (arbeidshygiëne).",
+"uitleg_en": "Welfare container (occupational hygiene).",
+"dienst": "brandweer"
+},
+{
+"term": "VZH-KA",
+"uitleg": "Verzorgingscontainer op een haakarm (met kantine).",
+"uitleg_en": "Welfare container (with canteen).",
+"dienst": "brandweer"
+},
+{
+"term": "VZH-WC",
+"uitleg": "Verzorgingscontainer op een haakarm (met toiletten).",
+"uitleg_en": "Welfare container (with toilets).",
+"dienst": "brandweer"
+},
+{
+"term": "VZU",
+"uitleg": "Verzorgingsunit.",
+"uitleg_en": "Welfare unit.",
+"dienst": "brandweer"
+},
+{
+"term": "WB",
+"uitleg": "Open waterbassin als voorraad bluswater.",
+"uitleg_en": "Open water tank.",
+"dienst": "brandweer"
+},
+{
+"term": "WB-G",
+"uitleg": "Open waterbassin als voorraad bluswater (groot).",
+"uitleg_en": "Open water tank (large).",
+"dienst": "brandweer"
+},
+{
+"term": "WB-K",
+"uitleg": "Open waterbassin als voorraad bluswater (klein).",
+"uitleg_en": "Open water tank (small).",
+"dienst": "brandweer"
+},
+{
+"term": "WB-M",
+"uitleg": "Open waterbassin als voorraad bluswater (middelgroot).",
+"uitleg_en": "Open water tank (medium).",
+"dienst": "brandweer"
+},
+{
+"term": "WB-Z",
+"uitleg": "Open waterbassin als voorraad bluswater (zeer groot of zwaar).",
+"uitleg_en": "Open water tank (very large or heavy).",
+"dienst": "brandweer"
+},
+{
+"term": "WBH",
+"uitleg": "Waterbassin in een haakarmcontainer.",
+"uitleg_en": "Water tank container.",
+"dienst": "brandweer"
+},
+{
+"term": "WBH-DF",
+"uitleg": "Waterbassin in een haakarmcontainer (Defensie).",
+"uitleg_en": "Water tank container (Defence).",
+"dienst": "brandweer"
+},
+{
+"term": "WCH",
+"uitleg": "Toiletcontainer op een haakarm.",
+"uitleg_en": "Toilet container.",
+"dienst": "brandweer"
+},
+{
+"term": "WDA",
+"uitleg": "Aanhanger voor wegdekreiniging.",
+"uitleg_en": "Road cleaning trailer.",
+"dienst": "brandweer"
+},
+{
+"term": "WKA",
+"uitleg": "Waterkanon op een aanhanger.",
+"uitleg_en": "Water cannon trailer.",
+"dienst": "brandweer"
+},
+{
+"term": "WKA-TPB",
+"uitleg": "Waterkanon op een aanhanger (tank(put)brandbestrijding).",
+"uitleg_en": "Water cannon trailer (storage tank firefighting).",
+"dienst": "brandweer"
+},
+{
+"term": "WKH-TPB",
+"uitleg": "Waterkanon in een haakarmcontainer (tank(put)brandbestrijding).",
+"uitleg_en": "Water cannon container (storage tank firefighting).",
+"dienst": "brandweer"
+},
+{
+"term": "WO-RES",
+"uitleg": "Waterongevallenvoertuig met duikers (reserve).",
+"uitleg_en": "Water rescue vehicle (reserve).",
+"dienst": "brandweer"
+},
+{
+"term": "WOA",
+"uitleg": "Aanhanger voor waterongevallen.",
+"uitleg_en": "Water rescue trailer.",
+"dienst": "brandweer"
+},
+{
+"term": "WOH",
+"uitleg": "Haakarmcontainer voor waterongevallen.",
+"uitleg_en": "Water rescue container.",
+"dienst": "brandweer"
+},
+{
+"term": "WOV-K",
+"uitleg": "Boot voor waterongevallen (klein).",
+"uitleg_en": "Water rescue boat (small).",
+"dienst": "brandweer"
+},
+{
+"term": "WOV-M",
+"uitleg": "Boot voor waterongevallen (middelgroot).",
+"uitleg_en": "Water rescue boat (medium).",
+"dienst": "brandweer"
+},
+{
+"term": "WT-G",
+"uitleg": "Watertankwagen (groot).",
+"uitleg_en": "Water tender (large).",
+"dienst": "brandweer"
+},
+{
+"term": "WT-NA",
+"uitleg": "Watertankwagen (via noodalarmering).",
+"uitleg_en": "Water tender (via emergency alerting).",
+"dienst": "brandweer"
+},
+{
+"term": "WT-NB",
+"uitleg": "Watertankwagen (natuurbrandbestrijding).",
+"uitleg_en": "Water tender (wildfire fighting).",
+"dienst": "brandweer"
+},
+{
+"term": "WT-RES",
+"uitleg": "Watertankwagen (reserve).",
+"uitleg_en": "Water tender (reserve).",
+"dienst": "brandweer"
+},
+{
+"term": "WTA",
+"uitleg": "Watertankaanhanger.",
+"uitleg_en": "Water tank trailer.",
+"dienst": "brandweer"
+},
+{
+"term": "WTA-G",
+"uitleg": "Watertankaanhanger (groot).",
+"uitleg_en": "Water tank trailer (large).",
+"dienst": "brandweer"
+},
+{
+"term": "WTA-K",
+"uitleg": "Watertankaanhanger (klein).",
+"uitleg_en": "Water tank trailer (small).",
+"dienst": "brandweer"
+},
+{
+"term": "WTA-Z",
+"uitleg": "Watertankaanhanger (zeer groot of zwaar).",
+"uitleg_en": "Water tank trailer (very large or heavy).",
+"dienst": "brandweer"
+},
+{
+"term": "WTH-G",
+"uitleg": "Watertankcontainer op een haakarm (groot).",
+"uitleg_en": "Water tank container (large).",
+"dienst": "brandweer"
+},
+{
+"term": "WTH-M",
+"uitleg": "Watertankcontainer op een haakarm (middelgroot).",
+"uitleg_en": "Water tank container (medium).",
+"dienst": "brandweer"
+},
+{
+"term": "WTH-NWS",
+"uitleg": "Watertankcontainer op een haakarm (waterscherm voor natuurbranden).",
+"uitleg_en": "Water tank container (wildfire water curtain).",
+"dienst": "brandweer"
+},
+{
+"term": "WTH-SV",
+"uitleg": "Watertankcontainer op een haakarm (schuimvormend middel).",
+"uitleg_en": "Water tank container (foam concentrate).",
+"dienst": "brandweer"
+},
+{
+"term": "WTH-WK",
+"uitleg": "Watertankcontainer op een haakarm (waterkanon).",
+"uitleg_en": "Water tank container (water cannon).",
+"dienst": "brandweer"
+},
+{
+"term": "WTS-G",
+"uitleg": "Watertransportsysteem (groot).",
+"uitleg_en": "Water transport system (large).",
+"dienst": "brandweer"
+},
+{
+"term": "WTS-K",
+"uitleg": "Watertransportsysteem (klein).",
+"uitleg_en": "Water transport system (small).",
+"dienst": "brandweer"
+},
+{
+"term": "WTS-M",
+"uitleg": "Watertransportsysteem (middelgroot).",
+"uitleg_en": "Water transport system (medium).",
+"dienst": "brandweer"
+}
+]

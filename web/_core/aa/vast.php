@@ -18,7 +18,7 @@ function aaContentFor(string $name): mixed {
   $v=aaKvGet('content:'.$name);
   $opgeslagen=$v!==null?json_decode($v,true):null;
   if($name==='mededeling')return $opgeslagen??['title'=>'','content'=>'','version'=>'','updated_at'=>''];
-  $mee=aaData('content-'.$name);
+  $mee=$name==='changelog'?aaChangelogMee():aaData('content-'.$name);
   if(!is_array($opgeslagen))return $mee;
   // A text saved in the beheer wins, unless the text that comes with a newer release is newer: otherwise a new
   // "Wat is nieuw" or help page never shows up once the beheer has saved that text once.
@@ -31,6 +31,27 @@ function aaContentFor(string $name): mixed {
   }
   $dOpg=aaContentDatum($opgeslagen['updated_at']??$opgeslagen['version']??null); $dMee=aaContentDatum($mee['version']??null);
   return $dMee!==null&&$dOpg!==null&&$dMee>$dOpg?$mee:$opgeslagen;
+}
+/**
+ * The changelog that comes with the apps: straight from worker/content/changelog.json in the app repo (branch a-alerts),
+ * so every version shows up in the app as soon as it is committed. Fetched at most every 15 minutes and kept in the KV;
+ * when GitHub cannot be reached, the last good copy, else the copy in data/content-changelog.json.
+ */
+function aaChangelogMee(): array {
+  $mee=aaData('content-changelog');
+  $kv=aaKvGet('changelog:repo'); $c=$kv!==null?json_decode($kv,true):null;
+  $goed=fn($d)=>is_array($d)&&array_is_list($d)&&$d!==[]&&isset($d[0]['id'],$d[0]['content']);
+  if(is_array($c)&&$goed($c['d']??null)&&time()-(int)($c['t']??0)<900)return $c['d'];
+  $nieuw=null;
+  if(function_exists('curl_init')){
+    $ch=curl_init('https://raw.githubusercontent.com/LRvdLinden/p2000-apeldoorn/a-alerts/worker/content/changelog.json');
+    curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>5,CURLOPT_CONNECTTIMEOUT=>3,CURLOPT_FOLLOWLOCATION=>true]);
+    $body=curl_exec($ch); $code=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE); curl_close($ch);
+    if($code===200&&is_string($body)){ $d=json_decode($body,true); if($goed($d))$nieuw=$d; }
+  }
+  $basis=$nieuw??(is_array($c)&&$goed($c['d']??null)?$c['d']:$mee);
+  try{ aaKvSet('changelog:repo',json_encode(['t'=>time(),'d'=>$basis],JSON_UNESCAPED_UNICODE)); }catch(Throwable){}
+  return $basis;
 }
 /** "2026-11-21", "6 november 2026" or an ISO time → "Y-m-d", else null. */
 function aaContentDatum(mixed $v): ?string {

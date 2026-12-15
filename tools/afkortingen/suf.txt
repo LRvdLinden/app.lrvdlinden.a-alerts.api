@@ -1,0 +1,248 @@
+2|bemanning van 2 of 3|crew of 2 or 3
+4|bemanning van 4|crew of 4
+6|bemanning van 6|crew of 6
+7|bemanning van 7|crew of 7
+8|bemanning van 8|crew of 8
+9|bemanning van 9|crew of 9
+10|bemanning van 10|crew of 10
+7NB|bemanning van 7, natuurbrand|crew of 7, wildfire
+8NB|bemanning van 8, natuurbrand|crew of 8, wildfire
+4WD|vierwielaandrijving|four-wheel drive
+A|aanhanger|trailer
+AC|ambulancecontainer|ambulance container
+AF|afhijsen|lifting
+AFT|afhijsen van tuilijnen|lowering guy lines
+AGGLI|aggregaat en verlichting|generator and lighting
+AGO|adviseur gevaarlijke stoffen in het operationeel team|hazmat adviser in the operational team
+AGS|adviseur gevaarlijke stoffen|hazmat adviser
+AGSR|adviseur gevaarlijke stoffen, reserve|hazmat adviser, reserve
+AGSZ|adviseur gevaarlijke stoffen, zuid|hazmat adviser, south
+AH|arbeidshygiëne|occupational hygiene
+B|brandweer|fire service
+BA|met blusarm|with extinguishing boom
+BB|bedrijfsbrandweer|company fire brigade
+BBM|bijzondere blusmiddelen|special extinguishing agents
+BEVO|bevoorrading|supply
+BID|drone voor binnen|indoor drone
+BO|basisontsmetting|basic decontamination
+BOB|bobcat (kleine shovel)|skid-steer loader
+BOS|brandstof, olie en smeermiddelen|fuel and lubricants
+BRB|blusrobot|firefighting robot
+BRV|brandweerboot|fire boat
+BT|autospuit met schuimblus|pumper with foam
+BU|bevoorradingsunit|supply unit
+BUD|drone voor buiten|outdoor drone
+BVL|Brandveilig Leven (voorlichting)|fire safety education
+BZ|bevolkingszorg|public care
+CB|cobra-snijblusser|cobra cutting extinguisher
+CBRN|CBRN-stoffen|CBRN substances
+CC|clustercommandant|cluster commander
+CC2|crisiscommunicatie|crisis communication
+CD|commandant|commander
+COPI|CoPI|on-scene command team
+CoPI|CoPI|on-scene command team
+CVD|commandant van dienst|commander on duty
+CVDHM|commandant van dienst van de havenmeester|harbour master duty commander
+CVE|coördinator verkenningseenheden|reconnaissance coordinator
+DC|decontaminatie|decontamination
+DCN|decontaminatie NBC|NBC decontamination
+DCR|decontaminatie regionaal|regional decontamination
+DCU|decentrale uitgifte|local issue point
+DF|Defensie|Defence
+DK|daklijnenset|roof line set
+DPG|dompelpomp, grote capaciteit|submersible pump, large
+DPGW|dompelpomp voor grootschalige watervoorziening|pump for large-scale water supply
+DPK|dompelpomp, kleine capaciteit|submersible pump, small
+DPM|dompelpomp, middelgrote capaciteit|submersible pump, medium
+DR|droneteam|drone team
+DRG|grote drone|large drone
+DS|druklucht-schuimsysteem|compressed air foam
+DU|decontaminatie-unit|decontamination unit
+FBO|blussen met bluszakken vanuit de lucht|fire bucket operations
+FLO|functionaris logistiek|logistics officer
+FRB|first responder brandweer|fire service first responder
+G|groot|large
+GBT|gemeentelijk beleidsteam|municipal policy team
+GGB|grootschalige geneeskundige bijstand|large-scale medical support
+GGO|ontsmetten van gebouwen|building decontamination
+GIM|geo-informatiemedewerker|GIS officer
+GMK|meldkamercentralisten|dispatchers
+GO|grootschalige ontsmetting|mass decontamination
+GOE|grootschalige ontsmettingseenheid|mass decontamination unit
+GP|gaspakteam|gas suit team
+GS|gevaarlijke stoffen|hazardous materials
+GSI|incidentbestrijding gevaarlijke stoffen|hazmat response
+GW|grootschalige watervoorziening|large-scale water supply
+GWNB|grootschalige watervoorziening bij natuurbrand|water supply for wildfires
+H|haakarmcontainer|hook-lift container
+HB|havenbedrijf|port authority
+HBZ|hoofd brandweerzorg|head of fire services
+HC|handcrew|hand crew
+HCC|havencoördinatiecentrum|port coordination centre
+HCP|zeer grote pompcapaciteit|high-capacity pumping
+HM|havenmeester|harbour master
+HOD|hoofdofficier van dienst|senior duty officer
+HODHM|hoofdofficier van dienst van de havenmeester|harbour master senior duty officer
+HON|hoofd ondersteuning|head of support
+HOVD|hoofdofficier van dienst|senior duty officer
+HPH|hydropomp voor het spoor|rail hydraulic pump
+HRT|hoogtereddingsteam|high-angle rescue team
+HS|hoogspanning|high voltage
+HSB|hoofd sectie brandweer|head of fire section
+HSNS|hoog- en normaalspanning van het spoor|rail high/normal voltage
+HV|hulpverlening|rescue
+HVH|hulpverleningscontainer|rescue container
+I|instorting|building collapse
+IB|industriële brandbestrijding|industrial firefighting
+IBGS|incidentbestrijding gevaarlijke stoffen|hazmat response
+ICB|informatie- en coördinatiebus|information and coordination van
+ICT|ICT|IT
+IM|informatiemanager|information manager
+IMC|informatiemanager van het CoPI|on-scene information manager
+IMO|informatiemanager van het ROT|regional information manager
+IS|industrie|industry
+K|klein|small
+KA|met kantine|with canteen
+KR|met kraan|with crane
+KST|koelstoel|cooling chair
+L|lichtinstallatie|lighting
+LC|leider CoPI|on-scene team leader
+LCM|leiding en coördinatie bij multidisciplinaire opschaling|multi-agency command
+LCMS|landelijk crisismanagementsysteem|national crisis management system
+LGGB|logistiek voor grootschalige geneeskundige bijstand|logistics for large-scale medical support
+LI|verlichting|lighting
+LO|logistiek|logistics
+LOBE|logistiek en bevoorrading|logistics and supply
+LOG|logistiek|logistics
+LOT|leider operationeel team|operational team leader
+LT|langstransport|long-distance transport
+M|middelgroot|medium
+MB|marinebrandweer|navy fire service
+MFH|multifunctionele container|multi-purpose container
+MI|milieu-incidenten|environmental incidents
+MIRG|maritiem incident-responsteam|maritime incident response group
+MKB|meldkamer brandweer|fire dispatch
+MOB|mobiel opstelpunt C2000|mobile C2000 site
+MOP|mobiel opstelpunt C2000|mobile C2000 site
+MOR|redgereedschap voor metro-ongevallen|metro rescue tools
+MPL|meetplanleider|measurement plan leader
+MSA|motorspuitaanhanger|trailer pump
+MU|multidisciplinair|multi-agency
+NA|via noodalarmering|via emergency alerting
+NB|natuurbrandbestrijding|wildfire fighting
+NBB|natuurbrandbestrijding|wildfire fighting
+NBC|NBC-stoffen|NBC substances
+NBV|natuurbrandverkenners|wildfire scouts
+NO|noodprocedure|emergency procedure
+NSA|noodstroomaggregaat|emergency generator
+NWS|waterscherm voor natuurbranden|wildfire water curtain
+O|open uitvoering|open body
+OEF|oefenen|training
+OHB|ontmantelingsunit|dismantling unit
+OMA|oefenmateriaal|training equipment
+OMS|automatische brandmelding|automatic fire alarm
+OPL|opleiding|training
+OPS|inzet bij opschaling|for scale-up operations
+ORT|oppervlaktereddingsteam|surface water rescue team
+OS|olieschermen|oil booms
+OT|ontsmettingstent|decontamination tent
+OTO|opleiden, trainen en oefenen|training and exercises
+OVD|officier van dienst|duty officer
+OVDBZ|officier van dienst bevolkingszorg|public care duty officer
+OVDPRI|officier van dienst ProRail|ProRail duty officer
+OVR|oppervlakteredding|surface rescue
+OWD|onderwaterdrone|underwater drone
+OZM|ook zonder monitor|also without monitor
+PA|patiëntenvervoer|patient transport
+PB|platte bak|flatbed
+PBM|persoonlijke beschermingsmiddelen|protective equipment
+PCC|plaatsvervangend compagniescommandant|deputy company commander
+PCL|pelotonscommandant logistiek|logistics platoon commander
+PCLO|pelotonscommandant logistiek|logistics platoon commander
+PDB|paardenbroek (tilband voor paarden)|horse lifting sling
+PLB|basispeloton|basic platoon
+PLG|peloton gevaarlijke stoffen|hazmat platoon
+PLL|peloton logistiek|logistics platoon
+PLR|peloton redding|rescue platoon
+PLS|peloton specialistische blussing|specialist firefighting platoon
+PLW|peloton grootschalige watervoorziening|water supply platoon
+PR|preventie|prevention
+PRI|ProRail|ProRail
+PRV|preventie|prevention
+QD|quad|quad bike
+QRT|quick response team|quick response team
+R|redding|rescue
+RB|reddingsbrigade|lifesaving brigade
+RD|redding|rescue
+RE|redding|rescue
+RES|reserve|reserve
+RI|rieten daken|thatched roofs
+RK|reddingskussen|rescue cushion
+RO|rijopleiding (bij TS: rellen en ordeverstoringen)|driver training (TS: riots)
+ROT|regionaal operationeel team|regional operational team
+RPA|havenbedrijf Rotterdam|Rotterdam port authority
+RTV|verlichting voor een rampterrein|disaster site lighting
+S|specialistisch|specialist
+SA|stroomaggregaat|generator
+SAM|samenwerking IJsselmeer|IJsselmeer cooperation
+SB|schuimblus|foam
+SBB|scheepsbrandbestrijding|ship firefighting
+SBE|specialistische brandbestrijding|specialist firefighting
+SBH|stabilisatie|stabilisation
+SBV|schuimblus|foam
+SC|scooter|scooter
+SHE|specialistische hulpverleningseenheden|specialist rescue units
+SI|snel inzetbaar|rapid response
+SIB|scheepsincidentbestrijding|ship incident response
+SK|slagkracht|extra striking power
+SL|slangen|hoses
+SN|met sonar|with sonar
+SO|slangen opnemen|hose retrieval
+SOB|overbrugging van sporen en sloten|track and ditch bridging
+SPB|specialistische blussing|specialist firefighting
+ST|stutmaterieel|shoring equipment
+STE|stempels|props
+STH|specialistische technische hulpverlening|specialist technical rescue
+STU|stutten|shoring
+SV|schuimvormend middel|foam concentrate
+T|terreinvaardig|all-terrain
+TBO|team brandonderzoek|fire investigation team
+TD|technische dienst|technical service
+TDV|team digitale verkenning|digital reconnaissance team
+THU|technische hulpverleningsunit|technical rescue unit
+TI|tunnelincidenten|tunnel incidents
+TM|techniek en materieel|technology and equipment
+TN|tent|tent
+TOA|tactisch officier alarmcentrale|alarm centre tactical officer
+TPB|tank(put)brandbestrijding|storage tank firefighting
+TR|trekker|tractor
+TUA|toiletunit op aanhanger|toilet trailer
+U|unit|unit
+UHD|ultrahogedrukblussysteem|ultra-high pressure system
+UOO|unit operationele ondersteuning|operational support unit
+USR|USAR-team voor ingestorte gebouwen|USAR team
+VB|vakbekwaamheid (oefenen)|proficiency training
+VC1|commandobus|command bus
+VDR|verkenningsdrone|reconnaissance drone
+VE|verkenningseenheid|reconnaissance unit
+VEB|verkenningseenheid brandweer|fire reconnaissance unit
+VER|verreiker|telehandler
+VI|veetakel|animal hoist
+VIA|veetakelaanhanger|animal hoist trailer
+VL|voorlichting|public information
+VN|ventilator|fan
+VO|vloeistofongevallen|spill response
+VR|verreiker|telehandler
+VRB|verkenningsrobot|reconnaissance robot
+VTHS|spanningstester 25 kV voor het spoor|25 kV rail voltage tester
+VTLS|spanningstester laagspanning|low-voltage tester
+VZ|verzorging|welfare
+WB|wrakkenbak|wreck container
+WC|met toiletten|with toilets
+WK|waterkanon|water cannon
+WO|waterongevallen|water rescue
+WS|waterscherm|water curtain
+WSC|waterscooter|jet ski
+WT|watertank|water tank
+Z|zeer groot of zwaar|very large or heavy
+ZS|zichtscherm|privacy screen
