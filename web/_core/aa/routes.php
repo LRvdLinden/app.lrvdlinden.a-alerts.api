@@ -28,7 +28,7 @@ function aaRoute(string $path): void {
   }
   $path=rtrim($path,'/')?:'/';
   $method=strtoupper($_SERVER['REQUEST_METHOD']??'GET');
-  static $eigen=['/','/health','/v1/meldingen','/v1/locaties','/v1/veiligheidsregio','/v1/changelog','/v1/content/','/v1/app','/v1/posten/','/v1/waarschuwingen','/v1/nieuws','/v1/afkortingen','/v1/statistiek'];
+  static $eigen=['/','/health','/v1/meldingen','/v1/locaties','/v1/veiligheidsregio','/v1/changelog','/v1/content/','/v1/app','/v1/posten/','/v1/waarschuwingen','/v1/nieuws','/v1/afkortingen','/v1/statistiek','/v1/veiligheidsregios'];
   $hit=false; foreach($eigen as $p)if($path===$p||($p!=='/'&&str_starts_with($path,rtrim($p,'/').'/'))){$hit=true;break;}
   if(!$hit)return;
   if($method==='OPTIONS')aaReply(204,null);
@@ -39,6 +39,10 @@ function aaRoute(string $path): void {
     if(preg_match('#^/v1/meldingen/([\w-]{8,64})$#',$path,$m)&&$method==='GET'){
       $item=aaGetMelding($m[1]); $item?aaReply(200,$item):aaReply(404,['error'=>'Not found']);
     }
+    if($method==='GET'&&preg_match('#^/v1/meldingen/([\w-]{8,64})/uitleg$#',$path,$m)){
+      require_once __DIR__.'/uitleg.php'; $u=aaUitlegVoor($m[1]); $u?aaReply(200,$u,['Cache-Control'=>'public, max-age=3600']):aaReply(404,['error'=>'Not found']);
+    }
+    if($method==='GET'&&$path==='/v1/veiligheidsregios'){ require_once __DIR__.'/veiligheidsregios.php'; aaVeiligheidsregiosRoute(); }
     if($method==='GET'&&preg_match('#^/v1/meldingen/([\w-]{8,64})/afbeelding\.png$#',$path,$m)){ require_once __DIR__.'/afbeelding.php'; aaAfbeeldingRoute($m[1],(string)($_GET['formaat']??'og')); }
     if($method==='GET'&&$path==='/v1/afkortingen'){ require_once __DIR__.'/afkortingen.php'; aaReply(200,aaAfkortingen(),['Cache-Control'=>'public, max-age=3600']); }
     if($method==='GET'&&$path==='/v1/statistiek'){ require_once __DIR__.'/statistiek.php'; aaReply(200,aaStatistiek($_GET['dagen']??28,$_GET['plaats']??null,$_GET['eenheid']??null),['Cache-Control'=>'public, max-age=300']); }

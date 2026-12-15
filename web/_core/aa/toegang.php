@@ -20,7 +20,7 @@ function aaToegangBeschermd(string $path): bool {
   if(preg_match('#^/v1/meldingen/[\w-]{8,64}/afbeelding\.png$#',$path)||str_starts_with($path,'/v1/nieuws/foto/'))return false;
   // DRIP images: loaded as a plain image by the apps; the id is only known from /v1/verkeer/weg (which needs a token).
   if(preg_match('#^/v1/verkeer/drip/[\w-]{8,64}\.png$#',$path))return false;
-  return (bool)preg_match('#^/v1/(meldingen|waarschuwingen|nieuws|helikopters|lucht|verkeer|adsb|weer|statistiek|afkortingen|posten|locaties|veiligheidsregio)(/|$)#',$path);
+  return (bool)preg_match('#^/v1/(meldingen|waarschuwingen|nieuws|helikopters|lucht|verkeer|adsb|weer|statistiek|afkortingen|posten|locaties|veiligheidsregios?)(/|$)#',$path);
 }
 function aaTokenMaak(string $soort, ?int $sec=null): string {
   $p=$soort.'.'.($sec??time()); return $p.'.'.hash_hmac('sha256',$p,setting('AALERTS_KEY'));

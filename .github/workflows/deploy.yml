@@ -24,3 +24,7 @@ jobs:
 # Old FTPS deployment was retired to prevent concurrent conflicting uploads.
       - name: Snelwegbeeld (verkeer/weg)
         run: php test/verkeer-weg.php
+      - name: Uitleg bij een melding
+        run: php test/uitleg.php
+      - name: Veiligheidsregio's (kaartlaag)
+        run: php test/veiligheidsregios.php

@@ -21,6 +21,8 @@ function docsSourceIds(array $endpoint): array {
  if(str_contains($path,'/verkeer/weg')||str_contains($path,'/verkeer/drip'))return ['ndw','pdok','mysql'];
  if(str_contains($path,'/verkeer'))return ['ndw','mysql'];
  if(str_contains($path,'/posten'))return ['p2000','applemaps','mysql'];
+ if($path==='/v1/veiligheidsregios')return ['pdok','site'];
+ if(str_contains($path,'/uitleg'))return ['p2000','site','mysql'];
  if(str_contains($path,'/veiligheidsregio'))return ['vnog','site','mysql'];
  if(str_contains($path,'/locaties'))return ['site','mysql'];
  if(str_contains($path,'/devices')||str_contains($path,'/push')||str_contains($path,'/toestel'))return ['apns','fcm','mysql'];

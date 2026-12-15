@@ -7,7 +7,7 @@ declare(strict_types=1);
  * One list for the apps, the website and the alert pages; changes here reach all of them.
  */
 
-const AA_AFKORTINGEN_VERSIE = '2026-11-22';
+const AA_AFKORTINGEN_VERSIE = '2026-12-15';
 
 function aaAfkortingen(): array {
   $l = [
@@ -75,6 +75,30 @@ function aaAfkortingen(): array {
     ['Dier in problemen', 'Een dier zit vast of is in gevaar.', 'An animal is stuck or in danger.', 'brandweer', false],
     ['Stormschade', 'Schade door wind, zoals een omgewaaide boom of losse dakpannen.', 'Wind damage, such as a fallen tree or loose roof tiles.', 'brandweer', false],
     ['Wateroverlast', 'Te veel water op straat of in een gebouw.', 'Flooding in the street or a building.', 'brandweer', false],
+    // Fire service: short forms in the pager text
+    ['BR', 'Brand.', 'Fire.', 'brandweer', true],
+    ['Kleine BR', 'Kleine brand: één of twee brandweerwagens zijn genoeg.', 'Small fire: one or two fire engines are enough.', 'brandweer', false],
+    ['Middel BR', 'Middelbrand: brand waarvoor meer dan twee brandweerwagens nodig zijn.', 'Medium-sized fire: needs more than two fire engines.', 'brandweer', false],
+    ['Grote BR', 'Grote brand: er zijn veel brandweerwagens nodig.', 'Large fire: many fire engines are needed.', 'brandweer', false],
+    ['Brw', 'Brandweer.', 'Fire service.', 'brandweer', false],
+    ['Ber.', 'Beroeps: een ploeg van beroepsbrandweerlieden (geen vrijwilligers).', 'Career: a crew of professional (not volunteer) firefighters.', 'brandweer', false],
+    ['Herbezet.', 'Herbezetting: een andere ploeg bezet tijdelijk de kazerne.', 'Re-staffing: another crew temporarily staffs the fire station.', 'brandweer', false],
+    ['hind.', 'Hinderlijk.', 'Unpleasant (nuisance).', null, false],
+    ['gev. stof', 'Gevaarlijke stof.', 'Hazardous substance.', null, false],
+    ['Autom.', 'Automatisch.', 'Automatic.', null, false],
+    ['Ass.', 'Assistentie: hulp aan een andere dienst.', 'Assistance: helping another service.', null, false],
+    ['Pol.', 'Politie.', 'Police.', null, false],
+    ['POL', 'Politie.', 'Police.', null, true],
+    ['Coord.', 'Coördinator.', 'Coordinator.', null, false],
+    ['OVD-B', 'Officier van Dienst Brandweer: leidt de brandweerinzet ter plaatse bij grotere incidenten.', 'Fire service duty officer: leads the fire service on scene at larger incidents.', 'brandweer', true],
+    ['Pel. Log.', 'Peloton Logistiek: een groep brandweereenheden die bij grote inzetten water, materieel of verzorging regelt.', 'Logistics platoon: a group of fire units that brings water, equipment or supplies at large incidents.', 'brandweer', false],
+    ['PC-L', 'Pelotonscommandant van het logistieke peloton.', 'Commander of the logistics platoon.', 'brandweer', true],
+    ['DIA', 'Directe inzet ambulance: de ambulance wordt meteen op pad gestuurd.', 'Direct ambulance dispatch: the ambulance is sent straight away.', 'ambulance', true],
+    ['NOG', 'Noord- en Oost-Gelderland (veiligheidsregio).', 'Noord- en Oost-Gelderland (safety region).', null, true],
+    ['GGD', 'Gemeentelijke gezondheidsdienst.', 'Municipal public health service.', null, true],
+    ['eCall', 'Automatische noodoproep van een auto na een ongeval.', 'Automatic emergency call from a car after a crash.', null, false],
+    ['PKP', 'Parkeerplaats langs de weg.', 'Lay-by or car park along the road.', null, true],
+    ['BST', 'Benzinestation langs de weg.', 'Petrol station along the road.', null, true],
     // Scaling up
     ['GRIP', 'Gecoördineerde Regionale Incidentbestrijdings Procedure: de hulpdiensten schalen op en werken samen in één aanpak. GRIP 1 is ter plaatse, GRIP 2 ook rond het incident, GRIP 3 voor een gemeente, GRIP 4 voor meer gemeenten, GRIP 5 voor meer regio\'s, GRIP Rijk landelijk.', 'Coordinated regional incident procedure: services scale up and work as one. GRIP 1 on scene, GRIP 2 also around the incident, GRIP 3 for a municipality, GRIP 4 for several municipalities, GRIP 5 for several regions, GRIP Rijk nationwide.', null, true],
     ['Opschaling', 'Er worden meer eenheden bijgeroepen, omdat het incident groter is dan eerst gedacht.', 'More units are called in because the incident is bigger than first thought.', null, false],
