@@ -13,6 +13,8 @@ declare(strict_types=1);
  */
 require_once __DIR__.'/meldingen.php';
 require_once __DIR__.'/toegang.php';
+require_once __DIR__.'/waarschuwingen.php';
+require_once __DIR__.'/nieuws.php';
 
 const AA_LANDELIJK_BEWAAR_MS=7*86400000;
 const AA_LANDELIJK_HEADERS=['Cache-Control'=>'private, no-store','Vary'=>'X-AAlerts-Installatie, X-AAlerts-Token'];
@@ -115,4 +117,115 @@ function aaStroomNoteer(int $items, int $werkgebied, int $buiten, int $landelijk
   ksort($uren); $uren=array_slice($uren,-48,null,true);
   $tot=['items'=>0,'werkgebied'=>0,'buiten'=>0,'landelijk_nieuw'=>0]; foreach($uren as $x)foreach($tot as $k=>$_)$tot[$k]+=(int)($x[$k]??0);
   aaKvSet('p2000_stroom',aaJson(['bijgewerkt'=>aaIso(aaNow()),'uren'=>(object)$uren,'totaal'=>$tot,'sinds'=>array_key_first($uren)]));
+}
+
+// ------------------------------------------------------------------ deel 2: waarschuwingen, nieuws, onderdelen
+
+/** What the server delivers nationwide for a device with access (GET /v1/toegang "onderdelen"). */
+function aaLandelijkOnderdelen(): array {
+  $o=['p2000','waarschuwingen','nieuws','lucht'];
+  // Traffic follows its own module: listed once that module supports gebied (hook aaVerkeerGebiedKlaar, or "gebied" in its routes).
+  $v=false; if(function_exists('aaVerkeerGebiedKlaar'))$v=(bool)aaVerkeerGebiedKlaar();
+  else foreach(['routes-verkeer.php','verkeer-lib.php'] as $f){ $p=__DIR__.'/'.$f; if(is_file($p)&&str_contains((string)file_get_contents($p),"'gebied'")){$v=true;break;} }
+  if($v)array_splice($o,3,0,['verkeer']);
+  return $o;
+}
+
+/** Parse and clamp the circle of gebied=straal (km 1–150, default 25), or throw AaGebiedFout. */
+function aaGebiedCirkel(mixed $lat, mixed $lon, mixed $km): array {
+  $la=is_numeric($lat)?(float)$lat:NAN; $lo=is_numeric($lon)?(float)$lon:NAN;
+  if(!is_finite($la)||!is_finite($lo)||$la<-90||$la>90||$lo<-180||$lo>180)throw new AaGebiedFout('lat en lon zijn verplicht bij gebied=straal');
+  $k=is_numeric($km)?(float)$km:25.0; return [$la,$lo,max(1.0,min(150.0,$k))];
+}
+
+/**
+ * GET /v1/waarschuwingen?gebied=nl|straal for a device with nationwide access: the same list as now (days, kind, vnog)
+ * plus the warnings outside the working area; straal = only warnings that touch the circle (area, circle or point).
+ */
+function aaListWarningsGebied(string $gebied, mixed $days=null, bool $kind=false, bool $vnog=false, mixed $lat=null, mixed $lon=null, mixed $km=null): array {
+  $cirkel=$gebied==='straal'?aaGebiedCirkel($lat,$lon,$km):null;
+  $n=is_numeric($days)?(float)$days:0; $since=aaNow()-(int)(min($n?:7,30)*AA_DAY);
+  $q=aaDb()->prepare(AA_PUBLIC_SELECT_ALLE." AND (COALESCE(w.end_at, w.start_at) >= ? OR w.status != 'beeindigd') ORDER BY w.start_at DESC, w.volgorde DESC LIMIT 400"); $q->execute([$since]);
+  $out=[];
+  foreach($q->fetchAll() as $r){ if(!$kind&&in_array($r['bron'],AA_KIND_BRONNEN,true))continue; if(!$vnog&&$r['bron']==='vnog')continue;
+    $w=aaWarningAPI(aaWithOverride($r)); if($cirkel&&!aaWarningRaaktCirkel($w,$cirkel[0],$cirkel[1],$cirkel[2]))continue; $out[]=$w; }
+  return $out;
+}
+
+/**
+ * Police news outside the working area, fetched on request (only for devices with nationwide access) and kept in kv,
+ * never in the news table (so the website, Homey and pushes never see it). One request per place every 10 minutes:
+ * nl = the latest of the whole country; straal = around lat/lon rounded to 0.05 degrees and km rounded to 5.
+ */
+function aaPolitieLandelijk(?array $cirkel): array {
+  require_once __DIR__.'/bronnen-parse.php';
+  $sleutel=$cirkel?sprintf('%.2f,%.2f,%d',round($cirkel[0]*20)/20,round($cirkel[1]*20)/20,(int)(ceil($cirkel[2]/5)*5)):'nl';
+  $lk='nieuws_land_lijst:'.$sleutel; $r=aaKvRow($lk); $oud=$r?aaParse((string)$r['value'],[]):null;
+  if(!$r||aaNow()-(int)$r['at']>10*60000){
+    aaKvSet($lk,aaJson(is_array($oud)?$oud:[])); // claims the round (others keep the old list meanwhile)
+    try{
+      $q=['language'=>'nl','maxnumberofitems'=>'50','offset'=>'0']; if($cirkel){ [$la,$lo,$k]=explode(',',$sleutel); $q+=['lat'=>$la,'lon'=>$lo,'radius'=>$k]; }
+      $ch=curl_init('https://api.politie.nl/v4/nieuws?'.http_build_query($q));
+      curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>8,CURLOPT_CONNECTTIMEOUT=>4,CURLOPT_ENCODING=>'',CURLOPT_HTTPHEADER=>['Accept: application/json','User-Agent: A-Alerts/2.0 (+https://a-alerts.nl)']]);
+      $b=curl_exec($ch); $c=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE); curl_close($ch);
+      if($c===204)$b='{"nieuwsberichten":[]}'; elseif($c<200||$c>=300)throw new RuntimeException('HTTP '.$c);
+      $ids=[];
+      foreach((json_decode((string)$b,true)['nieuwsberichten']??[]) as $n){ $p=aaPolitieItem($n,true); if(!$p)continue;
+        $id=aaNieuwsId('p',$p['bronId']); $ids[]=$id; $ik='nieuws_land:'.$id; $nieuw=aaJson(['id'=>$id]+$p);
+        $bestaand=aaKvRow($ik); if(!$bestaand||$bestaand['value']!==$nieuw)aaKvSet($ik,$nieuw); }
+      aaKvSet($lk,aaJson($ids)); $oud=$ids;
+    }catch(Throwable $e){ error_log('[aa politie landelijk] '.$e->getMessage()); }
+  }
+  $uit=[]; foreach(is_array($oud)?$oud:[] as $id){ $v=aaParse(aaKvGet('nieuws_land:'.$id),null); if(is_array($v))$uit[]=$v; }
+  return $uit;
+}
+/** News row shape (as aaSamenvatting expects it) for a police item from aaPolitieLandelijk. */
+function aaPolitieRij(array $p): array {
+  return ['id'=>$p['id'],'soort'=>'politie','bron'=>'politie','ref'=>$p['bronId'],'titel'=>$p['titel'],'intro'=>$p['intro'],'plaats'=>$p['plaats'],'lat'=>$p['lat'],'lon'=>$p['lon'],
+    'url'=>$p['url'],'categorie'=>$p['categorie'],'status'=>null,'niveau'=>null,'at'=>(int)$p['at'],'foto'=>null,'stock_foto'=>null,'is_liveblog'=>0,'n_updates'=>0,'laatste_update'=>null,
+    'hidden'=>0,'aantal'=>0,'data'=>null,'_data'=>['alineas'=>$p['alineas']??[],'plaatsen'=>$p['plaatsen']??[]]];
+}
+/** Place of a news item (coordinate, else the centre of its place), or null. */
+function aaNieuwsPlek(array $x): ?array {
+  if(isset($x['_lat'],$x['_lon'])&&$x['_lat']!==null&&$x['_lon']!==null)return [(float)$x['_lat'],(float)$x['_lon']];
+  $c=aaWoonplaatsCentrum($x['plaats']??''); if($c)return [(float)$c['lat'],(float)$c['lon']];
+  $c=aaLandelijkCentrum($x['plaats']??''); return $c?:null;
+}
+/**
+ * GET /v1/nieuws?gebied=nl|straal for a device with nationwide access: the normal list plus police news of the whole
+ * country (nl) or around the circle (straal; then the normal items only when their place lies within the circle or
+ * they have no place, such as weather articles). Newest first, limit/before as the normal list.
+ */
+function aaListNieuwsGebied(string $origin, string $gebied, mixed $soort=null, mixed $limit=null, mixed $before=null, mixed $lat=null, mixed $lon=null, mixed $km=null): array {
+  $cirkel=$gebied==='straal'?aaGebiedCirkel($lat,$lon,$km):null;
+  $lim=min(max((int)(is_numeric($limit)?$limit:0)?:40,1),100);
+  $gewoon=aaListNieuws($origin,$soort,100,$before);
+  if($cirkel){
+    $plekken=[]; foreach(aaDb()->query('SELECT id, lat, lon FROM nieuws WHERE lat IS NOT NULL AND at > '.(aaNow()-8*86400000))->fetchAll() as $r)$plekken[$r['id']]=[(float)$r['lat'],(float)$r['lon']];
+    $gewoon=array_values(array_filter($gewoon,function($x)use($cirkel,$plekken){
+      if(!in_array($x['soort'],['politie','regionaal'],true)&&empty($x['plaats']))return true;
+      $p=$plekken[$x['id']]??aaNieuwsPlek($x); if(!$p)return !in_array($x['soort'],['politie','regionaal'],true);
+      return aaDistanceKm($cirkel[0],$cirkel[1],$p[0],$p[1])<=$cirkel[2]; }));
+  }
+  $land=[];
+  if($soort===null||$soort===''||$soort==='politie'){
+    $bekend=array_flip(array_column($gewoon,'id')); $stock=aaStockFotos(); $grens=aaNow()-AA_NIEUWS_DAGEN*86400000; $voor=$before!==null&&$before!==''?(aaMs($before)??PHP_INT_MAX):PHP_INT_MAX;
+    foreach(aaPolitieLandelijk($cirkel) as $p){
+      if(isset($bekend[$p['id']])||(int)$p['at']<$grens||(int)$p['at']>=$voor)continue;
+      if($cirkel){ $pl=$p['lat']!==null?[(float)$p['lat'],(float)$p['lon']]:aaNieuwsPlek(['plaats'=>$p['plaats']]); if($pl&&aaDistanceKm($cirkel[0],$cirkel[1],$pl[0],$pl[1])>$cirkel[2])continue; }
+      $land[]=aaSamenvatting(aaPolitieRij($p),$origin,$stock)+['landelijk'=>true];
+    }
+  }
+  $alles=array_merge($gewoon,$land);
+  usort($alles,fn($a,$b)=>strcmp((string)$b['bijgewerkt'],(string)$a['bijgewerkt']));
+  return array_slice($alles,0,$lim);
+}
+/** GET /v1/nieuws/{id} of a nationwide police item (only for a device with nationwide access). */
+function aaGetNieuwsLandelijk(string $origin, string $id): ?array {
+  $p=aaParse(aaKvGet('nieuws_land:'.$id),null); if(!is_array($p)||(int)($p['at']??0)<aaNow()-AA_NIEUWS_DAGEN*86400000)return null;
+  return array_merge(aaSamenvatting(aaPolitieRij($p),$origin,aaStockFotos()),['alineas'=>$p['alineas']??[],'plaatsen'=>aaOr($p['plaatsen']??null),'tijdlijn'=>[],'weer'=>null,'bron_naam'=>'politie.nl','landelijk'=>true]);
+}
+/** Housekeeping of the nationwide police news in kv (older than 8 days). */
+function aaOpruimenNieuwsLandelijk(): int {
+  $q=aaDb()->prepare("DELETE FROM kv WHERE `key` LIKE 'nieuws_land%' AND at < ?"); $q->execute([aaNow()-8*86400000]); return $q->rowCount();
 }

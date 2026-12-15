@@ -349,20 +349,42 @@ function aaQueueMelding(array $m): int {
 }
 /** index.js warnings(): queues NL-Alert, Burgernet, KNMI, Amber and VNOG pushes for the devices that want them. */
 function aaPushWaarschuwingen(array $toPush): int {
-  $devices=aaActiveDevices(); $prefs=aaDevicePrefs(); $n=0;
+  $n=0; $alle=null;
   foreach($toPush as $t){
-    $kind=$t['kind']??(!empty($t['upgrade'])?'u':'n'); $w=aaGetWarning((string)$t['id']); if(!$w)continue;
-    $tok=[];
-    foreach($devices as $d){ $p=$prefs[$d['token']]??null;
-      if($kind==='v'&&($p['knmiVooraf']??null)===false)continue;
-      if($kind==='g'&&($p['knmiOpgeheven']??null)===false)continue;
-      if(($w['bron']??'')==='vnog'&&aaIsQuiet($d)&&!(!empty($d['critical'])&&(float)($w['grip']??0)>=1))continue;
-      if($kind==='g'){ $ok=false; foreach(($t['levels']??null)?:[$w['niveau']??null] as $niv)if(aaWarningWanted($d,$p,['niveau'=>$niv,'status'=>'actief']+$w)){$ok=true;break;} if(!$ok)continue; }
-      elseif(!aaWarningWanted($d,$p,$w))continue;
-      $tok[]=$d['token']; }
-    if($tok){ aaQueue("w:$kind:".$t['id'],$tok); $n+=count($tok); }
+    $w=aaGetWarning((string)$t['id'],true); if(!$w)continue;
+    if(empty($w['landelijk']))$alle??=[aaActiveDevices(),aaDevicePrefs()];
+    $tok=aaOntvangersVoorWaarschuwing($t,$w,empty($w['landelijk'])?$alle:null);
+    if($tok){ aaQueue('w:'.($t['kind']??(!empty($t['upgrade'])?'u':'n')).':'.$t['id'],$tok); $n+=count($tok); }
   }
   return $n;
+}
+/**
+ * The devices for one warning push. Working area (landelijk = 0): every device, exactly as before. Outside it
+ * (landelijk = 1): ONLY devices with nationwide access and gebied nl (all) or straal (the warning touches the circle),
+ * with the same preferences per source (NL-Alert, Burgernet, KNMI level, AMBER/Vermist Kind, quiet hours).
+ */
+function aaOntvangersVoorWaarschuwing(array $t, array $w, ?array $alle=null): array {
+  $kind=$t['kind']??(!empty($t['upgrade'])?'u':'n');
+  if(!empty($w['landelijk'])){ $devices=aaLandelijkeDevices(); $prefs=aaDevicePrefsVoor(array_keys($devices)); $wil='aaWarningWantedGebied'; }
+  else{ [$devices,$prefs]=$alle??[aaActiveDevices(),aaDevicePrefs()]; $wil='aaWarningWanted'; }
+  $tok=[];
+  foreach($devices as $d){ $p=$prefs[$d['token']]??null;
+    if($kind==='v'&&($p['knmiVooraf']??null)===false)continue;
+    if($kind==='g'&&($p['knmiOpgeheven']??null)===false)continue;
+    if(($w['bron']??'')==='vnog'&&aaIsQuiet($d)&&!(!empty($d['critical'])&&(float)($w['grip']??0)>=1))continue;
+    if($kind==='g'){ $ok=false; foreach(($t['levels']??null)?:[$w['niveau']??null] as $niv)if($wil($d,$p,['niveau'=>$niv,'status'=>'actief']+$w)){$ok=true;break;} if(!$ok)continue; }
+    elseif(!$wil($d,$p,$w))continue;
+    $tok[]=$d['token']; }
+  return $tok;
+}
+/** aaWarningWanted for a device with nationwide access and gebied nl/straal: place filters ignored, straal = touches the circle. */
+function aaWarningWantedGebied(array $d, ?array $prefs, array $w, ?int $ms=null): bool {
+  $g=$d['gebied']??'regio'; if($g!=='nl'&&$g!=='straal')return false;
+  if($g==='straal'){ if(!(($d['radius_km']??0)>0&&($d['lat']??null)!==null&&($d['lon']??null)!==null))return false;
+    if(!aaWarningRaaktCirkel($w,(float)$d['lat'],(float)$d['lon'],(float)$d['radius_km']))return false; }
+  $d['plaatsen']=[]; $d['radius_km']=null;
+  if(is_array($prefs['profielen']??null))foreach($prefs['profielen'] as &$p)$p['plaatsen']=[]; unset($p);
+  return aaWarningWanted($d,$prefs,$w,$ms);
 }
 function aaNotePushes(array $list): void {
   if(!$list)return; $bucket=intdiv(aaNow(),600000)*600000; $per=[];
@@ -378,7 +400,7 @@ function aaDrain(int $max=45): array {
   $q=aaDb()->prepare('SELECT o.guid, o.token, o.created_at, d.environment, d.language FROM outbox o JOIN devices d ON d.token = o.token'.(aaPushModus()==='eigen'?' WHERE d.eigen = 1':'').' ORDER BY o.created_at LIMIT '.max(1,$max)); $q->execute();
   $rows=$q->fetchAll(); $items=[]; $done=aaDb()->prepare('DELETE FROM outbox WHERE guid = ? AND token = ?'); $sent=[];
   foreach($rows as $row){ $g=$row['guid']; if(array_key_exists($g,$items))continue;
-    if(str_starts_with($g,'w:')){ $parts=explode(':',$g); $kind=$parts[1]??'n'; $w=aaGetWarning(implode(':',array_slice($parts,2))); $items[$g]=$w?['warning'=>$w,'kind'=>$kind]:null; }
+    if(str_starts_with($g,'w:')){ $parts=explode(':',$g); $kind=$parts[1]??'n'; $w=aaGetWarning(implode(':',array_slice($parts,2)),true); $items[$g]=$w?['warning'=>$w,'kind'=>$kind]:null; }
     elseif(str_starts_with($g,'n:')){ [, $kind, $id, $uid]=array_pad(explode(':',$g),4,null);
       $s=aaDb()->prepare('SELECT id, soort, bron, titel, plaats FROM nieuws WHERE id = ? AND hidden = 0'); $s->execute([$id]); $it=$s->fetch();
       $up=null; if($kind==='a'){ $u=aaDb()->prepare('SELECT titel, tekst FROM nieuws_updates WHERE id = ?'); $u->execute([(int)$uid]); $up=$u->fetch()?:null; }
@@ -389,7 +411,7 @@ function aaDrain(int $max=45): array {
   foreach($rows as $row){
     $it=$items[$row['guid']]; if(!$it){$done->execute([$row['guid'],$row['token']]);continue;}
     // A nationwide alert only ever goes to a device that still has nationwide access (checked again at sending).
-    if(!empty($it['melding']['landelijk'])){ $lan??=aaLandelijkeDevices(); if(!isset($lan[$row['token']])){$done->execute([$row['guid'],$row['token']]);continue;} }
+    if(!empty($it['melding']['landelijk'])||!empty($it['warning']['landelijk'])){ $lan??=aaLandelijkeDevices(); if(!isset($lan[$row['token']])){$done->execute([$row['guid'],$row['token']]);continue;} }
     $dev=['token'=>$row['token'],'environment'=>$row['environment']];
     if(isset($it['nieuws']))$r=aaSendPush($dev,aaPayloadVoorNieuws($it['nieuws'],$row['language'],$it['kind'],$it['update']),['collapseId'=>substr($row['guid'],-64)]);
     elseif(isset($it['warning'])){ $w=$it['warning']; $k=$it['kind'];

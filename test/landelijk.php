@@ -8,6 +8,7 @@ require __DIR__.'/../web/_core/aa/landelijk.php';
 require __DIR__.'/../web/_core/aa/beheer.php';
 require __DIR__.'/../web/_core/aa/heli-lib.php';
 require __DIR__.'/../web/_core/aa/uitleg.php';
+require __DIR__.'/../web/_core/aa/bronnen-parse.php';
 function t(bool $ok,string $naam):void{ if(!$ok){fwrite(STDERR,"FAIL: $naam\n");exit(1);} }
 
 // ------------------------------------------------------------------ 1. every query on meldingen in the code
@@ -19,7 +20,13 @@ $vrij=[
   'private-api.php'=>['FROM meldingen GROUP BY bron','$own=$db->prepare('],   // READ_TOKEN only (private comparison)
   'aa/d1.php'=>['aaD1('],                                                      // the remote D1 copy, not this table
 ];
-$geteld=0;
+$geteld=0; $gw=0;
+$vrijW=[
+  'aa/bronnen.php'=>["WHERE w.id = ?'","SELECT 1 FROM waarschuwingen LIMIT 1","SELECT start_at FROM waarschuwingen WHERE id = ?","WHERE bron = 'burgernet' AND status = 'actief'",
+    "WHERE w.bron IN ('amber', 'vermistkind') AND w.status = 'actief'","WHERE bron = 'vnog'","WHERE bron = 'knmi' AND end_at >= ? AND status","COALESCE(MAX(volgorde),0)+1 AS v FROM waarschuwingen",
+    "DELETE FROM waarschuwingen","(SELECT id FROM waarschuwingen)","WHERE bron = 'burgernet' AND updated_at > ? ORDER BY updated_at DESC LIMIT 6"],
+  'docs-status.php'=>['FROM waarschuwingen WHERE bron = ?'],   // private status (docs login), counts only
+];
 foreach($it as $f){
   if($f->getExtension()!=='php')continue;
   $rel=substr($f->getPathname(),strlen($web.'/_core/')); $regels=file($f->getPathname()); $src=implode('',$regels);
@@ -35,6 +42,19 @@ foreach($it as $f){
     if(str_contains($r,'const AA_SELECT_BASIS'))$ok=true;
     t($ok,"query zonder landelijk-filter: $rel:$regelNr ".trim($r));
   }
+  // Warnings: the same rule. The intake (bronnen.php) reads its own rows to compare and end them; those never go to users.
+  preg_match_all('/\b(FROM|JOIN)\s+waarschuwingen\b/i',$src,$hits,PREG_OFFSET_CAPTURE);
+  foreach($hits[0] as [$x,$pos]){
+    $gw++; $rest=substr($src,$pos,900); $eind=strlen($rest);
+    foreach(["');","\");","';","\";","',[","\",[","')->","\")->",'->execute'] as $term){ $k=strpos($rest,$term); if($k!==false&&$k<$eind)$eind=$k; }
+    $stmt=substr($rest,0,$eind); $regelNr=substr_count(substr($src,0,$pos),"\n")+1; $r=$regels[$regelNr-1];
+    $ok=str_contains($stmt,'landelijk')||str_contains($r,'const AA_PUBLIC_SELECT_BASIS');
+    foreach($vrijW[$rel]??[] as $v)if(str_contains($r,$v))$ok=true;
+    t($ok,"waarschuwing-query zonder landelijk-filter: $rel:$regelNr ".trim($r));
+  }
+  if(!in_array($rel,['aa/landelijk.php','aa/waarschuwingen.php'],true))t(!str_contains($src,'AA_PUBLIC_SELECT_ALLE')&&!str_contains($src,'AA_PUBLIC_SELECT_BASIS'),"AA_PUBLIC_SELECT_ALLE/BASIS buiten landelijk.php/waarschuwingen.php: $rel");
+  if(preg_match_all('/aaGetWarning\([^()]*(\([^()]*\)[^()]*)*\)/',$src,$mm))foreach($mm[0] as $call)if(preg_match('/,\s*true\s*\)$/',$call))t(in_array($rel,['aa/push.php','aa/routes.php'],true),"aaGetWarning met landelijk buiten push/routes: $rel $call");
+  if($rel!=='aa/landelijk.php')t(!str_contains($src,"'nieuws_land"),"landelijk nieuws (kv) buiten landelijk.php: $rel");
   t(!preg_match('/AA_SELECT(_ALLE)?\s*\.\s*([\'"])\s*WHERE/',$src),"AA_SELECT gevolgd door WHERE (moet AND zijn): $rel");
   if(!in_array($rel,['aa/landelijk.php','aa/meldingen.php'],true))t(!str_contains($src,'AA_SELECT_ALLE'),"AA_SELECT_ALLE buiten landelijk.php/meldingen.php: $rel");
   if($rel!=='aa/meldingen.php')t(!str_contains($src,'AA_SELECT_BASIS'),"AA_SELECT_BASIS buiten meldingen.php: $rel");
@@ -44,11 +64,17 @@ foreach($it as $f){
   }
 }
 t($geteld>=30,"alle queries op meldingen gevonden ($geteld)");
+t($gw>=20,"alle queries op waarschuwingen gevonden ($gw)");
 $routes=file_get_contents($web.'/_core/aa/routes.php');
 foreach(preg_split('/\n/',$routes) as $r)if(str_contains($r,',true)')&&(str_contains($r,'aaGetMelding')||str_contains($r,'aaUitlegVoor')))t(str_contains($r,'aaLandelijkToestel()'),'landelijke melding in routes alleen na aaLandelijkToestel(): '.trim($r));
 t(str_contains($routes,"aaListMeldingenGebied(")&&preg_match("/\\(\\\$gebied==='nl'\\|\\|\\\$gebied==='straal'\\)&&aaLandelijkToestel\\(\\)/",$routes)===1,'gebied alleen na aaLandelijkToestel()');
 t(substr_count($routes,'AA_LANDELIJK_HEADERS')>=6,'landelijke antwoorden zijn nooit cachebaar');
 t(AA_LANDELIJK_HEADERS['Cache-Control']==='private, no-store','private, no-store');
+t(str_contains($routes,"aaListWarningsGebied(")&&str_contains($routes,"aaListNieuwsGebied(")&&str_contains($routes,"aaGetNieuwsLandelijk("),'routes voor waarschuwingen en nieuws met gebied');
+foreach(['aaListWarningsGebied(','aaListNieuwsGebied(','aaGetNieuwsLandelijk(',"aaGetWarning(rawurldecode(\$m[1]),true)"] as $fn)
+  foreach(preg_split('/\n/',$routes) as $r)if(str_contains($r,$fn))t(str_contains($r,'aaLandelijkToestel()')||preg_match('/^\s*(try\{ )?aaReply\(200,aaList/',$r)===1,"$fn alleen na aaLandelijkToestel(): ".trim($r));
+t(substr_count($routes,"if((\$gebied==='nl'||\$gebied==='straal')&&aaLandelijkToestel())")===3,'meldingen, waarschuwingen en nieuws met gebied alleen na aaLandelijkToestel()');
+
 
 // ------------------------------------------------------------------ 2. the functions on a real (SQLite) database
 if(!in_array('sqlite',PDO::getAvailableDrivers(),true)){ echo "PASS (alleen statisch, geen pdo_sqlite): $geteld queries gecontroleerd\n"; exit(0); }
@@ -158,6 +184,70 @@ t(aaOntvangersVoorMelding($rotterdam)===['tok-land-straal'],'diensten-filter bli
 $db->exec("UPDATE devices SET diensten = '[]' WHERE token = 'tok-land-nl'");
 $db->exec("INSERT INTO device_prefs (token, data) VALUES ('tok-land-nl','{\"verbergTest\":true}')");
 t(!in_array('tok-land-nl',aaOntvangersVoorMelding(['full_melding'=>'Testoproep Rotterdam']+$rotterdam),true),'verborgen soorten blijven gelden');
+
+// ------------------------------------------------------------------ deel 2: waarschuwingen
+$db->exec("CREATE TABLE waarschuwingen (id TEXT PRIMARY KEY, bron TEXT NOT NULL, titel TEXT, tekst TEXT, tekst_en TEXT, plaats TEXT, niveau TEXT, soort TEXT, start_at INTEGER NOT NULL,
+  end_at INTEGER, status TEXT NOT NULL, gebied TEXT, lat REAL, lon REAL, link TEXT, first_seen INTEGER NOT NULL, updated_at INTEGER NOT NULL, notified TEXT, volgorde INTEGER, landelijk INTEGER NOT NULL DEFAULT 0)");
+$db->exec("CREATE TABLE waarschuwing_overrides (id TEXT PRIMARY KEY, hidden INTEGER NOT NULL DEFAULT 0, ended_at INTEGER, updated_at INTEGER)");
+$db->exec("CREATE TABLE waarschuwing_knmi (id TEXT PRIMARY KEY, data TEXT)");
+$wi=$db->prepare("INSERT INTO waarschuwingen (id, bron, titel, tekst, plaats, niveau, start_at, status, gebied, lat, lon, first_seen, updated_at, landelijk) VALUES (?,?,?,?,?,?,?,'actief',?,?,?,1,1,?)");
+$vierkant=fn($la,$lo)=>json_encode([[[$lo-0.05,$la-0.05],[$lo+0.05,$la-0.05],[$lo+0.05,$la+0.05],[$lo-0.05,$la+0.05],[$lo-0.05,$la-0.05]]]);
+$wi->execute(['nlalert:regio','nlalert','NL-Alert Apeldoorn','Ramen dicht',null,null,$nu-60000,$vierkant(52.21,5.97),52.21,5.97,0]);
+$wi->execute(['nlalert:rdam','nlalert','NL-Alert Rotterdam','Ramen dicht',null,null,$nu-50000,$vierkant(51.92,4.48),51.92,4.48,1]);
+$wi->execute(['burgernet:9999','burgernet','Vermist in Groningen','Let op',  'Groningen',null,$nu-40000,null,53.22,6.57,1]);
+$wi->execute(['knmi:1:2026:noord-holland','knmi','Wind','Zware windstoten','Noord-Holland','orange',$nu-30000,$vierkant(52.6,4.8),52.6,4.8,1]);
+$wids=fn(array $l)=>array_column($l,'id');
+t($wids(aaListWarnings())===['nlalert:regio'],'gewone waarschuwingenlijst zonder landelijke');
+t(aaGetWarning('nlalert:rdam')===null&&aaGetWarning('burgernet:9999')===null,'details van landelijke waarschuwing: 404');
+$o=aaGetWarning('knmi:1:2026:noord-holland'); t($o===null||(($o['opgeheven']??false)===true&&!isset($o['landelijk'])&&$o['plaats']===null),'landelijke KNMI voor gewoon toestel: 404 of het algemene "opgeheven"-antwoord');
+$o=aaGetWarning('knmi:7:2026-12-15T06:00:00Z:noord-holland'); t($o===null||!isset($o['landelijk']),'echte KNMI-id per provincie: geen inhoud');
+t($wids(aaListWarningsGebied('nl'))===['knmi:1:2026:noord-holland','burgernet:9999','nlalert:rdam','nlalert:regio'],'gebied=nl: alle waarschuwingen');
+t(aaListWarningsGebied('nl')[0]['landelijk']===true&&!isset(aaListWarningsGebied('nl')[3]['landelijk']),'landelijk-veld alleen bij landelijke waarschuwing');
+t($wids(aaListWarningsGebied('straal',null,false,false,51.95,4.5,10))===['nlalert:rdam'],'gebied=straal: raakt de cirkel');
+t($wids(aaListWarningsGebied('straal',null,false,false,53.2,6.55,5))===['burgernet:9999'],'gebied=straal: punt binnen de straal');
+t(aaGetWarning('nlalert:rdam',true)['landelijk']===true,'detail landelijk alleen met vlag');
+// Push of warnings: outside the working area only to devices with nationwide access.
+foreach(['tok-gewoon','tok-gewoon-nl','tok-land-nl','tok-land-straal','tok-land-regio'] as $tk)$db->exec("INSERT OR REPLACE INTO device_prefs (token, data) VALUES ('$tk','{\"nlalert\":true,\"burgernet\":false,\"knmi\":[\"orange\",\"red\"]}')");
+$o=aaOntvangersVoorWaarschuwing(['id'=>'nlalert:rdam','kind'=>'n'],aaGetWarning('nlalert:rdam',true)); sort($o);
+t($o===['tok-land-nl','tok-land-straal'],'landelijke NL-Alert: alleen landelijke toestellen (nl en straal rond Rotterdam) ('.implode(',',$o).')');
+t(aaOntvangersVoorWaarschuwing(['id'=>'burgernet:9999','kind'=>'n'],aaGetWarning('burgernet:9999',true))===[],'Burgernet staat standaard uit, ook landelijk');
+$db->exec("INSERT OR REPLACE INTO device_prefs (token, data) VALUES ('tok-land-nl','{\"nlalert\":true,\"burgernet\":true,\"knmi\":[\"orange\",\"red\"]}')");
+t(aaOntvangersVoorWaarschuwing(['id'=>'burgernet:9999','kind'=>'n'],aaGetWarning('burgernet:9999',true))===['tok-land-nl'],'Burgernet landelijk met voorkeur aan, alleen nl (straal ligt bij Rotterdam)');
+t(aaOntvangersVoorWaarschuwing(['id'=>'knmi:1:2026:noord-holland','kind'=>'n'],aaGetWarning('knmi:1:2026:noord-holland',true))===['tok-land-nl'],'KNMI landelijk: voorkeur niveau oranje, niet in straal Rotterdam');
+$o=aaOntvangersVoorWaarschuwing(['id'=>'nlalert:regio','kind'=>'n'],aaGetWarning('nlalert:regio')); sort($o);
+t(in_array('tok-gewoon',$o,true)&&in_array('tok-land-regio',$o,true),'regionale NL-Alert: zoals nu naar gewone toestellen');
+// Parsers: outside the working area is only kept with $alle.
+$ring=[[4.4,51.9],[4.5,51.9],[4.5,52.0],[4.4,52.0],[4.4,51.9]]; $tekst=implode(' ',array_map(fn($p)=>$p[1].','.$p[0],$ring));
+$a=['id'=>'abc','area'=>$tekst,'message'=>'Test. Ramen dicht.','start_at'=>'2026-12-15T07:00:00Z','type'=>'alert'];
+t(aaFromNlAlert($a,$nu)===null&&aaFromNlAlert($a,$nu,true)['land']===1,'NL-Alert buiten werkgebied alleen met alle');
+$b=['location'=>'Rotterdam','report'=>'Vermist: man in Rotterdam','link'=>'https://www.burgernet.nl/burgernet/123456','date'=>'15-12-2026','time'=>'08:00'];
+t(aaFromBurgernet($b,$nu)===null&&aaFromBurgernet($b,$nu,true)['land']===1&&aaFromBurgernet($b,$nu,true)['plaats']==='Rotterdam','Burgernet buiten werkgebied alleen met alle');
+t(aaFromBurgernet(['location'=>'Apeldoorn']+$b,$nu)['land']===0,'Burgernet Apeldoorn ongewijzigd');
+$knmi=['warning_events'=>[['id'=>7,'label'=>'Wind','periods'=>[['starts_at'=>'2026-12-15T06:00:00Z','ends_at'=>'2026-12-15T20:00:00Z','parts'=>[
+  ['level'=>'orange','area_description'=>'Noord-Holland','geometry'=>['type'=>'Polygon','coordinates'=>[[[4.5,52.4],[5.0,52.4],[5.0,52.9],[4.5,52.9],[4.5,52.4]]]]],
+  ['level'=>'yellow','area_description'=>'Gelderland','geometry'=>['type'=>'Polygon','coordinates'=>[[[5.6,51.9],[6.5,51.9],[6.5,52.4],[5.6,52.4],[5.6,51.9]]]]]]]]]]];
+$r=aaFromKnmi($knmi,$nu); $l=aaFromKnmiLandelijk($knmi,$nu);
+t(count($r)===1&&$r[0]['niveau']==='yellow'&&empty($r[0]['land']),'KNMI regionaal: alleen Gelderland (ongewijzigd)');
+t(count($l)===1&&$l[0]['niveau']==='orange'&&$l[0]['land']===1&&$l[0]['plaats']==='Noord-Holland'&&str_ends_with($l[0]['id'],':noord-holland'),'KNMI landelijk: per provincie, eigen id');
+
+// ------------------------------------------------------------------ deel 2: nieuws (kv, nooit in de nieuwstabel)
+$db->exec("CREATE TABLE nieuws (id TEXT PRIMARY KEY, soort TEXT, bron TEXT, ref TEXT, titel TEXT, intro TEXT, plaats TEXT, lat REAL, lon REAL, url TEXT, categorie TEXT, status TEXT, niveau TEXT,
+  at INTEGER, updated_at INTEGER, created_at INTEGER, data TEXT, foto TEXT, hidden INTEGER DEFAULT 0, notified TEXT)");
+foreach(['nieuws_updates (id INTEGER PRIMARY KEY, nieuws_id TEXT, titel TEXT, tekst TEXT, url TEXT, foto TEXT, at INTEGER, created_at INTEGER)','nieuws_liveblog (id TEXT PRIMARY KEY, at INTEGER)','nieuws_stockfoto (id TEXT PRIMARY KEY, foto TEXT, at INTEGER)'] as $tb)$db->exec("CREATE TABLE $tb");
+if(method_exists($db,'sqliteCreateFunction'))$db->sqliteCreateFunction('GREATEST',fn(...$a)=>(string)max($a),-1); // text: PDO binds the bound times as text (13 digits, so the order holds)
+$db->exec("INSERT INTO nieuws (id, soort, bron, titel, plaats, at, updated_at, created_at, data) VALUES ('p-000000000001','politie','politie','Inbraak Apeldoorn','Apeldoorn',".($nu-3600000).",1,1,'{}')");
+$pol=['id'=>'p-00000000000a','bronId'=>'x1','titel'=>'Overval Rotterdam','intro'=>'Getuigen gezocht','alineas'=>[['titel'=>null,'tekst'=>'Tekst']],'at'=>$nu-600000,'url'=>'https://www.politie.nl/x',
+  'plaats'=>'Rotterdam','plaatsen'=>[],'gebied'=>'Rotterdam','lat'=>51.92,'lon'=>4.48,'categorie'=>'algemeen','landelijk'=>true];
+$db->prepare('INSERT INTO kv (key, value, at) VALUES (?,?,?)')->execute(['nieuws_land:p-00000000000a',json_encode($pol),$nu]);
+$db->prepare('INSERT INTO kv (key, value, at) VALUES (?,?,?)')->execute(['nieuws_land_lijst:nl',json_encode(['p-00000000000a']),$nu]);
+$nids=fn(array $l)=>array_column($l,'id');
+t($nids(aaListNieuws('https://x'))===['p-000000000001'],'gewone nieuwslijst zonder landelijk nieuws');
+t(aaGetNieuws('https://x','p-00000000000a')===null,'detail landelijk nieuws niet via gewone route');
+t($nids(aaListNieuwsGebied('https://x','nl'))===['p-00000000000a','p-000000000001'],'gebied=nl: politienieuws van heel Nederland erbij');
+t(aaListNieuwsGebied('https://x','nl')[0]['landelijk']===true,'landelijk nieuws gemarkeerd');
+t(aaGetNieuwsLandelijk('https://x','p-00000000000a')['alineas'][0]['tekst']==='Tekst','detail landelijk nieuws (alleen na toegangscontrole in routes)');
+t(aaLandelijkOnderdelen()[0]==='p2000'&&in_array('waarschuwingen',aaLandelijkOnderdelen(),true)&&in_array('nieuws',aaLandelijkOnderdelen(),true),'toegang: onderdelen');
+
 aaZetLandelijk(['id'=>'a06bad13-1111-4222-8333-444455556666','aan'=>false]);
 t(aaOntvangersVoorMelding($rotterdam)===[],'toegang uit: geen enkele landelijke push meer');
 $o=aaOntvangersVoorMelding($apeldoorn); sort($o);

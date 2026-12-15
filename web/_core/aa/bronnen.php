@@ -16,6 +16,7 @@ require_once __DIR__.'/bronnen-parse.php';
 require_once __DIR__.'/meldingen.php';
 require_once __DIR__.'/waarschuwingen.php';
 require_once __DIR__.'/nieuws.php';
+require_once __DIR__.'/landelijk.php';
 
 const AA_BRONNEN_MODUS='actief';
 const AA_SOURCES=['nlalert'=>'https://api.public-warning.app/api/v1/providers/nl-alert/alerts','burgernet'=>'https://www.burgernet.nl/active',
@@ -67,15 +68,15 @@ function aaWarningExtra(array $w): ?string {
   return null;
 }
 function aaWarningPrev(string $id): ?array {
-  $q=aaDb()->prepare('SELECT w.titel, w.tekst, w.tekst_en, w.plaats, w.niveau, w.soort, w.start_at, w.end_at, w.status, w.gebied, w.lat, w.lon, w.link,
+  $q=aaDb()->prepare('SELECT w.titel, w.tekst, w.tekst_en, w.plaats, w.niveau, w.soort, w.start_at, w.end_at, w.status, w.gebied, w.lat, w.lon, w.link, w.landelijk,
       w.notified, w.first_seen, wk.data AS extra FROM waarschuwingen w LEFT JOIN waarschuwing_knmi wk ON wk.id = w.id WHERE w.id = ?');
   $q->execute([$id]); $r=$q->fetch(); return $r?:null;
 }
 function aaUpsertWarning(array $w, int $now): ?array {
   $prev=aaWarningPrev($w['id']); $extra=aaWarningExtra($w);
-  $namen=['titel','tekst','tekst_en','plaats','niveau','soort','start_at','end_at','status','gebied','lat','lon','link'];
+  $namen=['titel','tekst','tekst_en','plaats','niveau','soort','start_at','end_at','status','gebied','lat','lon','link','landelijk'];
   $velden=[$w['titel']??null,$w['tekst']??null,$w['tekst_en']??null,$w['plaats']??null,$w['niveau']??null,$w['soort']??null,$w['start_at'],$w['end_at']??null,$w['status'],
-    $w['gebied']===null||!isset($w['gebied'])?null:aaJsJson($w['gebied']),$w['lat']??null,$w['lon']??null,$w['link']??null];
+    $w['gebied']===null||!isset($w['gebied'])?null:aaJsJson($w['gebied']),$w['lat']??null,$w['lon']??null,$w['link']??null,!empty($w['land'])?1:0];
   $rijGelijk=$prev!==null; $eerste=null;
   if($prev)foreach($namen as $i=>$n)if(!aaWaarde($velden[$i],$prev[$n])){$rijGelijk=false;$eerste??=[$n,$velden[$i],$prev[$n]];}
   $extraGelijk=$extra===null||$extra===($prev['extra']??null);
@@ -88,10 +89,10 @@ function aaUpsertWarning(array $w, int $now): ?array {
     return $prev;
   }
   if($rijGelijk&&$extraGelijk)return $prev;
-  aaDb()->prepare('INSERT INTO waarschuwingen (id, bron, titel, tekst, tekst_en, plaats, niveau, soort, start_at, end_at, status, gebied, lat, lon, link, first_seen, updated_at, notified)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE titel = VALUES(titel), tekst = VALUES(tekst), tekst_en = VALUES(tekst_en), plaats = VALUES(plaats),
+  aaDb()->prepare('INSERT INTO waarschuwingen (id, bron, titel, tekst, tekst_en, plaats, niveau, soort, start_at, end_at, status, gebied, lat, lon, link, landelijk, first_seen, updated_at, notified)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE titel = VALUES(titel), tekst = VALUES(tekst), tekst_en = VALUES(tekst_en), plaats = VALUES(plaats),
     niveau = VALUES(niveau), soort = VALUES(soort), start_at = VALUES(start_at), end_at = VALUES(end_at), status = VALUES(status), gebied = VALUES(gebied),
-    lat = VALUES(lat), lon = VALUES(lon), link = VALUES(link), updated_at = VALUES(updated_at)')
+    lat = VALUES(lat), lon = VALUES(lon), link = VALUES(link), landelijk = VALUES(landelijk), updated_at = VALUES(updated_at)')
     ->execute(array_merge([$w['id'],$w['bron']],$velden,[$prev['first_seen']??$now,$now,$prev['notified']??null]));
   if(!$prev)aaDb()->prepare('UPDATE waarschuwingen SET volgorde = (SELECT v FROM (SELECT COALESCE(MAX(volgorde),0)+1 AS v FROM waarschuwingen) x) WHERE id = ? AND volgorde IS NULL')->execute([$w['id']]);
   if(!$extraGelijk)aaDb()->prepare('INSERT INTO waarschuwing_knmi (id, data) VALUES (?, ?) ON DUPLICATE KEY UPDATE data = VALUES(data)')->execute([$w['id'],$extra]);
@@ -136,7 +137,7 @@ function aaWarningRow(string $id): ?array {
   $q=aaDb()->prepare('SELECT w.*, wk.data AS extra FROM waarschuwingen w LEFT JOIN waarschuwing_knmi wk ON wk.id = w.id WHERE w.id = ?'); $q->execute([$id]); $r=$q->fetch(); return $r?:null;
 }
 function aaBurgernetPaginas(int $now, array $actief): array {
-  $q=aaDb()->prepare("SELECT w.id, w.status, wk.data FROM waarschuwingen w LEFT JOIN waarschuwing_knmi wk ON wk.id = w.id WHERE w.bron = 'burgernet' AND (w.status = 'actief' OR w.updated_at > ?)");
+  $q=aaDb()->prepare("SELECT w.id, w.status, wk.data FROM waarschuwingen w LEFT JOIN waarschuwing_knmi wk ON wk.id = w.id WHERE w.bron = 'burgernet' AND w.landelijk = 0 AND (w.status = 'actief' OR w.updated_at > ?)");
   $q->execute([$now-2*86400000]); $ids=$actief;
   foreach($q->fetchAll() as $r){ $id=preg_replace('/^burgernet:/','',$r['id']); if(!preg_match('/^\d{4,}$/',$id)||in_array($id,$ids,true))continue;
     if($r['status']==='actief')$ids[]=$id; elseif(!str_contains((string)$r['data'],'"berichten":['))$ids[]=$id; }
@@ -154,29 +155,32 @@ function aaBurgernetPaginas(int $now, array $actief): array {
 function aaIngestWarnings(): array {
   $now=aaNow(); $toPush=[]; $status=[];
   $firstRun=!aaDb()->query('SELECT 1 FROM waarschuwingen LIMIT 1')->fetchColumn();
-  $handle=function(string $bron, array $items)use(&$toPush,$firstRun,$now){
+  // The first round that also keeps warnings outside the working area: those are only marked (no burst of pushes).
+  $eersteLand=$firstRun||aaKvGet('waarschuwingen_landelijk_v1')===null;
+  $handle=function(string $bron, array $items)use(&$toPush,$firstRun,$eersteLand,$now){
     foreach($items as $w){
       $prev=aaUpsertWarning($w,$now);
-      if($w['status']==='beeindigd'||$firstRun){ if(empty($prev['notified']))aaMarkNotified($w['id'],(string)(aaOr($w['niveau']??null)??'1')); continue; }
+      if($w['status']==='beeindigd'||$firstRun||(!empty($w['land'])&&$eersteLand)){ if(empty($prev['notified']))aaMarkNotified($w['id'],(string)(aaOr($w['niveau']??null)??'1')); continue; }
       $up=$w['bron']==='knmi'&&!empty($prev['notified'])&&aaLevelRank($w['niveau'])>aaLevelRank($prev['notified']);
       if(empty($prev['notified']))$toPush[]=['id'=>$w['id'],'upgrade'=>false,'kind'=>'n']; elseif($up)$toPush[]=['id'=>$w['id'],'upgrade'=>true,'kind'=>'u'];
       if(empty($prev['notified'])||$up)aaMarkNotified($w['id'],(string)(aaOr($w['niveau']??null)??'1'));
     }
   };
-  try{ $d=aaBronJson(AA_SOURCES['nlalert']); $list=array_values(array_filter(array_map(fn($a)=>aaFromNlAlert($a,$now),is_array($d['data']??null)?$d['data']:[])));
+  try{ $d=aaBronJson(AA_SOURCES['nlalert']); $list=array_values(array_filter(array_map(fn($a)=>aaFromNlAlert($a,$now,true),is_array($d['data']??null)?$d['data']:[])));
     $handle('nlalert',$list); $status['nlalert']='ok '.count($list); }catch(Throwable $e){ $status['nlalert']='fout: '.$e->getMessage(); }
 
   // Burgernet: the list of running actions, then the page of each one in our area.
   $merged=[]; $lijst=null; $fouten=[];
   try{ $d=aaBronJson(AA_SOURCES['burgernet'].'?t='.intdiv($now,30000)); if(!is_array($d)||!array_is_list($d))throw new RuntimeException('geen lijst');
-    $lijst=array_values(array_filter(array_map(fn($a)=>aaFromBurgernet($a,$now),$d)));
+    $lijst=array_values(array_filter(array_map(fn($a)=>aaFromBurgernet($a,$now,true),$d)));
     foreach($lijst as $w){ if($w['startOnbekend']){ $q=aaDb()->prepare('SELECT start_at FROM waarschuwingen WHERE id = ?'); $q->execute([$w['id']]); $o=$q->fetchColumn(); if($o)$w['start_at']=(int)$o; }
       unset($w['startOnbekend']); $merged[$w['id']]=$w; }
   }catch(Throwable $e){ $fouten[]='lijst '.$e->getMessage(); }
-  try{ $actief=array_values(array_filter(array_map(fn($w)=>preg_replace('/^burgernet:/','',$w['id']),$lijst??[]),fn($i)=>preg_match('/^\d{4,}$/',$i)));
+  // Pages (timeline, street) only for actions in the working area: nationwide ones keep the list data (no extra requests).
+  try{ $actief=array_values(array_filter(array_map(fn($w)=>preg_replace('/^burgernet:/','',$w['id']),array_filter($lijst??[],fn($w)=>empty($w['land']))),fn($i)=>preg_match('/^\d{4,}$/',$i)));
     foreach(aaBurgernetPaginas($now,$actief) as $w){ if($lijst!==null&&!isset($merged[$w['id']])&&$w['status']==='actief'){$w['status']='beeindigd';$w['end_at']=$w['end_at']??$now;} $merged[$w['id']]=$w; }
   }catch(Throwable $e){ $fouten[]="pagina's ".$e->getMessage(); }
-  foreach($merged as $id=>$w){ try{ $merged[$id]=aaBurgernetLocatie($w); }catch(Throwable $e){ $fouten[]='straat '.$e->getMessage(); } }
+  foreach($merged as $id=>$w){ if(!empty($w['land']))continue; try{ $merged[$id]=aaBurgernetLocatie($w); }catch(Throwable $e){ $fouten[]='straat '.$e->getMessage(); } }
   if($lijst!==null){
     $handle('burgernet',array_values($merged)); $listed=array_flip(array_map(fn($w)=>$w['id'],$lijst));
     foreach(aaDb()->query("SELECT id FROM waarschuwingen WHERE bron = 'burgernet' AND status = 'actief'")->fetchAll(PDO::FETCH_COLUMN) as $id)
@@ -192,7 +196,7 @@ function aaIngestWarnings(): array {
       $w=aaKindWarning($berichten,$row?['row'=>$row,'extra'=>aaParse($row['extra'],[])?:[]]:null,$now); if(!$w)continue;
       $nb=$w['_nieuwBericht']; $sn=$w['_soortNieuw']; unset($w['_nieuwBericht'],$w['_soortNieuw']);
       aaUpsertWarning($w,$now); if($w['status']==='actief')$actief++;
-      if($firstRun){aaMarkNotified($w['id'],'1');continue;}
+      if($firstRun||(!empty($w['land'])&&$eersteLand&&empty($row))){aaMarkNotified($w['id'],'1');continue;}
       if(empty($row['notified'])){ if($w['status']==='actief')$toPush[]=['id'=>$w['id'],'kind'=>'n']; aaMarkNotified($w['id'],'1'); }
       elseif($nb&&$row['status']!=='beeindigd')$toPush[]=['id'=>$w['id'],'kind'=>in_array('afloop',$sn,true)?'a':'u'];
     }
@@ -242,7 +246,8 @@ function aaIngestWarnings(): array {
     if($rev===''||"v3:$rev"!==$lastRev||aaNow()-(int)$lastAt>30*60000||AaProef::$aan||aaKvGet('knmi_landelijk')===null){
       $d=aaBronJson(AA_SOURCES['knmi'].'.json'); $pagina=[];
       if(!empty($d['warning_events'])){ try{ $pagina=aaKnmiPagina(aaBronFetch('https://www.knmi.nl/nederland-nu/weer/waarschuwingen','text/html')); }catch(Throwable){} }
-      $list=aaFromKnmi($d,$now,$pagina); $handle('knmi',$list); $ids=array_flip(array_map(fn($w)=>$w['id'],$list));
+      $list=aaFromKnmi($d,$now,$pagina); try{ $list=array_merge($list,aaFromKnmiLandelijk($d,$now)); }catch(Throwable $e){ error_log('[aa knmi landelijk] '.$e->getMessage()); }
+      $handle('knmi',$list); $ids=array_flip(array_map(fn($w)=>$w['id'],$list));
       // All of the Netherlands for the national weather layer (/v1/weer/landelijk); not stored as warnings.
       if(!AaProef::$aan){ try{ aaKvWrite('knmi_landelijk',aaJson(['at'=>aaNow(),'items'=>aaKnmiLandelijk($d,$now)])); }catch(Throwable){} }
       $q=aaDb()->prepare("SELECT id, start_at FROM waarschuwingen WHERE bron = 'knmi' AND end_at >= ? AND status != 'beeindigd'"); $q->execute([$now]);
@@ -250,12 +255,13 @@ function aaIngestWarnings(): array {
       if(!AaProef::$aan)aaKvWrite('knmi_revision',"v3:$rev@".aaNow());
       $status['knmi']='ok '.count($list);
     }else $status['knmi']='ongewijzigd';
-    if(!$firstRun)$toPush=array_merge($toPush,aaKnmiExtraPushes($now));
+    if(!$firstRun)$toPush=array_merge($toPush,aaKnmiExtraPushes($now,0),$eersteLand?[]:aaKnmiExtraPushes($now,1));
     aaSchrijf("UPDATE waarschuwingen SET status = 'beeindigd', updated_at = ? WHERE bron = 'knmi' AND end_at < ? AND status != 'beeindigd'",[$now,$now]);
     aaSchrijf("UPDATE waarschuwingen SET status = 'actief' WHERE bron = 'knmi' AND start_at <= ? AND end_at >= ? AND status = 'verwacht'",[$now,$now]);
     aaSchrijf("UPDATE waarschuwingen SET status = 'beeindigd', updated_at = ? WHERE bron = 'nlalert' AND end_at IS NOT NULL AND end_at < ? AND status != 'beeindigd'",[$now,$now]);
   }catch(Throwable $e){ $status['knmi']='fout: '.$e->getMessage(); }
 
+  if(!AaProef::$aan&&$eersteLand)aaKvSet('waarschuwingen_landelijk_v1',(string)$now);
   if(!AaProef::$aan){
     aaKvWrite('warnings_status',aaJsJson(['at'=>aaIso($now)]+$status));
     // admin-alerts.js recordBronnen (verkeer is the traffic module's own).
@@ -265,9 +271,10 @@ function aaIngestWarnings(): array {
   return $toPush;
 }
 /** alerts.js knmiExtraPushes: "v" one hour before, "g" lifted (marked once in kv knmi_push:<kind>:<id>). */
-function aaKnmiExtraPushes(int $now): array {
-  $uit=[]; $q=aaDb()->prepare("SELECT id, titel, niveau, status, start_at, end_at, first_seen, notified FROM waarschuwingen WHERE bron = 'knmi' AND end_at >= ?");
-  $q->execute([$now-3*3600000]); $rs=$q->fetchAll();
+/** $landelijk: 0 = the working area (as before), 1 = the warnings outside it (pushes only to devices with nationwide access). */
+function aaKnmiExtraPushes(int $now, int $landelijk=0): array {
+  $uit=[]; $q=aaDb()->prepare("SELECT id, titel, niveau, status, start_at, end_at, first_seen, notified FROM waarschuwingen WHERE bron = 'knmi' AND landelijk = ? AND end_at >= ?");
+  $q->execute([$landelijk,$now-3*3600000]); $rs=$q->fetchAll();
   $actief=array_filter($rs,fn($r)=>$r['start_at']<=$now&&$r['end_at']>=$now&&$r['status']!=='beeindigd');
   foreach($rs as $r){ if(!$r['notified']||$r['status']==='beeindigd')continue;
     if($r['start_at']>$now&&$r['start_at']-$now<=3600000&&$r['start_at']-$r['first_seen']>3600000){ $k='knmi_push:v:'.$r['id']; if(aaKvGet($k)===null){ if(!AaProef::$aan)aaKvSet($k,'1'); $uit[]=['id'=>$r['id'],'kind'=>'v']; } } }
@@ -316,7 +323,7 @@ function aaSyncWaarschuwingen(int $now, bool $alleWeer=false): void {
   if(AaProef::$aan)$since=$now-14*86400000; // in the test every recent warning is compared
   if($alleWeer)$ids=aaDb()->query("SELECT ref AS id FROM nieuws WHERE soort = 'weer' AND ref IS NOT NULL")->fetchAll(PDO::FETCH_COLUMN);
   else{ $q=aaDb()->prepare("SELECT w.id FROM waarschuwingen w LEFT JOIN waarschuwing_overrides wo ON wo.id = w.id
-    WHERE w.bron IN ('knmi','burgernet','amber','vermistkind','nlalert','vnog') AND (w.updated_at > ? OR w.first_seen > ? OR COALESCE(wo.updated_at, 0) > ?) ORDER BY w.updated_at LIMIT ".(AaProef::$aan?400:60));
+    WHERE w.landelijk = 0 AND w.bron IN ('knmi','burgernet','amber','vermistkind','nlalert','vnog') AND (w.updated_at > ? OR w.first_seen > ? OR COALESCE(wo.updated_at, 0) > ?) ORDER BY w.updated_at LIMIT ".(AaProef::$aan?400:60));
     $q->execute([$since,$since,$since]); $ids=$q->fetchAll(PDO::FETCH_COLUMN); }
   foreach($ids as $id){
     $w=aaGetWarning((string)$id); if(!$w)continue;

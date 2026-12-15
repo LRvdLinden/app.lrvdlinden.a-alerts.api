@@ -336,7 +336,7 @@ function aaAdminWarnings(array $q): array {
   $bron=$q['bron']??null; $st=$q['status']??null; $s=mb_strtolower(trim((string)($q['q']??''))); $days=min((int)($q['days']??0)?:14,60);
   $list=aaBhRows("SELECT w.*, COALESCE(wo.hidden, 0) AS ov_hidden, wo.ended_at AS ov_ended, wo.updated_at AS ov_at, CASE WHEN w.bron = 'vnog' THEN wk.data END AS knmi_data
     FROM waarschuwingen w LEFT JOIN waarschuwing_overrides wo ON wo.id = w.id LEFT JOIN waarschuwing_knmi wk ON wk.id = w.id
-    WHERE (COALESCE(w.end_at, w.start_at) >= ? OR w.status != 'beeindigd') ORDER BY w.start_at DESC, w.volgorde DESC LIMIT 300",[aaNow()-$days*86400000]);
+    WHERE w.landelijk = 0 AND (COALESCE(w.end_at, w.start_at) >= ? OR w.status != 'beeindigd') ORDER BY w.start_at DESC, w.volgorde DESC LIMIT 300",[aaNow()-$days*86400000]);
   $out=[];
   foreach(array_map('aaApplyOverride',$list) as $r){
     if($bron&&$r['bron']!==$bron||$st&&$r['status']!==$st)continue;
@@ -357,7 +357,7 @@ function aaVnogPlek(string $id, array $b): void {
   aaDb()->prepare('INSERT INTO waarschuwing_knmi (id, data) VALUES (?, ?) ON DUPLICATE KEY UPDATE data = VALUES(data)')->execute([$id,aaJson($extra)]);
 }
 function aaUpdateWarning(string $id, array $b): ?array {
-  $row=aaBhRows('SELECT id, bron FROM waarschuwingen WHERE id = ?',[$id])[0]??null; if(!$row)return null;
+  $row=aaBhRows('SELECT id, bron FROM waarschuwingen WHERE id = ? AND landelijk = 0',[$id])[0]??null; if(!$row)return null;
   if($row['bron']==='vnog')aaVnogPlek($id,$b);
   $cur=aaBhRows('SELECT hidden, ended_at FROM waarschuwing_overrides WHERE id = ?',[$id])[0]??null;
   $hidden=is_bool($b['verborgen']??null)?($b['verborgen']?1:0):(int)($cur['hidden']??0);
@@ -379,7 +379,7 @@ function aaAlertsOverview(): array {
   $br['helikopters']=['naam'=>'adsb.lol','laatsteStatus'=>!empty($heli['fout'])?'fout':(!empty($heli['verouderd'])?'verouderd':'ok '.count($heli['helikopters'])),
     'laatstOk'=>!empty($heli['fout'])?null:($heli['bijgewerkt']??null),'laatsteFout'=>!empty($heli['fout'])?'geen antwoord':null,'storing'=>!empty($heli['fout'])];
   $ws=array_map('aaApplyOverride',aaBhRows("SELECT w.bron, w.status, w.niveau, w.start_at, w.end_at, COALESCE(wo.hidden, 0) AS ov_hidden, wo.ended_at AS ov_ended FROM waarschuwingen w
-    LEFT JOIN waarschuwing_overrides wo ON wo.id = w.id WHERE COALESCE(w.end_at, w.start_at) >= ? OR w.status != 'beeindigd'",[$now-7*86400000]));
+    LEFT JOIN waarschuwing_overrides wo ON wo.id = w.id WHERE w.landelijk = 0 AND (COALESCE(w.end_at, w.start_at) >= ? OR w.status != 'beeindigd')",[$now-7*86400000]));
   $per=[]; foreach(['nlalert','burgernet','knmi','amber','vermistkind','vnog'] as $b)$per[$b]=['actief'=>0,'week'=>0]; $verborgen=0;
   foreach($ws as $w){ if((int)$w['ov_hidden']){$verborgen++;continue;} if(!isset($per[$w['bron']]))continue; $per[$w['bron']]['week']++; if($w['status']==='actief')$per[$w['bron']]['actief']++; }
   $verd=['1'=>0,'2'=>0,'3'=>0,'4'=>0,'5'=>0]; $plaatsen=[]; $wil=['nlalert'=>0,'burgernet'=>0,'amber'=>0,'vermistkind'=>0,'vnog'=>0,'knmi'=>['yellow'=>0,'orange'=>0,'red'=>0]];

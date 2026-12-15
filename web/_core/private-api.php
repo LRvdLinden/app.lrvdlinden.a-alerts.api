@@ -99,6 +99,7 @@ function apiRoute(string $path): bool {
       $tabellen=[];foreach(['meldingen','devices','device_prefs','waarschuwingen','nieuws','nieuws_updates','installs','post_inzet','heli_posities','overrides','kv'] as $t){try{$tabellen[$t]=(int)$db->query('SELECT COUNT(*) FROM `'.$t.'`')->fetchColumn();}catch(Throwable){$tabellen[$t]=null;}}
       $d1=aaParse(aaKvGet('aa_d1'),null);
       $landelijk=['opgeslagen'=>(int)$db->query('SELECT COUNT(*) FROM meldingen WHERE landelijk = 1')->fetchColumn(),'toestellen'=>(int)$db->query('SELECT COUNT(*) FROM installs WHERE landelijk = 1')->fetchColumn(),
+        'waarschuwingen'=>$db->query("SELECT bron, COUNT(*) AS n, SUM(status != 'beeindigd') AS actief FROM waarschuwingen WHERE landelijk = 1 GROUP BY bron")->fetchAll(),
         'stroom'=>aaParse(aaKvGet('p2000_stroom'),null),'opgeruimd'=>aaParse(aaKvGet('landelijk_opgeruimd'),null)];
       $adsb=aaParse(aaKvGet('adsb_fout'),null);
       $adsbVia=aaParse(aaKvGet('adsb_via'),null);

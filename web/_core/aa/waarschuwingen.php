@@ -14,8 +14,14 @@ const AA_KNMI_NL=['fog'=>'Mist','dense fog'=>'Dichte mist','wind'=>'Wind','stron
   'freezing rain'=>'IJzel','heat'=>'Hitte','high temperature'=>'Hitte','low temperature'=>'Kou','cold'=>'Kou',
   'extreme cold'=>'Strenge vorst','hail'=>'Hagel','tornado'=>'Tornado','coastal event'=>'Kustwaarschuwing'];
 const AA_VNOG_VOOR_MS=4*3600000, AA_VNOG_NA_MS=3600000;
-const AA_PUBLIC_SELECT="SELECT w.*, wo.ended_at AS ov_ended, wk.data AS knmi_data FROM waarschuwingen w
+const AA_PUBLIC_SELECT_BASIS="SELECT w.*, wo.ended_at AS ov_ended, wk.data AS knmi_data FROM waarschuwingen w
   LEFT JOIN waarschuwing_overrides wo ON wo.id = w.id LEFT JOIN waarschuwing_knmi wk ON wk.id = w.id WHERE COALESCE(wo.hidden, 0) = 0";
+/**
+ * Every warning query for users, the website, Homey and the beheer uses AA_PUBLIC_SELECT (landelijk = 0). Warnings outside
+ * the working area (landelijk = 1) are only read through AA_PUBLIC_SELECT_ALLE, in landelijk.php and push.php.
+ */
+const AA_PUBLIC_SELECT=AA_PUBLIC_SELECT_BASIS." AND w.landelijk = 0";
+const AA_PUBLIC_SELECT_ALLE=AA_PUBLIC_SELECT_BASIS;
 
 function aaKnmiNaam(mixed $p): mixed { return AA_KNMI_NL[mb_strtolower(trim((string)($p??'')))]??$p; }
 function aaJsonOrNull(?string $s): mixed { if($s===null||$s==='')return null; $d=json_decode($s,true); return $d; }
@@ -40,6 +46,7 @@ function aaWarningAPI(?array $row, bool $withArea=true, bool $metLandelijk=false
       'tijdvakken'=>$tv&&count($tv)>1?$tv:null,'alleTijdvakken'=>$tv&&count($tv)?$tv:null];
     if($metLandelijk)$o['landelijk']=is_array($k['landelijk']??null)?$k['landelijk']:null;
   }
+  if((int)($row['landelijk']??0)===1)$o['landelijk']=true;
   if(in_array($row['bron'],AA_KIND_BRONNEN,true))$o+=['berichten'=>$lijst($k['berichten']??null),'foto'=>($k['foto']??null)?:null,'foto_klein'=>($k['foto_klein']??null)?:null,'straal_km'=>$k['cirkel']['km']??null];
   if($row['bron']==='vnog')$o+=['berichten'=>$lijst($k['berichten']??null),'grip'=>$k['grip']??null,'grip_hoogste'=>$k['grip_hoogste']??null,'straat'=>$k['straat']??null,
     'incident'=>$k['incident']??null,'plek'=>$k['plek']??null,'afloop'=>$row['status']==='beeindigd'?'Het incident is afgesloten.':null];
@@ -59,9 +66,19 @@ function aaKnmiOpgeheven(string $id): ?array {
     'link'=>'https://www.knmi.nl/nederland-nu/weer/waarschuwingen','gebied'=>null,'eerst_gezien'=>aaIso($start),'bijgewerkt'=>aaIso(aaNow()),'opgeheven'=>true,
     'verwachting'=>null,'advies'=>null,'kop'=>null,'omschrijving'=>null,'details'=>null,'uitgifte'=>null];
 }
-function aaGetWarning(string $id): ?array {
-  $q=aaDb()->prepare(AA_PUBLIC_SELECT.' AND w.id = ?'); $q->execute([$id]); $r=$q->fetch();
+/** $landelijk: also a warning outside the working area (only for devices with nationwide access and the push module). */
+function aaGetWarning(string $id, bool $landelijk=false): ?array {
+  $q=aaDb()->prepare(($landelijk?AA_PUBLIC_SELECT_ALLE:AA_PUBLIC_SELECT).' AND w.id = ?'); $q->execute([$id]); $r=$q->fetch();
   return $r?aaWarningAPI(aaWithOverride($r),true,true):aaKnmiOpgeheven($id);
+}
+/** Whether a warning (API shape) touches the circle: an area ring within km or around the point, else its point within km. */
+function aaWarningRaaktCirkel(array $w, float $lat, float $lon, float $km): bool {
+  if(is_array($w['gebied']??null)&&$w['gebied']){
+    foreach($w['gebied'] as $ring){ if(!is_array($ring)||count($ring)<3)continue; if(aaInRing($ring,$lat,$lon))return true;
+      foreach($ring as $pt)if(is_array($pt)&&count($pt)>=2&&aaDistanceKm($lat,$lon,(float)$pt[1],(float)$pt[0])<=$km)return true; }
+    return false;
+  }
+  return ($w['lat']??null)!==null&&($w['lon']??null)!==null&&aaDistanceKm($lat,$lon,(float)$w['lat'],(float)$w['lon'])<=$km;
 }
 // vnog.js straatKey / inStraat
 function aaStraatKey(mixed $s): string {

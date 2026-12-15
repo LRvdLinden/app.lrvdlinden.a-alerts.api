@@ -129,6 +129,6 @@ while(microtime(true)<$until){
 try{ require_once __DIR__.'/homey.php'; aaNotifyHomey(); }catch(Throwable $e){ error_log('[aa homey] '.$e->getMessage()); }
 aaKvSet('koyeb_run',aaJson(['at'=>aaNow(),'berichten'=>$berichten,'nieuw'=>$n,'duur_s'=>round(microtime(true)-$start,1)]+$tel));
 // Housekeeping of the nationwide alerts (7 days), once an hour.
-if((int)gmdate('i')===17){ try{ $weg=aaOpruimenLandelijk(); if($weg)aaKvSet('landelijk_opgeruimd',aaJson(['at'=>aaIso(aaNow()),'n'=>$weg])); }catch(Throwable $e){ error_log('[aa landelijk opruimen] '.$e->getMessage()); } }
+if((int)gmdate('i')===17){ try{ $weg=aaOpruimenLandelijk(); try{ aaOpruimenNieuwsLandelijk(); }catch(Throwable){} if($weg)aaKvSet('landelijk_opgeruimd',aaJson(['at'=>aaIso(aaNow()),'n'=>$weg])); }catch(Throwable $e){ error_log('[aa landelijk opruimen] '.$e->getMessage()); } }
 try{ aaStroomNoteer($tel['items'],$tel['werkgebied'],$tel['buiten'],$tel['landelijk_nieuw']); }catch(Throwable $e){ error_log('[aa stroom] '.$e->getMessage()); }
 echo "koyeb berichten=$berichten nieuw=$n\n";

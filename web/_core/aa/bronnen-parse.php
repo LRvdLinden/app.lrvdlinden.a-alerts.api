@@ -71,18 +71,20 @@ function aaCentroid(array $rings): array {
 }
 function aaNlPart(mixed $m): string { return trim((string)preg_replace('/\s+/u',' ',explode('***',(string)($m??''))[0])); }
 function aaEnPart(mixed $m): ?string { $p=explode('***',(string)($m??'')); return count($p)>1?trim((string)preg_replace('/\s+/u',' ',implode(' ',array_slice($p,1)))):null; }
-function aaFromNlAlert(mixed $a, int $now): ?array {
+/** $alle: also an alert outside the working area, then 'land' => 1 (only for devices with nationwide access). */
+function aaFromNlAlert(mixed $a, int $now, bool $alle=false): ?array {
   if(!is_array($a)||empty($a['id']))return null;
   $areas=is_array($a['area']??null)&&array_is_list($a['area'])?$a['area']:[$a['area']??null];
   $rings=array_values(array_filter(array_map(fn($x)=>aaParseNlAlertRing(is_scalar($x)||$x===null?$x:''),$areas),fn($r)=>count($r)>=3));
-  if(!$rings||!aaPolygonOverlaps($rings))return null;
+  if(!$rings)return null;
+  $land=aaPolygonOverlaps($rings)?0:1; if($land&&!$alle)return null;
   $start=aaDateParse($a['start_at']??null); $stop=aaDateParse($a['stop_at']??null);
   $nl=aaNlPart($a['message']??null); [$lat,$lon]=aaCentroid($rings);
   $first=preg_split('/(?<=[.!?])\s/u',$nl)[0]; if($first==='')$first=$nl;
   return ['id'=>'nlalert:'.$a['id'],'bron'=>'nlalert','titel'=>aaJsSlice((string)preg_replace('/[.!]$/u','',$first),140),'tekst'=>$nl,'tekst_en'=>aaEnPart($a['message']??null),
     'plaats'=>null,'niveau'=>null,'soort'=>aaOr($a['type']??null,'alert'),'start_at'=>$start??$now,'end_at'=>$stop,
     'status'=>$stop!==null&&$stop<$now?'beeindigd':'actief','gebied'=>$rings,'lat'=>$lat,'lon'=>$lon,
-    'link'=>'https://actueel.nl-alert.nl/alert/'.aaBrUriComp((string)$a['id']).'/'];
+    'link'=>'https://actueel.nl-alert.nl/alert/'.aaBrUriComp((string)$a['id']).'/','land'=>$land];
 }
 
 // ------------------------------------------------------------------ Burgernet
@@ -123,12 +125,21 @@ function aaBurgernetStraat(mixed $report): ?string {
   foreach($mm as $m){ $s=trim(($m[1]??'')!==''?$m[1]:($m[2]??'')); if(aaJsLen($s)>=5&&!preg_match('/^(Burgerweg|Snelweg|Rijksweg|Onderweg|Uitweg|Omweg|Zijweg)$/',$s))return $s; }
   return null;
 }
-function aaFromBurgernet(mixed $a, int $now): ?array {
+/**
+ * $alle: also an action outside the working area, then 'land' => 1 with the place from the list ("location") and
+ * its centre when the name is unique in the Netherlands (no page is read for those).
+ */
+function aaFromBurgernet(mixed $a, int $now, bool $alle=false): ?array {
   if(!is_array($a))return null;
   $location=trim((string)($a['location']??'')); $key=aaPlaatsKey($location);
-  if($key!=='apeldoorn'&&$key!=='voorst')return null;
-  $plaats=aaBurgernetPlaats($a['report']??null,$location);
-  if(!$plaats||($key==='voorst'&&$plaats['naam']!=='Teuge'))return null;
+  $plaats=$key==='apeldoorn'||$key==='voorst'?aaBurgernetPlaats($a['report']??null,$location):null;
+  if($plaats&&$key==='voorst'&&$plaats['naam']!=='Teuge')$plaats=null;
+  $land=$plaats?0:1;
+  if($land){
+    if(!$alle||$location==='')return null;
+    $c=function_exists('aaLandelijkCentrum')?aaLandelijkCentrum($location):null;
+    $plaats=['naam'=>mb_convert_case(mb_strtolower($location),MB_CASE_TITLE),'lat'=>$c[0]??null,'lon'=>$c[1]??null];
+  }
   $link=(string)($a['link']??''); $idm=preg_match('~/burgernet/([^/?#]+)~',$link,$im)?$im[1]:null;
   $date=$a['date']??null;
   $ds=!array_key_exists('date',$a)?'undefined':($date===null?'null':(is_bool($date)?($date?'true':'false'):(is_scalar($date)?(string)$date:'')));
@@ -139,7 +150,7 @@ function aaFromBurgernet(mixed $a, int $now): ?array {
   return ['id'=>'burgernet:'.$id,'bron'=>'burgernet','startOnbekend'=>!$t,'titel'=>aaBurgernetTitel($report),'tekst'=>$report,'tekst_en'=>null,
     'plaats'=>$plaats['naam'],'niveau'=>null,'soort'=>aaBurgernetSoort($report),'start_at'=>$start,'end_at'=>null,
     'status'=>($a['isClosed']??null)===true?'beeindigd':'actief','gebied'=>null,'lat'=>$plaats['lat'],'lon'=>$plaats['lon'],
-    'link'=>$idm!==null?'https://www.burgernet.nl/burgernet/'.$idm:($link!==''?$link:null)];
+    'link'=>$idm!==null?'https://www.burgernet.nl/burgernet/'.$idm:($link!==''?$link:null),'land'=>$land];
 }
 function aaBnDecode(mixed $s): string {
   $s=(string)preg_replace('/<[^>]+>/',' ',(string)($s??''));
@@ -256,7 +267,26 @@ function aaKnmiLandelijk(mixed $data, int $now): array {
   usort($uit,fn($a,$b)=>aaLevelRank($b['niveau'])<=>aaLevelRank($a['niveau'])?:strcmp($a['start'],$b['start']));
   return $uit;
 }
-function aaFromKnmi(mixed $data, int $now, array $pagina=[]): array {
+/** The parts of a KNMI period that belong to the working area (the warnings shown to everybody). */
+function aaKnmiDeelRegio(array $q): bool { return $q['level']!=='green'&&($q['rings']?aaPolygonOverlaps($q['rings']):(bool)preg_match('/gelderland|heel nederland|alle provincies/i',$q['area'])); }
+/**
+ * KNMI warnings outside the working area ('land' => 1, stored as waarschuwingen.landelijk = 1), one per event, period and area (province or sea area), id
+ * "knmi:<event>:<start>:<area>". Only for devices with nationwide access.
+ */
+function aaFromKnmiLandelijk(mixed $data, int $now): array {
+  $gebieden=[];
+  foreach((is_array($data['warning_events']??null)?$data['warning_events']:[]) as $ev)foreach($ev['periods']??[] as $period)foreach($period['parts']??[] as $p){
+    $q=['level'=>aaBrNormLevel($p['level']??null),'area'=>aaTxt($p['area_description']??null),'rings'=>aaGeomRings($p['geometry']??null)];
+    if($q['level']!=='green'&&$q['area']!==''&&!aaKnmiDeelRegio($q))$gebieden[$q['area']]=true; }
+  $uit=[];
+  foreach(array_keys($gebieden) as $g){
+    $slug=trim((string)preg_replace('/[^a-z0-9]+/','-',mb_strtolower((string)Normalizer::normalize($g,Normalizer::FORM_KD))),'-')?:'gebied';
+    foreach(aaFromKnmi($data,$now,[],fn($q)=>$q['level']!=='green'&&$q['area']===$g&&!aaKnmiDeelRegio($q)) as $w)$uit[]=['id'=>$w['id'].':'.$slug,'plaats'=>$g,'land'=>1,'landelijk'=>null]+$w;
+  }
+  return $uit;
+}
+function aaFromKnmi(mixed $data, int $now, array $pagina=[], ?callable $kies=null): array {
+  $kies??='aaKnmiDeelRegio';
   $events=is_array($data['warning_events']??null)?$data['warning_events']:[]; $out=[];
   foreach($events as $ei=>$ev){
     $evid=array_key_exists('id',$ev)&&$ev['id']!==null?$ev['id']:$ei;
@@ -267,7 +297,7 @@ function aaFromKnmi(mixed $data, int $now, array $pagina=[]): array {
       if($start===null||$end===null)continue;
       $parts=[];
       foreach($period['parts']??[] as $p){ $q=['level'=>aaBrNormLevel($p['level']??null),'area'=>aaTxt($p['area_description']??null),'rings'=>aaGeomRings($p['geometry']??null),'impact'=>aaTxt($p['impact']??null),'instruction'=>aaTxt($p['instruction']??null)];
-        if($q['level']!=='green'&&($q['rings']?aaPolygonOverlaps($q['rings']):preg_match('/gelderland|heel nederland|alle provincies/i',$q['area'])))$parts[]=$q; }
+        if($kies($q))$parts[]=$q; }
       if(!$parts)continue;
       $niveau='green'; foreach($parts as $p)if(aaLevelRank($p['level'])>aaLevelRank($niveau))$niveau=$p['level'];
       $rings=array_merge(...array_map(fn($p)=>$p['rings'],$parts));
@@ -367,7 +397,8 @@ function aaKindWarning(array $berichten, ?array $prev, int $now): ?array {
     if($b['titel']!=='')$titel=$b['titel'];
     if($b['kop']!=='')$kop=$b['kop'];
   }
-  if($first['bron']==='vermistkind'&&!aaRaaktWerkgebied($cirkel))return null;
+  // Vermist Kind outside the working area: kept with landelijk = 1 (only for devices with nationwide access). AMBER is national.
+  $land=$first['bron']==='vermistkind'&&!aaRaaktWerkgebied($cirkel)?1:0;
   $afloop=null; foreach($lijst as $x)if(($x['soort']??'')==='afloop'){$afloop=$x;break;}
   $ended=(bool)$afloop||($prev['row']['status']??null)==='beeindigd';
   $tijdlijn=$ended?array_map(fn($x)=>($x['soort']??'')==='afloop'?$x:array_merge($x,['tekst'=>AA_VERWIJDERD]),$lijst):$lijst;
@@ -381,7 +412,7 @@ function aaKindWarning(array $berichten, ?array $prev, int $now): ?array {
     'plaats'=>$first['bron']==='amber'?'Nederland':(aaOr($first['gebied'])??aaOr($prev['row']['plaats']??null)),'niveau'=>null,'soort'=>aaOr($kop)??'Vermist',
     'start_at'=>$start,'end_at'=>$ended?(aaDateParse($afloop['at']??null)?:(aaOr($prev['row']['end_at']??null)??$now)):null,'status'=>$ended?'beeindigd':'actief',
     'gebied'=>$cirkel?[aaCircleRing($cirkel)]:null,'lat'=>$cirkel?$cirkel['lat']:null,'lon'=>$cirkel?$cirkel['lon']:null,'link'=>aaOr($first['link'])??AA_KIND_READMORE,
-    'berichten'=>$tijdlijn,'extra'=>['berichten'=>$tijdlijn,'cirkel'=>$cirkel,'foto'=>$ended?null:$foto,'foto_klein'=>$ended?null:$fotoKlein,'kop'=>$kop],
+    'land'=>$land,'berichten'=>$tijdlijn,'extra'=>['berichten'=>$tijdlijn,'cirkel'=>$cirkel,'foto'=>$ended?null:$foto,'foto_klein'=>$ended?null:$fotoKlein,'kop'=>$kop],
     '_nieuwBericht'=>(bool)$nieuw,'_soortNieuw'=>array_map(fn($b)=>$b['soort'],$nieuw)];
 }
 
@@ -514,7 +545,8 @@ function aaPolitieTijd(mixed $s): ?int {
   $asLocal=gmmktime((int)$l->format('G'),(int)$l->format('i'),(int)$l->format('s'),(int)$l->format('n'),(int)$l->format('j'),(int)$l->format('Y'))*1000;
   return $guess-($asLocal-$guess);
 }
-function aaPolitieItem(mixed $n): ?array {
+/** $alle: also news outside the working area ('landelijk' => true, place from the source, first location). */
+function aaPolitieItem(mixed $n, bool $alle=false): ?array {
   if(!is_array($n)||empty($n['titel'])||(empty($n['uid'])&&empty($n['url'])))return null;
   $alineas=[];
   foreach(is_array($n['alineas']??null)?$n['alineas']:[] as $a){
@@ -528,7 +560,12 @@ function aaPolitieItem(mixed $n): ?array {
   $locs=[]; foreach(is_array($n['locaties']??null)?$n['locaties']:[] as $l){ $la=$num($l,'latitude'); $lo=$num($l,'longitude'); if($la!==null&&$lo!==null)$locs[]=['lat'=>$la,'lon'=>$lo]; }
   $inG=false; $loc=null; foreach($locs as $l)if(aaInWerkgebied($l['lat'],$l['lon'],2)){$inG=true;$loc??=$l;}
   $plaatsen=aaPlaatsenIn($alles,$inG);
-  if(!$plaatsen&&!$inG)return null;
+  if(!$plaatsen&&!$inG){
+    if(!$alle)return null;
+    return ['bronId'=>(string)(aaOr($n['uid']??null)??$n['url']),'titel'=>trim(aaDecodeEntities($n['titel'])),'intro'=>$intro,'alineas'=>$alineas,'at'=>aaPolitieTijd($n['publicatiedatum']??null)??aaNow(),
+      'url'=>aaOr($n['url']??null)??'https://www.politie.nl/nieuws','plaats'=>aaOr(trim((string)($n['gebied']??'')))??'Nederland','plaatsen'=>[],'gebied'=>aaOr($n['gebied']??null),
+      'lat'=>$locs[0]['lat']??null,'lon'=>$locs[0]['lon']??null,'categorie'=>aaCategorieVan($n['titel'].' '.$intro),'landelijk'=>true];
+  }
   $plaats=null; foreach($plaatsen as $p)if($p!=='Apeldoorn'){$plaats=$p;break;} $plaats??=$plaatsen[0]??'Apeldoorn';
   return ['bronId'=>(string)(aaOr($n['uid']??null)??$n['url']),'titel'=>trim(aaDecodeEntities($n['titel'])),'intro'=>$intro,'alineas'=>$alineas,'at'=>aaPolitieTijd($n['publicatiedatum']??null)??aaNow(),
     'url'=>aaOr($n['url']??null)??'https://www.politie.nl/nieuws','plaats'=>$plaats,'plaatsen'=>$plaatsen,'gebied'=>aaOr($n['gebied']??null),

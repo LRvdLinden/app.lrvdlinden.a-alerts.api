@@ -193,3 +193,7 @@ CREATE INDEX IF NOT EXISTS installs_last_seen ON installs (last_seen);
 -- Push area of a device: regio (as before), nl or straal; only effective while its install has landelijk = 1.
 ALTER TABLE devices ADD COLUMN IF NOT EXISTS gebied VARCHAR(8) NOT NULL DEFAULT 'regio';
 CREATE INDEX IF NOT EXISTS devices_gebied ON devices (gebied);
+-- Warnings outside the working area (NL-Alert, Burgernet, Vermist Kind, KNMI per province): landelijk = 1, only for devices
+-- with nationwide access. Every other query reads landelijk = 0 (AA_PUBLIC_SELECT in waarschuwingen.php).
+ALTER TABLE waarschuwingen ADD COLUMN IF NOT EXISTS landelijk TINYINT NOT NULL DEFAULT 0;
+CREATE INDEX IF NOT EXISTS waarschuwingen_landelijk_start ON waarschuwingen (landelijk, start_at);
