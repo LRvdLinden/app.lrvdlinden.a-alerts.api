@@ -469,18 +469,26 @@ function aaZetStock(array $b): void {
 }
 /** Recipients of a beheer message on a news item (nieuws.js nieuwsOntvangers); queued, sent only when PUSH_ACTIEF. */
 function aaPushNieuws(string $id, string $kind, int $updateId=0): int {
-  $row=aaBhRows('SELECT id, soort, bron, ref, titel, plaats, data FROM nieuws WHERE id = ? AND hidden = 0',[$id])[0]??null; if(!$row)return 0;
+  $tok=aaNieuwsOntvangers($id);
+  if($tok)aaQueue("n:$kind:$id:$updateId",$tok);
+  return count($tok);
+}
+/** The devices for a news push (aaPushNieuws); with Mijn buurt on only articles whose place lies within the radius. */
+function aaNieuwsOntvangers(string $id): array {
+  $row=aaBhRows('SELECT id, soort, bron, ref, titel, plaats, lat, lon, data FROM nieuws WHERE id = ? AND hidden = 0',[$id])[0]??null; if(!$row)return [];
+  // Place of the article for Mijn buurt: its coordinate, else the centre of its place; none = no push to a device with a radius.
+  $plek=$row['lat']!==null&&$row['lon']!==null?[(float)$row['lat'],(float)$row['lon']]:(($c=aaWoonplaatsCentrum($row['plaats']??''))?[(float)$c['lat'],(float)$c['lon']]:null);
   $data=aaParse($row['data'],[])?:[]; $pl=($data['plaatsen']??null)?:null;
   $warning=$row['soort']==='politie'||$row['soort']==='regionaal'?null:aaGetWarning((string)$row['ref']);
   $prefs=aaDevicePrefs(); $tok=[];
   foreach(aaActiveDevices() as $d){ if(empty($d['enabled']))continue; $p=$prefs[$d['token']]??null;
+    if(aaStraalActief($d)&&($row['soort']==='politie'||$row['soort']==='regionaal')&&!($plek&&aaBinnenStraal($d,$plek[0],$plek[1])))continue;
     $n=['liveblog'=>($p['nieuwsLiveblog']??null)===true,'politie'=>($p['nieuwsPolitie']??null)===true,'regio'=>($p['nieuwsRegio']??null)===true];
     if($row['soort']==='politie'||$row['soort']==='regionaal'){ if($row['soort']==='politie'?!$n['politie']:!$n['regio'])continue;
       $ch=$d['plaatsen']; $ok=!$ch; foreach($ch as $c)foreach($pl?:[$row['plaats']] as $x)if(mb_strtolower((string)$x)===mb_strtolower((string)$c))$ok=true; if($ok)$tok[]=$d['token']; continue; }
     if(!$n['liveblog'])continue;
-    if(!$warning||aaWarningWanted($d,$p,['status'=>'actief']+$warning))$tok[]=$d['token']; }
-  if($tok)aaQueue("n:$kind:$id:$updateId",$tok);
-  return count($tok);
+    if($warning?aaWarningWanted($d,$p,['status'=>'actief']+$warning):(!aaStraalActief($d)||($plek&&aaBinnenStraal($d,$plek[0],$plek[1]))))$tok[]=$d['token']; }
+  return $tok;
 }
 
 // ------------------------------------------------------------------ bronnen (sources overview for the beheer)

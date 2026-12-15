@@ -207,9 +207,8 @@ function aaListNieuwsGebied(string $origin, string $gebied, mixed $soort=null, m
   if($cirkel){
     $plekken=[]; foreach(aaDb()->query('SELECT id, lat, lon FROM nieuws WHERE lat IS NOT NULL AND at > '.(aaNow()-8*86400000))->fetchAll() as $r)$plekken[$r['id']]=[(float)$r['lat'],(float)$r['lon']];
     $gewoon=array_values(array_filter($gewoon,function($x)use($cirkel,$plekken){
-      if(!in_array($x['soort'],['politie','regionaal'],true)&&empty($x['plaats']))return true;
-      $p=$plekken[$x['id']]??aaNieuwsPlek($x); if(!$p)return !in_array($x['soort'],['politie','regionaal'],true);
-      return aaDistanceKm($cirkel[0],$cirkel[1],$p[0],$p[1])<=$cirkel[2]; }));
+      // Only items with a place within the circle (no place = left out).
+      $p=$plekken[$x['id']]??aaNieuwsPlek($x); return $p!==null&&aaDistanceKm($cirkel[0],$cirkel[1],$p[0],$p[1])<=$cirkel[2]; }));
   }
   if($regios&&!in_array(6,$regios,true))$gewoon=[]; // the normal news is about the working area (region 6)
   $land=[];
@@ -218,7 +217,7 @@ function aaListNieuwsGebied(string $origin, string $gebied, mixed $soort=null, m
     foreach(aaPolitieLandelijk($cirkel) as $p){
       if(isset($bekend[$p['id']])||(int)$p['at']<$grens||(int)$p['at']>=$voor)continue;
       $pl=$p['lat']!==null?[(float)$p['lat'],(float)$p['lon']]:aaNieuwsPlek(['plaats'=>$p['plaats']]);
-      if($cirkel&&$pl&&aaDistanceKm($cirkel[0],$cirkel[1],$pl[0],$pl[1])>$cirkel[2])continue;
+      if($cirkel&&(!$pl||aaDistanceKm($cirkel[0],$cirkel[1],$pl[0],$pl[1])>$cirkel[2]))continue;
       if($regios&&!($pl&&in_array(aaVrVan($pl[0],$pl[1]),$regios,true)))continue;
       $land[]=aaSamenvatting(aaPolitieRij($p),$origin,$stock)+['landelijk'=>true];
     }

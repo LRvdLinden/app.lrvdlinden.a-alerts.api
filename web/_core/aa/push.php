@@ -180,9 +180,17 @@ function aaIsContactMeldkamer(array $m): bool {
 function aaIsTestOproep(array $m): bool {
   return (bool)preg_match('/\\btest(oproep|bericht|melding|alarm|page|paging)?\\b|\\bproef(alarm|oproep)\\b/iu',(string)(($m['full_melding']??'')?:($m['title']??'')));
 }
+/** "Mijn buurt" is on: a radius with a point. Then nothing from outside that radius reaches the device (Léon, 15-12-2026). */
+function aaStraalActief(array $d): bool { return ($d['radius_km']??0)>0&&($d['lat']??null)!==null&&($d['lon']??null)!==null; }
+/** Within the radius of the device; no point = not within. */
+function aaBinnenStraal(array $d, mixed $lat, mixed $lon): bool {
+  return is_numeric($lat)&&is_numeric($lon)&&aaDistanceKm((float)$d['lat'],(float)$d['lon'],(float)$lat,(float)$lon)<=(float)$d['radius_km'];
+}
 function aaMeldingWanted(array $d, ?array $prefs, array $m, ?int $ms=null): bool {
   // Hidden kinds ("Graag contact meldkamer", test calls): never a push, also not for a followed capcode.
   if((!empty($prefs['verbergContact'])&&aaIsContactMeldkamer($m))||(!empty($prefs['verbergTest'])&&aaIsTestOproep($m)))return false;
+  // Mijn buurt on: only alerts within the radius, also for a followed capcode and every profile (no coordinate = no push).
+  if(aaStraalActief($d)&&!aaBinnenStraal($d,$m['lat']??null,$m['lon']??null))return false;
   if(!empty($d['enabled'])&&aaVolgtCapcode($prefs,$m)&&!(aaIsQuiet($d,$ms)&&!(!empty($d['critical'])&&aaIsUrgent($m))))return true;
   $prof=$prefs['profielen']??null;
   if(!is_array($prof)||!$prof)return aaMatches($d,$m,$ms);
@@ -246,6 +254,7 @@ function aaIsGrootIncident(array $m): bool {
 }
 function aaGrootWanted(array $d, ?array $prefs, array $m, ?int $ms=null): bool {
   $g=$prefs['groot']??null; if(empty($d['enabled'])||empty($g['aan'])||!aaIsGrootIncident($m))return false;
+  if(aaStraalActief($d)&&!aaBinnenStraal($d,$m['lat']??null,$m['lon']??null))return false;
   if(!empty($g['plaatsen'])&&!aaMatchesPlaatsen($g['plaatsen'],$m))return false;
   return !(aaIsQuiet($d,$ms)&&!(!empty($d['critical'])&&aaIsUrgent($m)));
 }
@@ -254,8 +263,9 @@ function aaWithinRadius(array $d, array $w): bool {
   if(is_array($w['gebied']??null)&&$w['gebied']&&$w['bron']!=='burgernet'){
     foreach($w['gebied'] as $ring){ if(aaInRing($ring,$lat,$lon))return true; foreach($ring as [$x,$y])if(aaDistanceKm($lat,$lon,(float)$y,(float)$x)<=$r)return true; } return false;
   }
-  if(($w['lat']??null)!==null&&($w['lon']??null)!==null)return aaDistanceKm($lat,$lon,(float)$w['lat'],(float)$w['lon'])<=$r+2;
-  return true;
+  // A point (Burgernet street or place): within the radius itself. No area and no point (VNOG without a place, ...): not within.
+  if(($w['lat']??null)!==null&&($w['lon']??null)!==null)return aaDistanceKm($lat,$lon,(float)$w['lat'],(float)$w['lon'])<=$r;
+  return false;
 }
 function aaWantsPush(array $d, ?array $p, array $w): bool {
   if(!$p||empty($d['enabled']))return false;
@@ -263,7 +273,8 @@ function aaWantsPush(array $d, ?array $p, array $w): bool {
   if($w['bron']==='burgernet'&&empty($p['burgernet']))return false;
   if($w['bron']==='knmi'&&!in_array($w['niveau'],$p['knmi']??[],true))return false;
   if($w['bron']==='amber')return !empty($p['amber']);
-  if($w['bron']==='vermistkind')return !empty($p['vermistkind']);
+  // Vermist Kind: with Mijn buurt on only when the search area (circle) touches the radius. AMBER (national, no place) as before.
+  if($w['bron']==='vermistkind')return !empty($p['vermistkind'])&&(!aaStraalActief($d)||aaWithinRadius($d,$w));
   if($w['bron']==='vnog'&&empty($p['vnog']))return false;
   if(($d['radius_km']??0)>0&&$d['lat']!==null&&$d['lon']!==null&&!aaWithinRadius($d,$w))return false;
   $chosen=$d['plaatsen']??[]; if(!$chosen)return true;

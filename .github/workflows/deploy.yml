@@ -30,3 +30,7 @@ jobs:
         run: php test/veiligheidsregios.php
       - name: Landelijke meldingen alleen voor toestellen met toegang
         run: php test/landelijk.php
+      - name: Mijn buurt laat niets van buiten de straal door
+        run: php test/straal.php
+      - name: Verkeer met gebied (landelijke toestellen)
+        run: php test/verkeer-gebied.php
