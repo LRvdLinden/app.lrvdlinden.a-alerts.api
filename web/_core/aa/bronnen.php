@@ -122,7 +122,7 @@ function aaVnogLocatie(array $w): array {
   $straat=$w['extra']['straat']??null;
   if(!$straat||($w['extra']['plek']??null)==='beheer'||(($w['lat']??null)!==null&&!empty($w['extra']['incident'])))return $w;
   $q=aaDb()->prepare('SELECT m.guid, m.incident, m.dienst, COALESCE(o.locatie, m.locatie) AS locatie, COALESCE(o.lat, m.lat) AS lat, COALESCE(o.lon, m.lon) AS lon FROM meldingen m
-    LEFT JOIN overrides o ON o.guid = m.guid WHERE COALESCE(o.hidden, 0) = 0 AND m.datum BETWEEN ? AND ? AND COALESCE(o.lat, m.lat) IS NOT NULL ORDER BY m.datum, m.volgorde LIMIT 400');
+    LEFT JOIN overrides o ON o.guid = m.guid WHERE m.landelijk = 0 AND COALESCE(o.hidden, 0) = 0 AND m.datum BETWEEN ? AND ? AND COALESCE(o.lat, m.lat) IS NOT NULL ORDER BY m.datum, m.volgorde LIMIT 400');
   $q->execute([$w['start_at']-AA_VNOG_VOOR_MS,$w['start_at']+AA_VNOG_NA_MS]);
   $in=array_values(array_filter($q->fetchAll(),fn($r)=>aaInStraat($r['locatie'],$straat)));
   $m=null; foreach($in as $r)if($r['dienst']==='brandweer'){$m=$r;break;} $m??=$in[0]??null;

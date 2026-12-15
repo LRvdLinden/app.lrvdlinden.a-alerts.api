@@ -75,12 +75,17 @@ function docsLiveState(): array {
   // --- P2000 via own Koyeb intake
   $kStart=docsMsOf(docsKv($db,'aa_koyeb_start')); $kMsg=docsMsOf(docsKv($db,'koyeb_last_message')); $kAdd=docsMsOf(docsKv($db,'koyeb_last_added'));
   $kErr=docsMsOf(docsKv($db,'koyeb_last_error')); $kErrT=docsKv($db,'koyeb_last_error_text');
-  $nKoyeb=$aa?(int)docsScalar($db,"SELECT COUNT(*) FROM meldingen WHERE bron = 'koyeb'"):0;
+  $nKoyeb=$aa?(int)docsScalar($db,"SELECT COUNT(*) FROM meldingen WHERE bron = 'koyeb' AND landelijk = 0"):0;
   $p2State=$kMsg&&$now-$kMsg<180000?'live':($kStart?'fout':'gepland');
+  // Nationwide alerts (landelijk = 1): only for devices with nationwide access from the beheer, kept 7 days.
+  $nLand=$aa?(int)(docsScalar($db,'SELECT COUNT(*) FROM meldingen WHERE landelijk = 1')??0):0; $stroom=json_decode((string)docsKv($db,'p2000_stroom'),true);
+  $tLand=is_array($stroom['totaal']??null)?$stroom['totaal']:null; $uLand=is_array($stroom['uren']??null)?max(1,count($stroom['uren'])):1;
+  $landTekst=' · Buiten het werkgebied (alleen voor toestellen met landelijke toegang, 7 dagen bewaard): '.$nLand.' opgeslagen'
+    .($tLand?', stroom ±'.(int)round(((int)($tLand['buiten']??0))/$uLand).' items/uur buiten en ±'.(int)round(((int)($tLand['werkgebied']??0))/$uLand).'/uur binnen het werkgebied (laatste '.$uLand.' uur)':'');
   $login=null; if(is_file(__DIR__.'/aa/koyeb-login.php')){ require_once __DIR__.'/aa/koyeb-login.php'; $login=aaKoyebVerbinding()['soort']??null; }
   $loginTekst=$login==='website'?'Aanmelding: website-login met code van de beheerder van de stream (vers tijdstempel per verbinding)':($login==='homey'?'Aanmelding: eigen Homey-identiteit (reserve, zonder P2000_CODE)':'Aanmelding: niet ingesteld');
   $out['bronnen'][]=['id'=>'p2000','naam'=>'P2000 · eigen Koyeb-inname','icoon'=>'/images/website/icon_brandweer.png','staat'=>$p2State,
-    'laatst'=>$kMsg,'detail'=>$loginTekst.' · Laatste nieuwe melding uit het werkgebied: '.docsAgo($kAdd).' · '.$nKoyeb.' meldingen zelf binnengehaald sinds '.($kStart?docsAgo($kStart):'—')
+    'laatst'=>$kMsg,'detail'=>$loginTekst.' · Laatste nieuwe melding uit het werkgebied: '.docsAgo($kAdd).' · '.$nKoyeb.' meldingen zelf binnengehaald sinds '.($kStart?docsAgo($kStart):'—').$landTekst
       .($kErr&&(!$kMsg||$kErr>$kMsg)?' · laatste fout: '.(string)$kErrT:'')];
   $pp=$run('p2000.page');
   $out['bronnen'][]=['id'=>'p2000page','naam'=>'P2000 · p2000.page (eigen poller)','icoon'=>'/images/website/icon_ambulance.png','staat'=>'uit','laatst'=>$pp['at']??null,

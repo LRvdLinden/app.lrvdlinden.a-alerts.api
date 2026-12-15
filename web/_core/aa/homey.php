@@ -11,7 +11,7 @@ function aaHomeyActief(): bool { return setting('HOMEY_VIA_API')==='1'&&setting(
 
 function aaHomeyChanges(int $since): array {
   $db=aaDb();
-  $q=$db->prepare(AA_SELECT.' WHERE COALESCE(o.hidden, 0) = 0 AND m.created_at > ? ORDER BY m.created_at ASC LIMIT 40'); $q->execute([$since]);
+  $q=$db->prepare(AA_SELECT.' AND COALESCE(o.hidden, 0) = 0 AND m.created_at > ? ORDER BY m.created_at ASC LIMIT 40'); $q->execute([$since]);
   $meldingen=array_map('aaMeldingAPI',$q->fetchAll());
   $q=$db->prepare(AA_PUBLIC_SELECT.' AND (w.updated_at > ? OR w.first_seen > ? OR COALESCE(wo.updated_at, 0) > ?) ORDER BY w.start_at DESC LIMIT 40');
   $q->execute([$since,$since,$since]);

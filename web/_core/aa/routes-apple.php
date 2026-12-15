@@ -111,6 +111,8 @@ function aaRouteApple(string $path): void {
     }
     if($method==='POST'&&$path==='/v1/beheer/push')aaReply(200,aaBroadcast(aaJsonBody()));
     if($method==='GET'&&preg_match('#^/v1/beheer/toestel/([0-9A-Fa-f-]{6,9})$#',$path,$m))aaReply(200,aaZoekToestel($m[1]));
+    if($method==='GET'&&$path==='/v1/beheer/toestellen')aaReply(200,aaBeheerToestellen($_GET),['Cache-Control'=>'no-store']);
+    if($method==='POST'&&$path==='/v1/beheer/toestellen/landelijk')aaReply(200,aaZetLandelijk(aaJsonBody()),['Cache-Control'=>'no-store']);
     if($method==='POST'&&preg_match('#^/v1/beheer/toestel/([0-9A-Fa-f-]{6,9})/test$#',$path,$m))aaReply(200,aaTestToestel($m[1]));
     if($method==='GET'&&$path==='/v1/beheer/feedback')aaReply(200,aaFeedbackLijst($_GET));
     if(preg_match('#^/v1/beheer/feedback/(\d+)$#',$path,$m)){

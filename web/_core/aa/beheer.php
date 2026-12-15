@@ -103,12 +103,12 @@ function aaStatusInfo(): array {
   require_once __DIR__.'/status.php';
   return ['feed'=>['lastOk'=>$ok?aaIso((int)$ok):null,'lastError'=>$err&&(!$ok||(int)$err>(int)$ok)&&aaNow()-(int)$err<10*60000?('Koyeb: '.($errT?:'fout')):null,'bron'=>'Koyeb'],'cron'=>$cron?aaIso($cron):null,
     'apns'=>aaApnsConfigured(),'fcm'=>aaFcmConfigured(),'homey'=>setting('HOMEY_WEBHOOK_ID')!=='','weatherkit'=>aaWeatherConfigured(),'mapkit'=>aaMapkitConfigured(),
-    'mapsServer'=>aaMapsServerConfigured(),'radar'=>setting('KNMI_WMS_KEY')!=='','meldingenInDatabase'=>aaBhCount('SELECT COUNT(*) FROM meldingen'),
+    'mapsServer'=>aaMapsServerConfigured(),'radar'=>setting('KNMI_WMS_KEY')!=='','meldingenInDatabase'=>aaBhCount('SELECT COUNT(*) FROM meldingen WHERE landelijk = 0'),
     'outbox'=>aaBhCount('SELECT COUNT(*) FROM outbox'),'beheerApparaten'=>aaBhCount('SELECT COUNT(*) FROM admin_devices')];
 }
 function aaOverview(array $status): array {
   $today=aaDayKey(); $yesterday=aaDaysAgo(1); $a30=aaNow()-30*86400000;
-  $mr=aaBhRows('SELECT m.dienst, m.datum FROM meldingen m LEFT JOIN overrides o ON o.guid = m.guid WHERE COALESCE(o.hidden, 0) = 0 AND m.datum > ?',[aaNow()-(int)(2.2*86400000)]);
+  $mr=aaBhRows('SELECT m.dienst, m.datum FROM meldingen m LEFT JOIN overrides o ON o.guid = m.guid WHERE m.landelijk = 0 AND COALESCE(o.hidden, 0) = 0 AND m.datum > ?',[aaNow()-(int)(2.2*86400000)]);
   $it=aaBhRows('SELECT COUNT(*) AS totaal, SUM(CASE WHEN last_seen > ? THEN 1 ELSE 0 END) AS actief, SUM(CASE WHEN last_seen > ? AND apple_login = 1 THEN 1 ELSE 0 END) AS apple,
     SUM(CASE WHEN last_seen > ? AND push = 1 THEN 1 ELSE 0 END) AS push FROM installs',[$a30,$a30,$a30])[0];
   $int=fn($rows)=>array_map(fn($r)=>array_map(fn($v)=>is_string($v)&&is_numeric($v)&&!str_contains($v,'.')&&strlen($v)<15?(int)$v:$v,$r),$rows);
@@ -122,7 +122,7 @@ function aaOverview(array $status): array {
   $pages=aaBhRows('SELECT day, SUM(n) AS n FROM pageviews WHERE day >= ? GROUP BY day',[aaDaysAgo(29)]);
   $top=$int(aaBhRows('SELECT path, SUM(n) AS n FROM pageviews WHERE day >= ? GROUP BY path ORDER BY n DESC LIMIT 6',[aaDaysAgo(29)]));
   $devs=$int(aaBhRows('SELECT device, COUNT(*) AS n FROM visits WHERE day >= ? GROUP BY device',[aaDaysAgo(29)]));
-  $views=aaBhRows(AA_SELECT.' WHERE m.views > 0 ORDER BY m.views DESC LIMIT 8');
+  $views=aaBhRows(AA_SELECT.' AND m.views > 0 ORDER BY m.views DESC LIMIT 8');
   $push=aaBhCount('SELECT COUNT(*) FROM devices WHERE enabled = 1');
   $pd=[];$pdg=[];$vandaag=0;$gisteren=0;
   foreach($mr as $r){ $d=aaDayKey((int)$r['datum']); if($d===$today){$vandaag++;$pd[$r['dienst']]=($pd[$r['dienst']]??0)+1;} elseif($d===$yesterday){$gisteren++;$pdg[$r['dienst']]=($pdg[$r['dienst']]??0)+1;} }
@@ -140,13 +140,13 @@ function aaOverview(array $status): array {
 // ------------------------------------------------------------------ meldingen
 function aaAdminMeldingen(array $q): array {
   $s=mb_strtolower(trim((string)($q['q']??''))); $lim=min((int)($q['limit']??0)?:200,500);
-  $where='WHERE 1 = 1'; $args=[];
+  $where='AND 1 = 1'; $args=[];
   if(($q['hidden']??'')==='1')$where.=' AND COALESCE(o.hidden, 0) = 1';
   if($s!==''){ $where.=" AND (LOWER(COALESCE(o.title, m.title)) LIKE ? OR LOWER(m.stad) LIKE ? OR LOWER(COALESCE(o.locatie, m.locatie, '')) LIKE ? OR m.capcode LIKE ? OR LOWER(COALESCE(o.categorie, m.categorie, '')) LIKE ?)"; $l="%$s%"; array_push($args,$l,$l,$l,$l,$l); }
   return array_map('aaMeldingAPI',aaBhRows(AA_SELECT." $where ORDER BY m.datum DESC LIMIT ".max(1,$lim),$args));
 }
 function aaUpdateMelding(string $guid, array $b): ?array {
-  if(!aaBhCount('SELECT COUNT(*) FROM meldingen WHERE guid = ?',[$guid]))throw new AaHttpError(404,'Melding niet gevonden');
+  if(!aaBhCount('SELECT COUNT(*) FROM meldingen WHERE guid = ? AND landelijk = 0',[$guid]))throw new AaHttpError(404,'Melding niet gevonden');
   if(!empty($b['reset']))aaDb()->prepare('DELETE FROM overrides WHERE guid = ?')->execute([$guid]);
   else{
     $cur=aaBhRows('SELECT * FROM overrides WHERE guid = ?',[$guid])[0]??[];
@@ -217,16 +217,54 @@ function aaToestelCode(mixed $id): ?string { $h=strtoupper(substr(preg_replace('
 function aaToestelPrefix(string $code): string { $h=strtolower(preg_replace('/[^0-9a-f]/i','',$code)); if(strlen($h)<6||strlen($h)>8)throw new AaHttpError(400,'Toestel-ID is 8 tekens, bijvoorbeeld 3F9A-12BC'); return $h; }
 function aaZoekToestel(string $code): array {
   $like=substr(aaToestelPrefix($code),0,8).'%'; $out=[];
-  foreach(aaBhRows("SELECT id, platform, model, os_version, app_version, build, apple_login, push, language, first_seen, last_seen FROM installs WHERE REPLACE(id, '-', '') LIKE ? ORDER BY last_seen DESC LIMIT 5",[$like]) as $i){
+  foreach(aaBhRows("SELECT id, platform, model, os_version, app_version, build, apple_login, push, language, first_seen, last_seen, landelijk FROM installs WHERE REPLACE(id, '-', '') LIKE ? ORDER BY last_seen DESC LIMIT 5",[$like]) as $i){
     $dev=aaBhRows('SELECT d.token, d.platform, d.environment, d.language, d.app_version, d.enabled, d.quiet, d.radius_km, d.updated_at, p.data AS prefs FROM device_install di JOIN devices d ON d.token = di.token
       LEFT JOIN device_prefs p ON p.token = d.token WHERE di.install_id = ? ORDER BY d.updated_at DESC LIMIT 3',[$i['id']]);
     $out[]=['code'=>aaToestelCode($i['id']),'platform'=>$i['platform'],'model'=>$i['model'],'os'=>$i['os_version'],'app_version'=>$i['app_version'],'build'=>$i['build'],
       'apple_login'=>(bool)$i['apple_login'],'push_aan'=>(bool)$i['push'],'taal'=>$i['language'],'eerst'=>aaIso((int)$i['first_seen']),'laatst'=>aaIso((int)$i['last_seen']),
+      'landelijk'=>(int)($i['landelijk']??0)===1,
       'push'=>array_map(function($d){ $p=aaParse($d['prefs'],[])?:[]; return ['id'=>substr($d['token'],0,10),'platform'=>$d['platform'],'omgeving'=>$d['environment'],'app_version'=>$d['app_version'],
         'aan'=>(bool)$d['enabled'],'stille_uren'=>(bool)$d['quiet'],'straal_km'=>$d['radius_km']===null?null:aaNum($d['radius_km']),'bijgewerkt'=>$d['updated_at']?aaIso((int)$d['updated_at']):null,
         'profielen'=>count($p['profielen']??[]),'heli_zones'=>count($p['heli']['zones']??[]),'groot_incident'=>!empty($p['groot']['aan']),'capcodes'=>count($p['capcodes']??[])]; },$dev)];
   }
   return ['gevonden'=>count($out),'toestellen'=>$out];
+}
+/**
+ * GET /v1/beheer/toestellen?zoek=&landelijk=0|1&limit=100&offset=0: every install (toestel-ID), newest "laatst" first.
+ * zoek: toestel-ID with or without dash (prefix of the hex), model or platform.
+ */
+function aaBeheerToestelAPI(array $i): array {
+  $platform=(string)($i['platform']??'');
+  return ['id'=>$i['id'],'code'=>aaToestelCode($i['id']),'platform'=>$platform,'model'=>$i['model'],'os'=>$i['os_version'],'app_version'=>$i['app_version'],
+    'build'=>$i['build']===null?null:(string)$i['build'],'push'=>(int)($i['push']??0)===1||(int)($i['push_reg']??0)===1,'taal'=>$i['language'],
+    'eerst'=>aaIso((int)$i['first_seen']),'laatst'=>aaIso((int)$i['last_seen']),'landelijk'=>(int)($i['landelijk']??0)===1,
+    'landelijk_sinds'=>($i['landelijk_sinds']??null)!==null?aaIso((int)$i['landelijk_sinds']):null];
+}
+const AA_TOESTEL_VELDEN="i.id, i.platform, i.model, i.os_version, i.app_version, i.build, i.push, i.language, i.first_seen, i.last_seen, i.landelijk, i.landelijk_sinds,
+  (SELECT COUNT(*) FROM device_install di JOIN devices d ON d.token = di.token WHERE di.install_id = i.id AND d.enabled = 1) AS push_reg";
+function aaBeheerToestellen(array $q): array {
+  $lim=min(max((int)($q['limit']??100)?:100,1),500); $off=max(0,(int)($q['offset']??0));
+  $w='WHERE 1 = 1'; $args=[];
+  if(isset($q['landelijk'])&&in_array((string)$q['landelijk'],['0','1'],true)){ $w.=' AND i.landelijk = ?'; $args[]=(int)$q['landelijk']; }
+  $z=mb_strtolower(trim(mb_substr((string)($q['zoek']??''),0,60)));
+  if($z!==''){
+    $hex=preg_replace('/[^0-9a-f]/','',$z); $delen=[]; $l='%'.$z.'%';
+    if($hex!==''&&preg_match('/^[0-9a-f-]+$/',$z)){ $delen[]="REPLACE(i.id, '-', '') LIKE ?"; $args[]=substr($hex,0,32).'%'; }
+    $delen[]='LOWER(COALESCE(i.model, \'\')) LIKE ?'; $args[]=$l; $delen[]='LOWER(i.platform) LIKE ?'; $args[]=$l;
+    $w.=' AND ('.implode(' OR ',$delen).')';
+  }
+  $totaal=aaBhCount("SELECT COUNT(*) FROM installs i $w",$args);
+  $rows=aaBhRows('SELECT '.AA_TOESTEL_VELDEN." FROM installs i $w ORDER BY i.last_seen DESC LIMIT $lim OFFSET $off",$args);
+  return ['totaal'=>$totaal,'toestellen'=>array_map('aaBeheerToestelAPI',$rows)];
+}
+/** POST /v1/beheer/toestellen/landelijk {"id":"<install id>","aan":true|false} → the updated device. */
+function aaZetLandelijk(array $b): array {
+  $id=strtolower(trim((string)($b['id']??''))); if(!preg_match('/^[0-9a-f-]{32,40}$/',$id))throw new AaHttpError(400,'Ongeldig toestel (volledige installatie-id verwacht)');
+  if(!is_bool($b['aan']??null))throw new AaHttpError(400,'aan moet true of false zijn');
+  if(!aaBhCount('SELECT COUNT(*) FROM installs WHERE id = ?',[$id]))throw new AaHttpError(404,'Toestel niet gevonden');
+  if($b['aan'])aaDb()->prepare('UPDATE installs SET landelijk = 1, landelijk_sinds = COALESCE(landelijk_sinds, ?) WHERE id = ?')->execute([aaNow(),$id]);
+  else aaDb()->prepare('UPDATE installs SET landelijk = 0, landelijk_sinds = NULL WHERE id = ?')->execute([$id]);
+  return aaBeheerToestelAPI(aaBhRows('SELECT '.AA_TOESTEL_VELDEN.' FROM installs i WHERE i.id = ?',[$id])[0]);
 }
 function aaTestToestel(string $code): array {
   $rows=aaBhRows("SELECT d.* FROM installs i JOIN device_install di ON di.install_id = i.id JOIN devices d ON d.token = di.token WHERE REPLACE(i.id, '-', '') LIKE ? LIMIT 5",[substr(aaToestelPrefix($code),0,8).'%']);
@@ -275,7 +313,7 @@ function aaSaveFeedback(string $guid, array $b): array {
   $reden=in_array($b['reden']??null,['locatie','dienst','prioriteit','dubbel','test','anders'],true)?$b['reden']:null;
   if(!$reden)throw new AaHttpError(400,'Kies een reden');
   $toel=is_string($b['toelichting']??null)?mb_substr(trim($b['toelichting']),0,500):'';
-  if(!str_starts_with($guid,'toestel:')){ if(!aaBhCount('SELECT COUNT(*) FROM meldingen WHERE guid = ?',[$guid]))throw new AaHttpError(404,'Melding niet gevonden'); }
+  if(!str_starts_with($guid,'toestel:')){ if(!aaBhCount('SELECT COUNT(*) FROM meldingen WHERE guid = ? AND landelijk = 0',[$guid]))throw new AaHttpError(404,'Melding niet gevonden'); }
   elseif($toel==='')throw new AaHttpError(400,'Schrijf wat er niet klopt');
   $hash=substr(hash('sha256','fb:'.aaClientIp()),0,16); $now=aaNow();
   if(aaBhCount('SELECT COUNT(*) FROM melding_feedback WHERE bron = ? AND at > ?',[$hash,$now-3600000])>=10)throw new AaHttpError(429,'Te veel meldingen, probeer het later opnieuw');
@@ -287,7 +325,7 @@ function aaSaveFeedback(string $guid, array $b): array {
 function aaFeedbackLijst(array $q): array {
   $st=$q['status']??null; $w=$st==='open'||$st==='afgehandeld'?'WHERE f.status = ?':'';
   $rows=aaBhRows("SELECT f.id, f.guid, f.reden, f.toelichting, f.lat, f.lon, f.platform, f.at, f.status, COALESCE(m.title, CASE WHEN f.guid LIKE 'toestel:%' THEN CONCAT('Toestel op de kaart: ', SUBSTRING(f.guid, 9)) END) AS title, m.stad, m.dienst, m.datum
-    FROM melding_feedback f LEFT JOIN meldingen m ON m.guid = f.guid $w ORDER BY f.at DESC LIMIT 200",$w?[$st]:[]);
+    FROM melding_feedback f LEFT JOIN meldingen m ON m.guid = f.guid AND m.landelijk = 0 $w ORDER BY f.at DESC LIMIT 200",$w?[$st]:[]);
   return ['open'=>aaBhCount("SELECT COUNT(*) FROM melding_feedback WHERE status = 'open'"),
     'items'=>array_map(fn($r)=>['id'=>(int)$r['id'],'lat'=>aaNum($r['lat']),'lon'=>aaNum($r['lon']),'at'=>aaIso((int)$r['at']),'datum'=>$r['datum']?aaIso((int)$r['datum']):null]+$r,$rows)];
 }
@@ -312,7 +350,7 @@ function aaVnogPlek(string $id, array $b): void {
   $q=aaDb()->prepare('SELECT data FROM waarschuwing_knmi WHERE id = ?'); $q->execute([$id]); $extra=aaParse($q->fetchColumn()?:null,null)?:[];
   if(($b['plek']??null)==='auto'){$extra['plek']=null;$extra['incident']=null;$lat=null;$lon=null;}
   elseif(($b['plek']??null)==='geen'){$extra['plek']='beheer';$extra['incident']=null;$lat=null;$lon=null;}
-  elseif(!empty($b['melding'])){ $m=aaBhRows('SELECT m.guid, m.incident, COALESCE(o.lat, m.lat) AS lat, COALESCE(o.lon, m.lon) AS lon FROM meldingen m LEFT JOIN overrides o ON o.guid = m.guid WHERE m.guid = ?',[(string)$b['melding']])[0]??null;
+  elseif(!empty($b['melding'])){ $m=aaBhRows('SELECT m.guid, m.incident, COALESCE(o.lat, m.lat) AS lat, COALESCE(o.lon, m.lon) AS lon FROM meldingen m LEFT JOIN overrides o ON o.guid = m.guid WHERE m.guid = ? AND m.landelijk = 0',[(string)$b['melding']])[0]??null;
     if(!$m)return; $extra['plek']='beheer'; $extra['incident']=$m['incident']?:$m['guid']; $lat=$m['lat']; $lon=$m['lon']; }
   else{ $lat=(float)($b['lat']??0); $lon=(float)($b['lon']??0); if(!($lat>50&&$lat<54&&$lon>3&&$lon<8))return; $extra['plek']='beheer'; }
   aaDb()->prepare('UPDATE waarschuwingen SET lat = ?, lon = ?, updated_at = ? WHERE id = ?')->execute([$lat,$lon,aaNow(),$id]);
@@ -453,16 +491,18 @@ function aaPushNieuws(string $id, string $kind, int $updateId=0): int {
 function aaBeheerBronnen(): array {
   require_once dirname(__DIR__).'/docs-status.php';
   $live=docsLiveState();
-  $rows=aaBhRows('SELECT capcode, prioriteit, dienst, stad, regio, locatie, grip, opschaling, lat, bron FROM meldingen WHERE datum > ?',[aaNow()-86400000]);
+  $rows=aaBhRows('SELECT capcode, prioriteit, dienst, stad, regio, locatie, grip, opschaling, lat, bron FROM meldingen WHERE landelijk = 0 AND datum > ?',[aaNow()-86400000]);
   $n=count($rows); $pct=fn(callable $f)=>$n?(int)round(100*count(array_filter($rows,$f))/$n):0;
   $vol=fn($v)=>$v!==null&&trim((string)$v)!==''&&strtolower(trim((string)$v))!=='onbekend';
   $dekking=['meldingen'=>$n,'capcodes'=>$pct(fn($r)=>$vol($r['capcode'])),'prioriteit'=>$pct(fn($r)=>$vol($r['prioriteit'])),
     'dienst'=>$pct(fn($r)=>$vol($r['dienst'])),'plaats'=>$pct(fn($r)=>$vol($r['stad'])),'regio'=>$pct(fn($r)=>$vol($r['regio'])),
     'straat'=>$pct(fn($r)=>$vol($r['locatie'])),'opschaling'=>$pct(fn($r)=>$vol($r['grip'])||$vol($r['opschaling'])),'locatie'=>$pct(fn($r)=>$r['lat']!==null)];
   $perBron=[]; foreach($rows as $r){ $b=(string)($r['bron']?:'onbekend'); $perBron[$b]=($perBron[$b]??0)+1; }
-  $uur=[]; foreach(aaBhRows('SELECT datum FROM meldingen WHERE datum > ?',[aaNow()-86400000]) as $r){ $h=(int)floor((aaNow()-(int)$r['datum'])/3600000); $uur[$h]=($uur[$h]??0)+1; }
+  $uur=[]; foreach(aaBhRows('SELECT datum FROM meldingen WHERE landelijk = 0 AND datum > ?',[aaNow()-86400000]) as $r){ $h=(int)floor((aaNow()-(int)$r['datum'])/3600000); $uur[$h]=($uur[$h]??0)+1; }
   $perUur=[]; for($h=23;$h>=0;$h--)$perUur[]=$uur[$h]??0;
-  return ['bijgewerkt'=>aaIso(aaNow()),'p2000'=>['bron'=>'Koyeb-stream','dekking'=>$dekking,'perBron'=>$perBron,'perUur'=>$perUur],
+  $lan=['opgeslagen'=>aaBhCount('SELECT COUNT(*) FROM meldingen WHERE landelijk = 1'),'laatste24u'=>aaBhCount('SELECT COUNT(*) FROM meldingen WHERE landelijk = 1 AND datum > ?',[aaNow()-86400000]),
+    'toestellen'=>aaBhCount('SELECT COUNT(*) FROM installs WHERE landelijk = 1'),'stroom'=>aaParse(aaKvGet('p2000_stroom'),null)];
+  return ['bijgewerkt'=>aaIso(aaNow()),'p2000'=>['bron'=>'Koyeb-stream','dekking'=>$dekking,'perBron'=>$perBron,'perUur'=>$perUur,'landelijk'=>$lan],
     'bronnen'=>array_map(fn($b)=>['id'=>$b['id'],'naam'=>$b['naam'],'staat'=>$b['staat'],'laatst'=>isset($b['laatst'])&&$b['laatst']?aaIso((int)$b['laatst']):null,'detail'=>$b['detail']??null],
       array_values(array_filter($live['bronnen'],fn($b)=>!in_array($b['id'],['p2000page','spiegel'],true)))),
     'database'=>$live['db'],'tabellen'=>$live['tabellen']];

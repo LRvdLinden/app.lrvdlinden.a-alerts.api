@@ -46,29 +46,32 @@ function aaDeviceKey(string $s): string { $t=rawurldecode($s); return preg_match
 final class AaHttpError extends RuntimeException { public function __construct(public int $status, string $m){ parent::__construct($m); } }
 function aaPushStrList(mixed $v, int $max=40): array { return is_array($v)?array_slice(array_values(array_filter($v,fn($x)=>is_string($x)&&mb_strlen($x)<64)),0,$max):[]; }
 function aaPushNum(mixed $v, float $min, float $max): int|float|null { return (is_int($v)||is_float($v))&&is_finite((float)$v)&&$v>=$min&&$v<=$max?$v:null; }
-function aaDeviceFrom(array $body): array {
+/** $landelijk: the linked install has nationwide access; only then does "gebied" count and may the radius reach 150 km. */
+function aaDeviceFrom(array $body, bool $landelijk=false): array {
   $android=($body['platform']??null)==='android'; $raw=(string)($body['token']??'');
   if($android&&!aaValidFcmToken($raw))throw new AaHttpError(400,'Invalid token');
   $token=$android?AA_FCM_PREFIX.$raw:strtolower($raw);
   if(!$android&&!preg_match('/^[0-9a-f]{64,200}$/',$token))throw new AaHttpError(400,'Invalid token');
   $s=is_array($body['settings']??null)?$body['settings']:[];
-  $radius=aaPushNum($s['radius_km']??null,0.5,100); $lat=aaPushNum($s['lat']??null,-90,90); $lon=aaPushNum($s['lon']??null,-180,180);
+  $gebied=$landelijk&&in_array($body['gebied']??($s['gebied']??null),['nl','straal'],true)?($body['gebied']??$s['gebied']):'regio';
+  $radius=aaPushNum($s['radius_km']??($body['radius_km']??null),0.5,$landelijk?150:100); $lat=aaPushNum($s['lat']??($body['lat']??null),-90,90); $lon=aaPushNum($s['lon']??($body['lon']??null),-180,180);
   return ['token'=>$token,'platform'=>$android?'android':(($body['platform']??null)==='macos'?'macos':'ios'),
     'environment'=>$android?'fcm':(($body['environment']??null)==='sandbox'?'sandbox':'production'),
     'language'=>is_string($body['language']??null)?mb_substr($body['language'],0,8):'nl','app_version'=>is_string($body['app_version']??null)?mb_substr($body['app_version'],0,32):null,
     'enabled'=>($s['enabled']??null)!==false,'plaatsen'=>aaPushStrList($s['plaatsen']??null),'diensten'=>aaPushStrList($s['diensten']??null),
     'prioriteiten'=>array_map('strtoupper',aaPushStrList($s['prioriteiten']??null)),'quiet'=>(bool)($s['quiet']??false),
     'quiet_from'=>aaPushNum($s['quiet_from']??null,0,1439)??1380,'quiet_to'=>aaPushNum($s['quiet_to']??null,0,1439)??420,'critical'=>($s['critical']??null)!==false,
-    'radius_km'=>$radius&&$lat!==null&&$lon!==null?$radius:null,'lat'=>$radius&&$lat!==null?round($lat*1000)/1000:null,'lon'=>$radius&&$lon!==null?round($lon*1000)/1000:null];
+    'radius_km'=>$radius&&$lat!==null&&$lon!==null?$radius:null,'lat'=>$radius&&$lat!==null?round($lat*1000)/1000:null,'lon'=>$radius&&$lon!==null?round($lon*1000)/1000:null,
+    'gebied'=>$gebied];
 }
 function aaUpsertDevice(array $d): void {
   $now=aaNow();
-  aaDb()->prepare('INSERT INTO devices (token, platform, environment, language, app_version, enabled, plaatsen, diensten, prioriteiten, quiet, quiet_from, quiet_to, critical, radius_km, lat, lon, created_at, updated_at, eigen, via_worker)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?) ON DUPLICATE KEY UPDATE eigen=1, via_worker=VALUES(via_worker), platform=VALUES(platform), environment=VALUES(environment), language=VALUES(language), app_version=VALUES(app_version),
+  aaDb()->prepare('INSERT INTO devices (token, platform, environment, language, app_version, enabled, plaatsen, diensten, prioriteiten, quiet, quiet_from, quiet_to, critical, radius_km, lat, lon, created_at, updated_at, eigen, via_worker, gebied)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?) ON DUPLICATE KEY UPDATE eigen=1, via_worker=VALUES(via_worker), platform=VALUES(platform), environment=VALUES(environment), language=VALUES(language), app_version=VALUES(app_version),
     enabled=VALUES(enabled), plaatsen=VALUES(plaatsen), diensten=VALUES(diensten), prioriteiten=VALUES(prioriteiten), quiet=VALUES(quiet), quiet_from=VALUES(quiet_from), quiet_to=VALUES(quiet_to),
-    critical=VALUES(critical), radius_km=VALUES(radius_km), lat=VALUES(lat), lon=VALUES(lon), updated_at=VALUES(updated_at)')
+    critical=VALUES(critical), radius_km=VALUES(radius_km), lat=VALUES(lat), lon=VALUES(lon), updated_at=VALUES(updated_at), gebied=VALUES(gebied)')
     ->execute([$d['token'],$d['platform'],$d['environment'],$d['language'],$d['app_version'],$d['enabled']?1:0,aaJson($d['plaatsen']),aaJson($d['diensten']),aaJson($d['prioriteiten']),
-      $d['quiet']?1:0,$d['quiet_from'],$d['quiet_to'],$d['critical']?1:0,$d['radius_km'],$d['lat'],$d['lon'],$now,$now,aaViaWorker()?1:0]);
+      $d['quiet']?1:0,$d['quiet_from'],$d['quiet_to'],$d['critical']?1:0,$d['radius_km'],$d['lat'],$d['lon'],$now,$now,aaViaWorker()?1:0,$d['gebied']??'regio']);
 }
 
 // ------------------------------------------------------------------ preferences
@@ -124,7 +127,8 @@ function aaKoppelInstall(string $token, mixed $installId): void {
 }
 /** POST /v1/devices */
 function aaRegisterDevice(array $body): void {
-  $d=aaDeviceFrom($body); aaUpsertDevice($d);
+  $landelijk=false; try{ $id=strtolower((string)($body['install_id']??'')); if(preg_match('/^[0-9a-f-]{32,40}$/',$id)){ $q=aaDb()->prepare('SELECT landelijk FROM installs WHERE id = ?'); $q->execute([$id]); $landelijk=(int)$q->fetchColumn()===1; } }catch(Throwable){}
+  $d=aaDeviceFrom($body,$landelijk); aaUpsertDevice($d);
   try{ aaKoppelInstall($d['token'],$body['install_id']??null); }catch(Throwable){}
   $s=is_array($body['settings']??null)?$body['settings']:[];
   $w=aaPrefsFrom($s['waarschuwingen']??null); $prof=aaProfielenFrom($s['profielen']??null); $cap=aaCapcodesFrom($s['capcodes']??null);
@@ -180,6 +184,54 @@ function aaMeldingWanted(array $d, ?array $prefs, array $m, ?int $ms=null): bool
   if(!is_array($prof)||!$prof)return aaMatches($d,$m,$ms);
   foreach($prof as $p)if(aaGeldt($p,$ms)&&aaMatches(['diensten'=>$p['diensten'],'plaatsen'=>$p['plaatsen'],'prioriteiten'=>$p['prioriteiten']]+$d,$m,$ms))return true;
   return false;
+}
+/**
+ * Matching for a device with nationwide access and gebied nl or straal: the place filter (also of the profiles) is ignored;
+ * services, priorities, quiet hours, profiles (their services) and hidden kinds stay. nl: no radius; straal: only within
+ * radius_km of lat/lon (no point known = nothing).
+ */
+function aaMeldingWantedGebied(array $d, ?array $prefs, array $m, ?int $ms=null): bool {
+  $g=$d['gebied']??'regio';
+  if($g!=='nl'&&$g!=='straal')return false;
+  $d['plaatsen']=[];
+  if($g==='nl')$d['radius_km']=null;
+  elseif(!(($d['radius_km']??0)>0&&($d['lat']??null)!==null&&($d['lon']??null)!==null))return false;
+  if(is_array($prefs['profielen']??null))foreach($prefs['profielen'] as &$p)$p['plaatsen']=[]; unset($p);
+  return aaMeldingWanted($d,$prefs,$m,$ms);
+}
+/**
+ * token => true for the devices that get pushes outside the working area: enabled, gebied nl or straal, and linked
+ * (device_install) to an install with landelijk = 1. A small set, read by index; landelijk alerts are only matched here.
+ */
+function aaLandelijkeDevices(): array {
+  // The intake is one long cron process: read at most every 30 seconds (an access switched off in the beheer is also
+  // checked again at sending, see aaDrain).
+  static $c=null, $at=0.0; if($c!==null&&microtime(true)-$at<30&&empty($GLOBALS['aaTestDb']))return $c;
+  $q=aaDb()->query("SELECT d.* FROM devices d JOIN device_install di ON di.token = d.token JOIN installs i ON i.id = di.install_id
+    WHERE d.enabled = 1 AND d.gebied IN ('nl', 'straal') AND i.landelijk = 1".(aaPushModus()==='eigen'?' AND d.eigen = 1':''));
+  $o=[]; foreach($q->fetchAll() as $r){ $d=aaDeviceRow($r); $o[$d['token']]=$d; } $at=microtime(true); return $c=$o;
+}
+function aaDevicePrefsVoor(array $tokens): array {
+  if(!$tokens)return []; $q=aaDb()->prepare('SELECT token, data FROM device_prefs WHERE token IN ('.implode(',',array_fill(0,count($tokens),'?')).')'); $q->execute(array_values($tokens));
+  $o=[]; foreach($q->fetchAll() as $r)$o[$r['token']]=aaParse($r['data'],null); return $o;
+}
+/**
+ * The devices that get a push for alert $m. Working area: every device as before, except that a device with nationwide
+ * access and gebied nl/straal is matched without its place filter. Outside the working area (landelijk): ONLY the
+ * devices with nationwide access and gebied nl/straal, never an ordinary device.
+ */
+function aaOntvangersVoorMelding(array $m): array {
+  $lan=aaLandelijkeDevices(); $t=[];
+  if(!empty($m['landelijk'])){
+    $prefs=aaDevicePrefsVoor(array_keys($lan));
+    foreach($lan as $tok=>$d)if(aaMeldingWantedGebied($d,$prefs[$tok]??null,$m))$t[]=$tok;
+    return $t;
+  }
+  $devices=aaActiveDevices(); $prefs=aaDevicePrefs();
+  foreach($devices as $d){ $p=$prefs[$d['token']]??null;
+    $ok=isset($lan[$d['token']])?aaMeldingWantedGebied($lan[$d['token']],$p,$m):aaMeldingWanted($d,$p,$m);
+    if($ok||aaGrootWanted($d,$p,$m))$t[]=$d['token']; }
+  return $t;
 }
 function aaIsGrootIncident(array $m): bool {
   if((float)($m['grip']??0)>0||($m['groot']??null)===true||str_contains((string)($m['vlaggen']??''),'groot')||preg_match('/middel|groot|grip/i',(string)($m['opschaling']??'')))return true;
@@ -292,8 +344,7 @@ function aaQueue(string $guid, array $tokens): void {
 }
 /** Queues a new P2000 alert for every device that wants it (ingest calls this; sending follows the PUSH_ACTIEF switch). */
 function aaQueueMelding(array $m): int {
-  $devices=aaActiveDevices(); $prefs=aaDevicePrefs(); $t=[];
-  foreach($devices as $d){ $p=$prefs[$d['token']]??null; if(aaMeldingWanted($d,$p,$m)||aaGrootWanted($d,$p,$m))$t[]=$d['token']; }
+  $t=aaOntvangersVoorMelding($m);
   aaQueue($m['guid'],$t); return count($t);
 }
 /** index.js warnings(): queues NL-Alert, Burgernet, KNMI, Amber and VNOG pushes for the devices that want them. */
@@ -333,9 +384,12 @@ function aaDrain(int $max=45): array {
       $up=null; if($kind==='a'){ $u=aaDb()->prepare('SELECT titel, tekst FROM nieuws_updates WHERE id = ?'); $u->execute([(int)$uid]); $up=$u->fetch()?:null; }
       $items[$g]=$it&&($kind!=='a'||$up)?['nieuws'=>$it,'kind'=>$kind,'update'=>$up]:null; }
     elseif(str_starts_with($g,'broadcast:')){ $b=aaKvGet($g); $items[$g]=$b?['broadcast'=>json_decode($b,true)]:null; }
-    else{ $m=aaGetMelding($g); $items[$g]=$m?['melding'=>$m+['datum'=>aaMs($m['datum_tijd'])]]:null; } }
+    else{ $m=aaGetMelding($g,false,true); $items[$g]=$m?['melding'=>$m+['datum'=>aaMs($m['datum_tijd'])]]:null; } }
+  $lan=null;
   foreach($rows as $row){
     $it=$items[$row['guid']]; if(!$it){$done->execute([$row['guid'],$row['token']]);continue;}
+    // A nationwide alert only ever goes to a device that still has nationwide access (checked again at sending).
+    if(!empty($it['melding']['landelijk'])){ $lan??=aaLandelijkeDevices(); if(!isset($lan[$row['token']])){$done->execute([$row['guid'],$row['token']]);continue;} }
     $dev=['token'=>$row['token'],'environment'=>$row['environment']];
     if(isset($it['nieuws']))$r=aaSendPush($dev,aaPayloadVoorNieuws($it['nieuws'],$row['language'],$it['kind'],$it['update']),['collapseId'=>substr($row['guid'],-64)]);
     elseif(isset($it['warning'])){ $w=$it['warning']; $k=$it['kind'];

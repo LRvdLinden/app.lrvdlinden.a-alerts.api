@@ -74,14 +74,14 @@ function aaLinkedMeldingen(array $w): array {
   $db=aaDb();
   if($w['bron']==='vnog'){
     $rows=[];
-    if(!empty($w['incident'])){ $q=$db->prepare(AA_SELECT.' WHERE COALESCE(o.hidden, 0) = 0 AND (m.incident = ? OR m.guid = ?) ORDER BY m.datum DESC LIMIT 40'); $q->execute([$w['incident'],$w['incident']]); $rows=$q->fetchAll(); }
-    elseif(!empty($w['straat'])){ $s=aaMs($w['start']); $q=$db->prepare(AA_SELECT.' WHERE COALESCE(o.hidden, 0) = 0 AND m.datum BETWEEN ? AND ? ORDER BY m.datum DESC LIMIT 400'); $q->execute([$s-AA_VNOG_VOOR_MS,$s+AA_VNOG_NA_MS]);
+    if(!empty($w['incident'])){ $q=$db->prepare(AA_SELECT.' AND COALESCE(o.hidden, 0) = 0 AND (m.incident = ? OR m.guid = ?) ORDER BY m.datum DESC LIMIT 40'); $q->execute([$w['incident'],$w['incident']]); $rows=$q->fetchAll(); }
+    elseif(!empty($w['straat'])){ $s=aaMs($w['start']); $q=$db->prepare(AA_SELECT.' AND COALESCE(o.hidden, 0) = 0 AND m.datum BETWEEN ? AND ? ORDER BY m.datum DESC LIMIT 400'); $q->execute([$s-AA_VNOG_VOOR_MS,$s+AA_VNOG_NA_MS]);
       $rows=array_slice(array_values(array_filter($q->fetchAll(),fn($m)=>aaInStraat($m['locatie'],$w['straat']))),0,40); }
     $rel=!empty($w['incident'])?'zelfde-incident':'zelfde-straat-rond-tijdstip';
     return array_map(fn($r)=>aaMeldingAPI($r)+['relatie'=>$rel],$rows);
   }
   $start=aaMs($w['start'])-2*3600000; $end=($w['einde']?aaMs($w['einde']):aaMs($w['start'])+6*3600000)+3600000;
-  $q=$db->prepare(AA_SELECT.' WHERE COALESCE(o.hidden, 0) = 0 AND m.datum BETWEEN ? AND ? ORDER BY m.datum DESC LIMIT 400'); $q->execute([$start,min($end,aaNow()+AA_DAY)]);
+  $q=$db->prepare(AA_SELECT.' AND COALESCE(o.hidden, 0) = 0 AND m.datum BETWEEN ? AND ? ORDER BY m.datum DESC LIMIT 400'); $q->execute([$start,min($end,aaNow()+AA_DAY)]);
   $list=[];
   foreach($q->fetchAll() as $r){ $m=aaMeldingAPI($r);
     if($w['bron']==='burgernet'){ if(!($w['plaats']&&aaMatchesPlaatsen([$w['plaats']],$m)&&$m['dienst']==='politie'))continue; }

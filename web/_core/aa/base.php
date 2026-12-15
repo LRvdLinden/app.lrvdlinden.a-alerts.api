@@ -7,7 +7,8 @@ declare(strict_types=1);
 require_once dirname(__DIR__).'/private-api.php';
 
 function aaNow(): int { return (int)floor(microtime(true)*1000); }
-function aaDb(): PDO { return privateDb(); }
+/** The database; the tests (test/landelijk.php) put an in-memory SQLite in $GLOBALS['aaTestDb']. */
+function aaDb(): PDO { return $GLOBALS['aaTestDb'] ?? privateDb(); }
 /** JS: new Date(ms).toISOString() */
 function aaIso(int|float $ms): string { $ms=(int)$ms; $s=intdiv($ms,1000); $r=$ms-$s*1000; if($r<0){$s--;$r+=1000;} return gmdate('Y-m-d\TH:i:s',$s).sprintf('.%03dZ',$r); }
 /** JS: Number(new Date(x)) for ISO dates, or null. */
@@ -27,12 +28,16 @@ function aaParse(?string $s, mixed $fallback=[]): mixed { if($s===null||$s==='')
 function aaEnsureSchema(PDO $db): void {
   $file=__DIR__.'/schema.sql'; $sql=(string)file_get_contents($file); $ver=hash('sha256',$sql);
   try{ if(aaKvGet('aa_schema')===$ver)return; }catch(Throwable){}
+  // Web requests run this too (right after a deploy, before the next cron): one process at a time, the others wait.
+  $lock=false; try{ $lock=(bool)$db->query("SELECT GET_LOCK('aa_schema', 20)")->fetchColumn(); if($lock&&aaKvGet('aa_schema')===$ver){ $db->query("SELECT RELEASE_LOCK('aa_schema')"); return; } }catch(Throwable){}
+  try{
   foreach(preg_split('/;\s*\n/',$sql) as $part){
     $st=trim((string)preg_replace('/^\s*--[^\n]*\n/m','',$part)); if($st==='')continue;
     if(!preg_match('/^(CREATE TABLE IF NOT EXISTS [a-z_]+ |CREATE INDEX IF NOT EXISTS [a-z_]+ ON [a-z_]+ |ALTER TABLE [a-z_]+ ADD COLUMN IF NOT EXISTS [a-z_]+ |ALTER TABLE [a-z_]+ MODIFY COLUMN [a-z_]+ )/',$st))throw new RuntimeException('aa_schema_statement');
     $db->exec($st);
   }
   aaKvSet('aa_schema',$ver);
+  }finally{ if($lock){ try{ $db->query("SELECT RELEASE_LOCK('aa_schema')"); }catch(Throwable){} } }
 }
 
 // ------------------------------------------------------------------ kv (kv.js)
@@ -192,8 +197,11 @@ function aaParseLatLon(mixed $s): ?array {
   return is_finite($a)&&is_finite($b)&&$a!=0.0?[$a,$b]:null;
 }
 /** rules.js fromFeed: one p2000.page record → alert, or null outside the area. */
-function aaFromFeed(array $r): ?array {
-  if(empty($r['uid'])||empty($r['melding'])||!isset(aaWoonplaatsKeys()[aaPlaatsKey($r['plaats']??'')]))return null;
+function aaFromFeed(array $r): ?array { $m=aaFromFeedAlle($r); return $m&&empty($m['landelijk'])?$m:null; }
+/** Same, also outside the working area: then 'landelijk' => 1 (stored apart, never shown to ordinary users). */
+function aaFromFeedAlle(array $r): ?array {
+  if(empty($r['uid'])||empty($r['melding']))return null;
+  $binnen=isset(aaWoonplaatsKeys()[aaPlaatsKey($r['plaats']??'')]);
   $text=trim((string)$r['melding']); $prio=aaPrioriteit($text);
   $caps=aaParse((string)($r['capcodes_json']??''),[]); $caps=is_array($caps['capcodes']??null)?$caps['capcodes']:[];
   $units=[];
@@ -214,7 +222,7 @@ function aaFromFeed(array $r): ?array {
     'locatie'=>$loc,'lat'=>$coord[0]??null,'lon'=>$coord[1]??null,'stad'=>$r['plaats'],'regio'=>($r['vr']??'')?:(($r['regio']??'')?:null),
     'capcode'=>$units[0]['code']??null,'categorie'=>aaCategorie($dienst,$prio,$text,$loc),
     'grip'=>!empty($r['grip'])&&$r['grip']!=='0'?$r['grip']:null,'opschaling'=>($r['soortopschaling']??'')?:null,
-    'eenheden'=>$units,'voertuigen'=>$veh,'link'=>($r['link']??'')?:'https://p2000.page/api','vlaggen'=>$vl?implode(',',$vl):null,'bron'=>'p2000page'];
+    'eenheden'=>$units,'voertuigen'=>$veh,'link'=>($r['link']??'')?:'https://p2000.page/api','vlaggen'=>$vl?implode(',',$vl):null,'bron'=>'p2000page','landelijk'=>$binnen?0:1];
 }
 
 // ------------------------------------------------------------------ koyeb-feed.js
@@ -236,11 +244,14 @@ function aaSameDispatch(array $a, array $b): bool {
   if(!empty($a['capcode'])&&!empty($b['capcode'])&&aaClean($a['capcode'])!==aaClean($b['capcode']))return false;
   return true;
 }
-function aaFromKoyeb(mixed $r): ?array {
+function aaFromKoyeb(mixed $r): ?array { $m=aaFromStroomAlle($r); return $m&&empty($m['landelijk'])?$m:null; }
+/** Same, also outside the working area: then 'landelijk' => 1 (stored apart, never shown to ordinary users). */
+function aaFromStroomAlle(mixed $r): ?array {
   if(!is_array($r))return null;
   $guid=aaClean($r['id']??''); $stad=aaClean($r['stad']??''); $raw=aaClean($r['p2000']??'');
   $stampRaw=$r['date']['timestamp']??($r['timestamp']??null); $stamp=is_numeric($stampRaw)?(float)$stampRaw:NAN;
-  if(!preg_match('/^[0-9a-f-]{16,64}$/i',$guid)||!isset(aaWoonplaatsKeys()[aaPlaatsKey($stad)])||$raw===''||!is_finite($stamp)||$stamp<=0||$stamp*1000>aaNow()+300000)return null;
+  if(!preg_match('/^[0-9a-f-]{16,64}$/i',$guid)||$raw===''||!is_finite($stamp)||$stamp<=0||$stamp*1000>aaNow()+300000)return null;
+  $binnen=isset(aaWoonplaatsKeys()[aaPlaatsKey($stad)]);
   $dienst=mb_strtolower(aaClean($r['dienst']??''));
   $units=[];
   foreach(is_array($r['capcodes']??null)?$r['capcodes']:[] as $c){ if(!is_array($c))continue; $parts=explode(' / ',aaClean($c['label']??''));
@@ -258,7 +269,7 @@ function aaFromKoyeb(mixed $r): ?array {
     'stad'=>$stad,'regio'=>aaClean($r['regio']??'')?:null,'capcode'=>$units[0]['code']??null,
     'categorie'=>aaClean($r['categorie']??'')?:aaCategorie($dienst,$prio,$raw,$locatie),
     'grip'=>$grip!==''&&$grip!=='0'?$grip:null,'opschaling'=>aaClean($r['soortopschaling']??'')?:null,'eenheden'=>$units,
-    'voertuigen'=>is_array($r['voertuigen']??null)?$r['voertuigen']:[],'link'=>'https://p2000.page/api','vlaggen'=>null,'bron'=>'koyeb'];
+    'voertuigen'=>is_array($r['voertuigen']??null)?$r['voertuigen']:[],'link'=>'https://p2000.page/api','vlaggen'=>null,'bron'=>'koyeb','landelijk'=>$binnen?0:1];
   $m['dedup_key']=aaDedupKey($m);
   return $m;
 }

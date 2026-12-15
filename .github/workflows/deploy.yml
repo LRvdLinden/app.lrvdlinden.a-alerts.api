@@ -28,3 +28,5 @@ jobs:
         run: php test/uitleg.php
       - name: Veiligheidsregio's (kaartlaag)
         run: php test/veiligheidsregios.php
+      - name: Landelijke meldingen alleen voor toestellen met toegang
+        run: php test/landelijk.php

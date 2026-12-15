@@ -14,9 +14,12 @@ function aaHealth(): array {
   $call=fn(string $f)=>function_exists($f)?(bool)$f():false;
   return ['ok'=>true,
     'feed'=>['configured'=>setting('P2000_PAGE_API_URL')!=='','lastOk'=>$iso('feed_ok'),'lastError'=>$err!==null&&$err!==''?$err:null],
-    'koyeb'=>['configured'=>$v!==null,'login'=>$v['soort']??null,'lastMessage'=>$iso('koyeb_last_message'),'lastAdded'=>$iso('koyeb_last_added')],
+    'koyeb'=>['configured'=>$v!==null,'login'=>$v['soort']??null,'lastMessage'=>$iso('koyeb_last_message'),'lastAdded'=>$iso('koyeb_last_added'),
+      // Items in the stream over the last hours (all, in the working area, elsewhere): a measurement of the stream, no alerts.
+      'stroom'=>(function()use($json){ $s=$json('p2000_stroom'); if(!is_array($s))return null; $t=$s['totaal']??[];
+        return ['sinds'=>$s['sinds']??null,'uren'=>is_array($s['uren']??null)?count($s['uren']):0,'items'=>(int)($t['items']??0),'werkgebied'=>(int)($t['werkgebied']??0),'buiten'=>(int)($t['buiten']??0)]; })()],
     'cron'=>$iso('cron_run'),'lastTry'=>$iso('feed_try'),
-    'meldingen'=>(int)$db->query('SELECT COUNT(*) FROM meldingen')->fetchColumn(),
+    'meldingen'=>(int)$db->query('SELECT COUNT(*) FROM meldingen WHERE landelijk = 0')->fetchColumn(),
     'apns'=>$call('aaApnsConfigured'),'fcm'=>$call('aaFcmConfigured'),'mapkit'=>$call('aaMapkitConfigured'),'weatherkit'=>$call('aaWeatherConfigured'),
     'mapsServer'=>$call('aaMapsServerConfigured'),'radar'=>$call('aaRadarConfigured'),
     'devices'=>(int)$db->query('SELECT COUNT(*) FROM devices WHERE enabled = 1')->fetchColumn(),

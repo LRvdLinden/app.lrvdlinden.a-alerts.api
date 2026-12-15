@@ -100,7 +100,7 @@ function aaAfwijkingen(int $now): array {
   $out=[]; $b=aaDb()->query('SELECT COUNT(*) AS n, MIN(created_at) AS oudste FROM outbox')->fetch();
   if((int)$b['n']>300||($b['oudste']&&$now-(int)$b['oudste']>5*AA_MIN))$out[]=['id'=>'wachtrij','tekst'=>'Push-wachtrij loopt achter: '.(int)$b['n'].' wachtend, oudste '.aaAgo($now-(int)$b['oudste'])];
   $uur=(int)(new DateTimeImmutable('@'.intdiv($now,1000)))->setTimezone(new DateTimeZone('Europe/Amsterdam'))->format('G');
-  $l=aaDb()->query('SELECT MAX(datum) FROM meldingen')->fetchColumn();
+  $l=aaDb()->query('SELECT MAX(datum) FROM meldingen WHERE landelijk = 0')->fetchColumn();
   if($uur>=8&&$uur<23&&$l&&$now-(int)$l>3*3600000)$out[]=['id'=>'stil','tekst'=>'Al '.aaAgo($now-(int)$l).' geen nieuwe P2000-melding (overdag ongebruikelijk)'];
   return $out;
 }
@@ -124,8 +124,8 @@ function aaStatusOverzicht(bool $beheer=false, ?int $now=null): array {
     $groepen[]=['id'=>$g['id'],'naam'=>$g['naam'],'naam_en'=>$g['naam_en'],'onderdelen'=>$ond]; }
   $ergste='ok'; foreach(aaOnderdelen() as $o){ $st=$s[$o['id']]['staat']??'ok'; if((AA_STATUS_RANG[$st]??0)>(AA_STATUS_RANG[$ergste]??0))$ergste=$st; }
   $start=aaStartVanDag($now);
-  $q=aaDb()->prepare('SELECT COUNT(*) AS n, MAX(datum) AS laatste FROM meldingen WHERE datum >= ?'); $q->execute([$start]); $m=$q->fetch();
-  $l=aaDb()->query('SELECT MAX(datum) FROM meldingen')->fetchColumn();
+  $q=aaDb()->prepare('SELECT COUNT(*) AS n, MAX(datum) AS laatste FROM meldingen WHERE landelijk = 0 AND datum >= ?'); $q->execute([$start]); $m=$q->fetch();
+  $l=aaDb()->query('SELECT MAX(datum) FROM meldingen WHERE landelijk = 0')->fetchColumn();
   $q=aaDb()->prepare('SELECT SUM(ok) AS ok, SUM(lat_sum) AS ls, SUM(lat_n) AS ln FROM status_push WHERE bucket >= ?'); $q->execute([$start-10*AA_MIN]); $p=$q->fetch();
   $o=['bijgewerkt'=>aaIso($now),'staat'=>$ergste,'groepen'=>$groepen,'incidenten'=>aaIncidentenLijst($now),
     'vandaag'=>['meldingen'=>(int)($m['n']??0),'pushmeldingen'=>(int)($p['ok']??0),'push_gem_s'=>!empty($p['ln'])?(int)round((float)$p['ls']/(float)$p['ln']/1000):null,'laatste_p2000'=>$l?aaIso((int)$l):null]];

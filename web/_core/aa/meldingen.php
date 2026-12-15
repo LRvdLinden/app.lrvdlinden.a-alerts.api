@@ -7,11 +7,18 @@ declare(strict_types=1);
  */
 require_once __DIR__.'/base.php';
 
-const AA_SELECT="SELECT m.guid, COALESCE(o.title, m.title) AS title, m.full_melding, m.dienst, m.prioriteit, m.datum,
+const AA_SELECT_BASIS="SELECT m.guid, COALESCE(o.title, m.title) AS title, m.full_melding, m.dienst, m.prioriteit, m.datum,
   COALESCE(o.locatie, m.locatie) AS locatie, COALESCE(o.lat, m.lat) AS lat, COALESCE(o.lon, m.lon) AS lon, m.stad, m.regio,
   m.capcode, COALESCE(o.categorie, m.categorie) AS categorie, m.grip, m.opschaling, m.eenheden, m.voertuigen, m.link, m.views, m.incident, m.vlaggen,
-  COALESCE(o.hidden, 0) AS hidden, (o.guid IS NOT NULL) AS edited
+  COALESCE(o.hidden, 0) AS hidden, (o.guid IS NOT NULL) AS edited, m.landelijk
   FROM meldingen m LEFT JOIN overrides o ON o.guid = m.guid";
+/**
+ * Every alert query for users, the website, Homey, widgets, statistics and the beheer starts with AA_SELECT: it already
+ * ends in "WHERE m.landelijk = 0", so callers add their conditions with " AND ...". Alerts outside the working area
+ * (landelijk = 1) are only read through AA_SELECT_ALLE, in landelijk.php and the push drain, after the device check.
+ */
+const AA_SELECT=AA_SELECT_BASIS." WHERE m.landelijk = 0";
+const AA_SELECT_ALLE=AA_SELECT_BASIS." WHERE 1 = 1";
 
 function aaNum(mixed $v): int|float|null { if($v===null)return null; $f=(float)$v; return floor($f)==$f&&abs($f)<1e15?(int)$f:$f; }
 /** db.js toAPI */
@@ -22,18 +29,20 @@ function aaMeldingAPI(?array $row): ?array {
   $out=['id'=>$row['guid'],'guid'=>$row['guid'],'title'=>$row['title'],'full_melding'=>$row['full_melding'],'dienst'=>$row['dienst'],
     'prioriteit'=>$row['prioriteit'],'datum_tijd'=>aaIso((int)$row['datum']),'locatie'=>$row['locatie'],
     'lat'=>$town['lat']??aaNum($row['lat']),'lon'=>$town['lon']??aaNum($row['lon'])];
-  if($town)$out['plaatscentrum']=true;
-  $out+=['stad'=>$row['stad'],'regio'=>$row['regio'],'provincie'=>'Gelderland','capcode'=>$row['capcode'],'categorie'=>$row['categorie'],
+  $landelijk=(int)($row['landelijk']??0)===1;
+  if($town||($landelijk&&str_contains((string)($row['vlaggen']??''),'plaatscentrum')))$out['plaatscentrum']=true;
+  $out+=['stad'=>$row['stad'],'regio'=>$row['regio'],'provincie'=>$landelijk?'':'Gelderland','capcode'=>$row['capcode'],'categorie'=>$row['categorie'],
     'grip'=>$row['grip'],'opschaling'=>$row['opschaling'],'eenheden'=>aaParse($row['eenheden']),'voertuigen'=>aaParse($row['voertuigen']),
     'link'=>$row['link'],'views'=>(int)$row['views'],'incident'=>$row['incident']??null];
   if(str_contains((string)($row['vlaggen']??''),'groot'))$out['groot']=true;
   $hm=aaHmPaal($row['title']??''); if($hm)$out['hm']=$hm;
   if(array_key_exists('hidden',$row)){$out['hidden']=(bool)(int)$row['hidden'];$out['edited']=(bool)(int)$row['edited'];}
+  if($landelijk)$out['landelijk']=true;
   return $out;
 }
 function aaListMeldingen(mixed $limit=null, mixed $before=null, mixed $plaats=null, mixed $eenheid=null): array {
   $lim=min(max((int)($limit?:300),1),1000);
-  $w=' WHERE COALESCE(o.hidden, 0) = 0'; $arg=[];
+  $w=' AND COALESCE(o.hidden, 0) = 0'; $arg=[];
   if($before!==null&&$before!==''){ $w.=' AND m.datum < ?'; $arg[]=aaMs($before)??0; }
   // ?plaats= (place of the alert, without case or dashes) and ?eenheid= (capcode of a unit): for the place and unit pages.
   $pk=aaPlaatsKey(mb_substr((string)($plaats??''),0,60));
@@ -45,28 +54,31 @@ function aaListMeldingen(mixed $limit=null, mixed $before=null, mixed $plaats=nu
   if($code!=='')$uit=array_values(array_filter($uit,function($m)use($code){ foreach($m['eenheden']??[] as $u)if(is_array($u)&&preg_replace('/\D/','',(string)($u['code']??''))===$code)return true; return false; }));
   return $uit;
 }
-function aaGetMelding(string $guid, bool $includeHidden=false): ?array {
-  $q=aaDb()->prepare(AA_SELECT.' WHERE m.guid = ?'); $q->execute([$guid]); $row=$q->fetch();
+/** $landelijk: also an alert outside the working area; only for a device with nationwide access (landelijk.php) and the push drain. */
+function aaGetMelding(string $guid, bool $includeHidden=false, bool $landelijk=false): ?array {
+  $q=aaDb()->prepare(($landelijk?AA_SELECT_ALLE:AA_SELECT).' AND m.guid = ?'); $q->execute([$guid]); $row=$q->fetch();
   if(!$row||((int)$row['hidden']&&!$includeHidden))return null;
   return aaMeldingAPI($row);
 }
 function aaIncidentMeldingen(string $incident): array {
-  $q=aaDb()->prepare(AA_SELECT.' WHERE m.incident = ? AND COALESCE(o.hidden, 0) = 0 ORDER BY m.datum ASC LIMIT 40'); $q->execute([$incident]);
+  $q=aaDb()->prepare(AA_SELECT.' AND m.incident = ? AND COALESCE(o.hidden, 0) = 0 ORDER BY m.datum ASC LIMIT 40'); $q->execute([$incident]);
   return array_map('aaMeldingAPI',$q->fetchAll());
 }
 function aaAddView(string $guid): ?int {
-  aaDb()->prepare('UPDATE meldingen SET views = views + 1 WHERE guid = ?')->execute([$guid]);
-  $q=aaDb()->prepare('SELECT views FROM meldingen WHERE guid = ?'); $q->execute([$guid]); $v=$q->fetchColumn();
+  aaDb()->prepare('UPDATE meldingen SET views = views + 1 WHERE guid = ? AND landelijk = 0')->execute([$guid]);
+  $q=aaDb()->prepare('SELECT views FROM meldingen WHERE guid = ? AND landelijk = 0'); $q->execute([$guid]); $v=$q->fetchColumn();
   return $v===false?null:(int)$v;
 }
 function aaInsertMelding(array $m): bool {
+  $landelijk=!empty($m['landelijk'])?1:0;
   $st=aaDb()->prepare('INSERT IGNORE INTO meldingen (guid, title, full_melding, dienst, prioriteit, datum, locatie, lat, lon, stad, regio, capcode,
-    categorie, grip, opschaling, eenheden, voertuigen, link, created_at, incident, vlaggen, dedup_key, bron) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
+    categorie, grip, opschaling, eenheden, voertuigen, link, created_at, incident, vlaggen, dedup_key, bron, landelijk) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
   $st->execute([$m['guid'],$m['title']??'',$m['full_melding']??null,($m['dienst']??'')?:'onbekend',$m['prioriteit']??null,(int)$m['datum'],$m['locatie']??null,
     $m['lat']??null,$m['lon']??null,$m['stad']??null,$m['regio']??null,$m['capcode']??null,$m['categorie']??null,$m['grip']??null,$m['opschaling']??null,
-    aaJson($m['eenheden']??[]),aaJson($m['voertuigen']??[]),$m['link']??null,$m['created_at']??aaNow(),$m['incident']??null,($m['vlaggen']??'')?:null,$m['dedup_key']??null,$m['bron']??null]);
+    aaJson($m['eenheden']??[]),aaJson($m['voertuigen']??[]),$m['link']??null,$m['created_at']??aaNow(),$m['incident']??null,($m['vlaggen']??'')?:null,$m['dedup_key']??null,$m['bron']??null,$landelijk]);
   $ok=$st->rowCount()>0;
-  if($ok)aaDb()->prepare('UPDATE meldingen SET volgorde = (SELECT v FROM (SELECT COALESCE(MAX(volgorde),0)+1 AS v FROM meldingen) x) WHERE guid = ? AND volgorde IS NULL')->execute([$m['guid']]);
+  // Nationwide alerts keep volgorde NULL: the MAX() below reads the whole table, too much for their volume.
+  if($ok&&!$landelijk)aaDb()->prepare('UPDATE meldingen SET volgorde = (SELECT v FROM (SELECT COALESCE(MAX(volgorde),0)+1 AS v FROM meldingen) x) WHERE guid = ? AND volgorde IS NULL')->execute([$m['guid']]);
   return $ok;
 }
 
@@ -148,11 +160,11 @@ function aaKenToe(array &$nieuw, array $eerder): void {
 }
 function aaRij(array $r): array { $r['datum']=(int)$r['datum']; $r['eenheden']=aaParse($r['eenheden']??null); $r['lat']=$r['lat']===null?null:(float)$r['lat']; $r['lon']=$r['lon']===null?null:(float)$r['lon']; return $r; }
 function aaRecenteVoorIncident(?int $tot=null): array {
-  $q=aaDb()->prepare('SELECT guid, title, dienst, prioriteit, datum, locatie, lat, lon, stad, grip, opschaling, eenheden, incident FROM meldingen WHERE datum > ? ORDER BY datum DESC LIMIT 150');
+  $q=aaDb()->prepare('SELECT guid, title, dienst, prioriteit, datum, locatie, lat, lon, stad, grip, opschaling, eenheden, incident FROM meldingen WHERE landelijk = 0 AND datum > ? ORDER BY datum DESC LIMIT 150');
   $q->execute([($tot??aaNow())-125*60000]); return array_map('aaRij',$q->fetchAll());
 }
 function aaIncidentHerstel(): int {
-  $q=aaDb()->prepare('SELECT guid, title, dienst, prioriteit, datum, locatie, lat, lon, stad, grip, opschaling, eenheden, incident FROM meldingen WHERE datum > ? ORDER BY datum ASC LIMIT 400');
+  $q=aaDb()->prepare('SELECT guid, title, dienst, prioriteit, datum, locatie, lat, lon, stad, grip, opschaling, eenheden, incident FROM meldingen WHERE landelijk = 0 AND datum > ? ORDER BY datum ASC LIMIT 400');
   $q->execute([aaNow()-6*3600000]); $alle=array_map('aaRij',$q->fetchAll());
   $upd=aaDb()->prepare('UPDATE meldingen SET incident = ? WHERE guid = ?');
   foreach($alle as &$m){
@@ -250,7 +262,7 @@ function aaStraatPunt(mixed $locatie, mixed $stad): ?array {
   aaKvSet($key,$p?implode(',',$p):'-'); return $p;
 }
 function aaHmHerstel(int $max=5, int $uren=48, int $rijen=40): int {
-  $q=aaDb()->prepare("SELECT guid, title, stad, lat, lon FROM meldingen WHERE datum > ? AND (title REGEXP 'A[0-9].*[0-9][,.][0-9]' OR title REGEXP 'N[0-9].*[0-9][,.][0-9]') ORDER BY datum DESC LIMIT ".(int)$rijen);
+  $q=aaDb()->prepare("SELECT guid, title, stad, lat, lon FROM meldingen WHERE landelijk = 0 AND datum > ? AND (title REGEXP 'A[0-9].*[0-9][,.][0-9]' OR title REGEXP 'N[0-9].*[0-9][,.][0-9]') ORDER BY datum DESC LIMIT ".(int)$rijen);
   $q->execute([aaNow()-$uren*3600000]); $n=0; $u=aaDb()->prepare('UPDATE meldingen SET lat = ?, lon = ? WHERE guid = ?');
   foreach($q->fetchAll() as $r){ if($n>=$max)break; $paal=aaHmPaal($r['title']); if(!$paal)continue; $p=aaHmPunt($paal,$r['stad']);
     if(!$p||((float)$r['lat']===$p[0]&&(float)$r['lon']===$p[1]))continue; $u->execute([$p[0],$p[1],$r['guid']]); $n++; }
@@ -261,7 +273,7 @@ function aaHmHerstel(int $max=5, int $uren=48, int $rijen=40): int {
  * and how many are on the point of that post (looked up at PDOK when not known yet, so "before" is a real measurement).
  */
 function aaHmTelling(int $dagen): array {
-  $q=aaDb()->prepare("SELECT title, stad, lat, lon FROM meldingen WHERE datum > ? AND (title REGEXP '[AN] ?[0-9]+.*[0-9][,.][0-9]')"); $q->execute([aaNow()-$dagen*86400000]);
+  $q=aaDb()->prepare("SELECT title, stad, lat, lon FROM meldingen WHERE landelijk = 0 AND datum > ? AND (title REGEXP '[AN] ?[0-9]+.*[0-9][,.][0-9]')"); $q->execute([aaNow()-$dagen*86400000]);
   $met=0; $plek=0; $opPaal=0; $vindbaar=0;
   foreach($q->fetchAll() as $r){ $p=aaHmPaal($r['title']); if(!$p)continue; $met++; if($r['lat']!==null)$plek++;
     $pt=aaHmPunt($p,$r['stad']); if(!is_array($pt))continue; $vindbaar++;
@@ -279,14 +291,14 @@ function aaHmEenmalig(): void {
     aaKvSet('hm_herstel_30d_v2',aaJson(['at'=>aaIso(aaNow()),'bijgewerkt'=>$n,'voor'=>$voor,'na'=>$na])); }catch(Throwable $e){ error_log('[aa hm30] '.$e->getMessage()); }
 }
 function aaStraatHerstel(int $max=6): int {
-  $q=aaDb()->prepare("SELECT guid, title, locatie, stad, lat, lon FROM meldingen WHERE datum > ? AND locatie IS NOT NULL AND locatie != '' AND locatie NOT REGEXP '[0-9]' AND (vlaggen IS NULL OR vlaggen NOT LIKE '%kruising%') ORDER BY datum DESC LIMIT 30");
+  $q=aaDb()->prepare("SELECT guid, title, locatie, stad, lat, lon FROM meldingen WHERE landelijk = 0 AND datum > ? AND locatie IS NOT NULL AND locatie != '' AND locatie NOT REGEXP '[0-9]' AND (vlaggen IS NULL OR vlaggen NOT LIKE '%kruising%') ORDER BY datum DESC LIMIT 30");
   $q->execute([aaNow()-6*3600000]); $n=0; $u=aaDb()->prepare('UPDATE meldingen SET lat = ?, lon = ? WHERE guid = ?');
   foreach($q->fetchAll() as $r){ if($n>=$max)break; if(aaHmPaal($r['title']))continue; $p=aaStraatPunt($r['locatie'],$r['stad']);
     if(!$p||((float)$r['lat']===$p[0]&&(float)$r['lon']===$p[1]))continue; $u->execute([$p[0],$p[1],$r['guid']]); $n++; }
   return $n;
 }
 function aaCategorieHerstel(): void {
-  $q=aaDb()->prepare("SELECT guid, title, full_melding, dienst, prioriteit, categorie, locatie FROM meldingen WHERE datum > ? AND dienst != 'ambulance' ORDER BY datum DESC LIMIT 150");
+  $q=aaDb()->prepare("SELECT guid, title, full_melding, dienst, prioriteit, categorie, locatie FROM meldingen WHERE landelijk = 0 AND datum > ? AND dienst != 'ambulance' ORDER BY datum DESC LIMIT 150");
   $q->execute([aaNow()-2*86400000]); $u=aaDb()->prepare('UPDATE meldingen SET categorie = ? WHERE guid = ?');
   foreach($q->fetchAll() as $r){ $n=aaCategorie($r['dienst'],$r['prioriteit'],(string)(($r['full_melding']??'')?:($r['title']??'')),$r['locatie']); if($n&&$n!==$r['categorie'])$u->execute([$n,$r['guid']]); }
 }
@@ -331,7 +343,7 @@ function aaKnownGuids(array $guids): array {
 /** New alerts → stored, linked, placed. Returns the alerts that were actually added. */
 function aaIngestParsed(array $parsed, int $budget=45): array {
   $known=aaKnownGuids(array_column($parsed,'guid'));
-  $unique=[]; $cand=aaDb()->prepare('SELECT guid, datum, stad, dienst, full_melding, title, capcode FROM meldingen WHERE datum BETWEEN ? AND ? AND stad = ? AND dienst = ? ORDER BY datum DESC LIMIT 60');
+  $unique=[]; $cand=aaDb()->prepare('SELECT guid, datum, stad, dienst, full_melding, title, capcode FROM meldingen WHERE landelijk = 0 AND datum BETWEEN ? AND ? AND stad = ? AND dienst = ? ORDER BY datum DESC LIMIT 60');
   foreach($parsed as $m){
     if(isset($known[$m['guid']]))continue;
     $m['dedup_key']=aaDedupKey($m);

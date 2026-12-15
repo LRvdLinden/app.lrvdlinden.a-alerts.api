@@ -242,7 +242,7 @@ function aaUitlegCodes(): array {
   try{
     $r=aaKvRow('uitleg_codes_v1');
     if($r&&$r['at']>aaNow()-6*3600000){$c=aaParse((string)$r['value'],[]);return $c;}
-    $q=aaDb()->prepare("SELECT full_melding, eenheden FROM meldingen WHERE datum > ? AND full_melding REGEXP ' 0[0-9]{5,6}[[:space:]]*$' ORDER BY datum DESC LIMIT 20000");
+    $q=aaDb()->prepare("SELECT full_melding, eenheden FROM meldingen WHERE landelijk = 0 AND datum > ? AND full_melding REGEXP ' 0[0-9]{5,6}[[:space:]]*$' ORDER BY datum DESC LIMIT 20000");
     $q->execute([aaNow()-90*86400000]);
     $c=aaUitlegCodesUit($q->fetchAll());
     aaKvSet('uitleg_codes_v1',aaJson($c));
@@ -373,7 +373,7 @@ function aaUitlegMaak(array $m, array $codeMap=[]): array {
 }
 
 /** Route handler: 404 for unknown or hidden alerts. */
-function aaUitlegVoor(string $guid): ?array {
-  $m=aaGetMelding($guid); if(!$m)return null;
+function aaUitlegVoor(string $guid, bool $landelijk=false): ?array {
+  $m=aaGetMelding($guid,false,$landelijk); if(!$m)return null;
   return aaUitlegMaak($m,aaUitlegCodes());
 }

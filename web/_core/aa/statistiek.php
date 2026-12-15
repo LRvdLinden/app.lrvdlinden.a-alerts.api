@@ -38,7 +38,7 @@ function aaStatistiekReken(int $dagen, string $plaats, string $code): array {
   // Whole days: today and the $dagen-1 days before it.
   $start = $vandaag->modify('-' . ($dagen - 1) . ' days');
   $sql = 'SELECT m.guid, COALESCE(o.title, m.title) AS title, m.full_melding, m.dienst, m.prioriteit, m.datum, m.stad, m.eenheden
-    FROM meldingen m LEFT JOIN overrides o ON o.guid = m.guid WHERE m.datum >= ? AND COALESCE(o.hidden, 0) = 0';
+    FROM meldingen m LEFT JOIN overrides o ON o.guid = m.guid WHERE m.landelijk = 0 AND m.datum >= ? AND COALESCE(o.hidden, 0) = 0';
   $arg = [$start->getTimestamp() * 1000];
   if ($code !== '') { $sql .= ' AND m.eenheden LIKE ?'; $arg[] = '%"' . $code . '"%'; }
   $q = aaDb()->prepare($sql); $q->execute($arg);
@@ -82,7 +82,7 @@ function aaStatistiekReken(int $dagen, string $plaats, string $code): array {
   $sorteer = function (array $a): array { usort($a, fn($x, $y) => $y['aantal'] <=> $x['aantal'] ?: strcmp((string)reset($x), (string)reset($y))); return array_slice($a, 0, 10); };
   arsort($perDienst); ksort($perPrio);
   // Average per whole day, only over days for which alerts are stored (not the days before the first one).
-  $eerste = (int)(aaDb()->query('SELECT MIN(datum) FROM meldingen')->fetchColumn() ?: 0);
+  $eerste = (int)(aaDb()->query('SELECT MIN(datum) FROM meldingen WHERE landelijk = 0')->fetchColumn() ?: 0);
   $eersteDag = $eerste ? (new DateTimeImmutable('@' . intdiv($eerste, 1000)))->setTimezone($tz)->format('Y-m-d') : '';
   $eerdere = array_values(array_filter($perDag, fn($d) => $d['datum'] < $vandaag->format('Y-m-d') && $d['datum'] > $eersteDag));
   $gem = $eerdere ? array_sum(array_column($eerdere, 'totaal')) / count($eerdere) : 0.0;

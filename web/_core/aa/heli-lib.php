@@ -150,7 +150,7 @@ function aaZiekenhuisBij(array $p): ?array {
   return $best?['id'=>$best['z']['id'],'naam'=>$best['z']['naam'],'lat'=>$best['z']['lat'],'lon'=>$best['z']['lon']]:null;
 }
 function aaRecenteHeliMeldingen(int $now): array {
-  $q=aaDb()->prepare(AA_SELECT.' WHERE COALESCE(o.hidden, 0) = 0 AND m.datum >= ? ORDER BY m.datum DESC, m.volgorde ASC LIMIT 80'); $q->execute([$now-3600000]);
+  $q=aaDb()->prepare(AA_SELECT.' AND COALESCE(o.hidden, 0) = 0 AND m.datum >= ? ORDER BY m.datum DESC, m.volgorde ASC LIMIT 80'); $q->execute([$now-3600000]);
   return array_values(array_filter(array_map('aaMeldingAPI',$q->fetchAll()),fn($m)=>aaIsHeliMelding($m)&&$m['lat']!==null&&$m['lon']!==null));
 }
 function aaMeldingVoorspelling(array $h, array $meldingen, array $ter, int $now): ?array {

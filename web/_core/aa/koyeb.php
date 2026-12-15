@@ -9,6 +9,7 @@ declare(strict_types=1);
  */
 if(PHP_SAPI!=='cli'){http_response_code(404);exit;}
 require_once __DIR__.'/meldingen.php';
+require_once __DIR__.'/landelijk.php';
 
 const AA_KOYEB_LOOPTIJD=63;
 
@@ -77,12 +78,18 @@ final class AaWebSocket {
   public function close(): void { try{$this->send(0x8,pack('n',1000));}catch(Throwable){} @fclose($this->s); }
 }
 
-function aaKoyebMessage(string $text, bool &$heartbeatDone): int {
+/** $tel: counters of this run (items, werkgebied, buiten, landelijk_nieuw) for the stream measurement (kv p2000_stroom). */
+function aaKoyebMessage(string $text, bool &$heartbeatDone, array &$tel=[]): int {
   if(strlen($text)>500000)throw new RuntimeException('koyeb_message_large');
   $list=json_decode($text,true);
   if(!is_array($list)||!array_is_list($list))return 0;
   if(!$heartbeatDone){aaKvSet('koyeb_last_message',(string)aaNow());$heartbeatDone=true;}
-  $parsed=array_values(array_filter(array_map('aaFromKoyeb',$list)));
+  $alle=array_values(array_filter(array_map('aaFromStroomAlle',$list)));
+  $parsed=array_values(array_filter($alle,fn($m)=>empty($m['landelijk'])));
+  $buiten=array_values(array_filter($alle,fn($m)=>!empty($m['landelijk'])));
+  $tel['items']=($tel['items']??0)+count($list); $tel['werkgebied']=($tel['werkgebied']??0)+count($parsed); $tel['buiten']=($tel['buiten']??0)+count($buiten);
+  // Outside the working area: stored apart (landelijk = 1), only for devices with nationwide access. Never stops the normal intake.
+  if($buiten){ try{ $tel['landelijk_nieuw']=($tel['landelijk_nieuw']??0)+count(aaIngestLandelijk($buiten)); }catch(Throwable $e){ error_log('[aa p2000 landelijk] '.$e->getMessage()); } }
   if(!$parsed)return 0;
   $added=aaIngestParsed($parsed);
   if($added)aaKvSet('koyeb_last_added',(string)aaNow());
@@ -94,7 +101,7 @@ $start=microtime(true); $until=$start+AA_KOYEB_LOOPTIJD;
 require_once __DIR__.'/koyeb-login.php';
 if(!aaKoyebVerbinding()){fwrite(STDERR,"KOYEB_LOGIN_MISSING\n");exit(0);}
 try{ aaEnsureSchema(aaDb()); }catch(Throwable $e){ fwrite(STDERR,'SCHEMA '.get_class($e)."\n"); exit(1); }
-$n=0; $berichten=0;
+$n=0; $berichten=0; $tel=['items'=>0,'werkgebied'=>0,'buiten'=>0,'landelijk_nieuw'=>0];
 while(microtime(true)<$until){
   try{
     $v=aaKoyebVerbinding(); if(!$v)break;
@@ -108,7 +115,7 @@ while(microtime(true)<$until){
       $berichten++;
       // Health no more than twice per minute, as in the Worker.
       if(microtime(true)-$hbAt>30){$hb=false;$hbAt=microtime(true);}
-      try{ $voor=$n; $n+=aaKoyebMessage($text,$hb);
+      try{ $voor=$n; $n+=aaKoyebMessage($text,$hb,$tel);
         // A new alert: straight on to the Homeys (only when HOMEY_VIA_API is on, see homey.php).
         if($n>$voor){ require_once __DIR__.'/homey.php'; aaNotifyHomey(); }
       }catch(Throwable $e){ error_log('[aa koyeb ingest] '.$e->getMessage()); }
@@ -120,5 +127,8 @@ while(microtime(true)<$until){
   }
 }
 try{ require_once __DIR__.'/homey.php'; aaNotifyHomey(); }catch(Throwable $e){ error_log('[aa homey] '.$e->getMessage()); }
-aaKvSet('koyeb_run',aaJson(['at'=>aaNow(),'berichten'=>$berichten,'nieuw'=>$n,'duur_s'=>round(microtime(true)-$start,1)]));
+aaKvSet('koyeb_run',aaJson(['at'=>aaNow(),'berichten'=>$berichten,'nieuw'=>$n,'duur_s'=>round(microtime(true)-$start,1)]+$tel));
+// Housekeeping of the nationwide alerts (7 days), once an hour.
+if((int)gmdate('i')===17){ try{ $weg=aaOpruimenLandelijk(); if($weg)aaKvSet('landelijk_opgeruimd',aaJson(['at'=>aaIso(aaNow()),'n'=>$weg])); }catch(Throwable $e){ error_log('[aa landelijk opruimen] '.$e->getMessage()); } }
+try{ aaStroomNoteer($tel['items'],$tel['werkgebied'],$tel['buiten'],$tel['landelijk_nieuw']); }catch(Throwable $e){ error_log('[aa stroom] '.$e->getMessage()); }
 echo "koyeb berichten=$berichten nieuw=$n\n";

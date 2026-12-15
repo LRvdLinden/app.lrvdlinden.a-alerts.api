@@ -180,3 +180,16 @@ CREATE TABLE IF NOT EXISTS jet_posities (
   UNIQUE KEY jet_hex_at (hex, at),
   KEY jet_at (at)
 );
+
+-- Nationwide access per device (beheer only). meldingen.landelijk = 1: an alert outside the working area, kept 7 days and
+-- only shown to devices whose install has landelijk = 1. Every other query reads landelijk = 0 (AA_SELECT in meldingen.php).
+ALTER TABLE meldingen ADD COLUMN IF NOT EXISTS landelijk TINYINT NOT NULL DEFAULT 0;
+CREATE INDEX IF NOT EXISTS meldingen_landelijk_datum ON meldingen (landelijk, datum);
+CREATE INDEX IF NOT EXISTS meldingen_lat ON meldingen (lat);
+ALTER TABLE installs ADD COLUMN IF NOT EXISTS landelijk TINYINT NOT NULL DEFAULT 0;
+ALTER TABLE installs ADD COLUMN IF NOT EXISTS landelijk_sinds BIGINT NULL;
+CREATE INDEX IF NOT EXISTS installs_landelijk ON installs (landelijk);
+CREATE INDEX IF NOT EXISTS installs_last_seen ON installs (last_seen);
+-- Push area of a device: regio (as before), nl or straal; only effective while its install has landelijk = 1.
+ALTER TABLE devices ADD COLUMN IF NOT EXISTS gebied VARCHAR(8) NOT NULL DEFAULT 'regio';
+CREATE INDEX IF NOT EXISTS devices_gebied ON devices (gebied);
