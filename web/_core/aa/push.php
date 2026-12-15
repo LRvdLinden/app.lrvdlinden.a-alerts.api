@@ -21,6 +21,7 @@ function aaDeviceRow(?array $d): ?array {
   foreach(['plaatsen','diensten','prioriteiten'] as $k)$d[$k]=aaParse($d[$k]??'[]',[]);
   foreach(['enabled','quiet','critical','quiet_from','quiet_to'] as $k)if(isset($d[$k]))$d[$k]=(int)$d[$k];
   foreach(['radius_km','lat','lon'] as $k)$d[$k]=$d[$k]===null?null:(float)$d[$k];
+  if(array_key_exists('veiligheidsregios',$d))$d['veiligheidsregios']=array_values(array_filter(array_map('intval',explode(',',(string)($d['veiligheidsregios']??''))),fn($x)=>$x>=1&&$x<=25));
   return $d;
 }
 function aaActiveDevices(): array { return array_map('aaDeviceRow',aaDb()->query('SELECT * FROM devices WHERE enabled = 1'.(aaPushModus()==='eigen'?' AND eigen = 1':''))->fetchAll()); }
@@ -54,6 +55,9 @@ function aaDeviceFrom(array $body, bool $landelijk=false): array {
   if(!$android&&!preg_match('/^[0-9a-f]{64,200}$/',$token))throw new AaHttpError(400,'Invalid token');
   $s=is_array($body['settings']??null)?$body['settings']:[];
   $gebied=$landelijk&&in_array($body['gebied']??($s['gebied']??null),['nl','straal'],true)?($body['gebied']??$s['gebied']):'regio';
+  // Safety regions (1–25) only for a device with nationwide access and gebied nl/straal; empty = the whole country.
+  $vrs=[]; if($gebied!=='regio')foreach((array)($body['veiligheidsregios']??($s['veiligheidsregios']??[])) as $x)if(is_int($x)&&$x>=1&&$x<=25||is_string($x)&&preg_match('/^\d{1,2}$/',$x)&&(int)$x>=1&&(int)$x<=25)$vrs[(int)$x]=true;
+  $vrs=array_keys($vrs); sort($vrs);
   $radius=aaPushNum($s['radius_km']??($body['radius_km']??null),0.5,$landelijk?150:100); $lat=aaPushNum($s['lat']??($body['lat']??null),-90,90); $lon=aaPushNum($s['lon']??($body['lon']??null),-180,180);
   return ['token'=>$token,'platform'=>$android?'android':(($body['platform']??null)==='macos'?'macos':'ios'),
     'environment'=>$android?'fcm':(($body['environment']??null)==='sandbox'?'sandbox':'production'),
@@ -62,16 +66,16 @@ function aaDeviceFrom(array $body, bool $landelijk=false): array {
     'prioriteiten'=>array_map('strtoupper',aaPushStrList($s['prioriteiten']??null)),'quiet'=>(bool)($s['quiet']??false),
     'quiet_from'=>aaPushNum($s['quiet_from']??null,0,1439)??1380,'quiet_to'=>aaPushNum($s['quiet_to']??null,0,1439)??420,'critical'=>($s['critical']??null)!==false,
     'radius_km'=>$radius&&$lat!==null&&$lon!==null?$radius:null,'lat'=>$radius&&$lat!==null?round($lat*1000)/1000:null,'lon'=>$radius&&$lon!==null?round($lon*1000)/1000:null,
-    'gebied'=>$gebied];
+    'gebied'=>$gebied,'veiligheidsregios'=>$vrs];
 }
 function aaUpsertDevice(array $d): void {
   $now=aaNow();
-  aaDb()->prepare('INSERT INTO devices (token, platform, environment, language, app_version, enabled, plaatsen, diensten, prioriteiten, quiet, quiet_from, quiet_to, critical, radius_km, lat, lon, created_at, updated_at, eigen, via_worker, gebied)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?) ON DUPLICATE KEY UPDATE eigen=1, via_worker=VALUES(via_worker), platform=VALUES(platform), environment=VALUES(environment), language=VALUES(language), app_version=VALUES(app_version),
+  aaDb()->prepare('INSERT INTO devices (token, platform, environment, language, app_version, enabled, plaatsen, diensten, prioriteiten, quiet, quiet_from, quiet_to, critical, radius_km, lat, lon, created_at, updated_at, eigen, via_worker, gebied, veiligheidsregios)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,?) ON DUPLICATE KEY UPDATE eigen=1, via_worker=VALUES(via_worker), platform=VALUES(platform), environment=VALUES(environment), language=VALUES(language), app_version=VALUES(app_version),
     enabled=VALUES(enabled), plaatsen=VALUES(plaatsen), diensten=VALUES(diensten), prioriteiten=VALUES(prioriteiten), quiet=VALUES(quiet), quiet_from=VALUES(quiet_from), quiet_to=VALUES(quiet_to),
-    critical=VALUES(critical), radius_km=VALUES(radius_km), lat=VALUES(lat), lon=VALUES(lon), updated_at=VALUES(updated_at), gebied=VALUES(gebied)')
+    critical=VALUES(critical), radius_km=VALUES(radius_km), lat=VALUES(lat), lon=VALUES(lon), updated_at=VALUES(updated_at), gebied=VALUES(gebied), veiligheidsregios=VALUES(veiligheidsregios)')
     ->execute([$d['token'],$d['platform'],$d['environment'],$d['language'],$d['app_version'],$d['enabled']?1:0,aaJson($d['plaatsen']),aaJson($d['diensten']),aaJson($d['prioriteiten']),
-      $d['quiet']?1:0,$d['quiet_from'],$d['quiet_to'],$d['critical']?1:0,$d['radius_km'],$d['lat'],$d['lon'],$now,$now,aaViaWorker()?1:0,$d['gebied']??'regio']);
+      $d['quiet']?1:0,$d['quiet_from'],$d['quiet_to'],$d['critical']?1:0,$d['radius_km'],$d['lat'],$d['lon'],$now,$now,aaViaWorker()?1:0,$d['gebied']??'regio',($d['veiligheidsregios']??[])?implode(',',$d['veiligheidsregios']):null]);
 }
 
 // ------------------------------------------------------------------ preferences
@@ -193,6 +197,7 @@ function aaMeldingWanted(array $d, ?array $prefs, array $m, ?int $ms=null): bool
 function aaMeldingWantedGebied(array $d, ?array $prefs, array $m, ?int $ms=null): bool {
   $g=$d['gebied']??'regio';
   if($g!=='nl'&&$g!=='straal')return false;
+  if(!empty($d['veiligheidsregios'])&&!in_array((int)($m['vr']??(function_exists('aaVrVanMelding')?aaVrVanMelding($m):(empty($m['landelijk'])?6:0))),$d['veiligheidsregios'],true))return false;
   $d['plaatsen']=[];
   if($g==='nl')$d['radius_km']=null;
   elseif(!(($d['radius_km']??0)>0&&($d['lat']??null)!==null&&($d['lon']??null)!==null))return false;
@@ -382,6 +387,7 @@ function aaWarningWantedGebied(array $d, ?array $prefs, array $w, ?int $ms=null)
   $g=$d['gebied']??'regio'; if($g!=='nl'&&$g!=='straal')return false;
   if($g==='straal'){ if(!(($d['radius_km']??0)>0&&($d['lat']??null)!==null&&($d['lon']??null)!==null))return false;
     if(!aaWarningRaaktCirkel($w,(float)$d['lat'],(float)$d['lon'],(float)$d['radius_km']))return false; }
+  if(!empty($d['veiligheidsregios'])&&function_exists('aaWaarschuwingInRegios')&&!aaWaarschuwingInRegios($w,$d['veiligheidsregios']))return false;
   $d['plaatsen']=[]; $d['radius_km']=null;
   if(is_array($prefs['profielen']??null))foreach($prefs['profielen'] as &$p)$p['plaatsen']=[]; unset($p);
   return aaWarningWanted($d,$prefs,$w,$ms);

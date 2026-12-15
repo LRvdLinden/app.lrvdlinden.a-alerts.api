@@ -38,11 +38,11 @@ function aaRoute(string $path): void {
   if($path==='/'||$path==='/health'){ require_once __DIR__.'/health.php'; try{ aaReply(200,aaHealth()); }catch(Throwable $e){ error_log('[aa health] '.$e->getMessage()); aaReply(500,['error'=>'Internal error']); } }
   try{
     // Nationwide access per device (landelijk.php): {"landelijk": true|false}, never cached.
-    if($method==='GET'&&$path==='/v1/toegang')aaReply(200,aaLandelijkToestel()?['landelijk'=>true,'onderdelen'=>aaLandelijkOnderdelen()]:['landelijk'=>false],AA_LANDELIJK_HEADERS);
+    if($method==='GET'&&$path==='/v1/toegang')aaReply(200,aaLandelijkToestel()?['landelijk'=>true,'onderdelen'=>aaLandelijkOnderdelen(),'regios'=>true]:['landelijk'=>false],AA_LANDELIJK_HEADERS);
     if($method==='GET'&&$path==='/v1/meldingen'){
       $gebied=(string)($_GET['gebied']??'');
       if(($gebied==='nl'||$gebied==='straal')&&aaLandelijkToestel()){
-        try{ aaReply(200,aaListMeldingenGebied($gebied,$_GET['limit']??null,$_GET['before']??null,$_GET['lat']??null,$_GET['lon']??null,$_GET['km']??null),AA_LANDELIJK_HEADERS); }
+        try{ aaReply(200,aaListMeldingenGebied($gebied,$_GET['limit']??null,$_GET['before']??null,$_GET['lat']??null,$_GET['lon']??null,$_GET['km']??null,aaRegiosParam($_GET['regios']??null)),AA_LANDELIJK_HEADERS); }
         catch(AaGebiedFout $e){ aaReply(400,['error'=>$e->getMessage()],AA_LANDELIJK_HEADERS); }
       }
       // Without access the parameter is ignored: the normal list, but not cached under this address (a device whose access
@@ -75,7 +75,7 @@ function aaRoute(string $path): void {
     if($method==='GET'&&$path==='/v1/waarschuwingen'){
       $gebied=(string)($_GET['gebied']??'');
       if(($gebied==='nl'||$gebied==='straal')&&aaLandelijkToestel()){
-        try{ aaReply(200,aaListWarningsGebied($gebied,$_GET['days']??null,($_GET['kind']??'')==='1',($_GET['vnog']??'')==='1',$_GET['lat']??null,$_GET['lon']??null,$_GET['km']??null),AA_LANDELIJK_HEADERS); }
+        try{ aaReply(200,aaListWarningsGebied($gebied,$_GET['days']??null,($_GET['kind']??'')==='1',($_GET['vnog']??'')==='1',$_GET['lat']??null,$_GET['lon']??null,$_GET['km']??null,aaRegiosParam($_GET['regios']??null)),AA_LANDELIJK_HEADERS); }
         catch(AaGebiedFout $e){ aaReply(400,['error'=>$e->getMessage()],AA_LANDELIJK_HEADERS); }
       }
       aaReply(200,aaListWarnings($_GET['days']??null,($_GET['kind']??'')==='1',($_GET['vnog']??'')==='1'),$gebied!==''?AA_LANDELIJK_HEADERS:['Cache-Control'=>'public, max-age=30']);
@@ -92,7 +92,7 @@ function aaRoute(string $path): void {
     if($method==='GET'&&$path==='/v1/nieuws'){
       $gebied=(string)($_GET['gebied']??'');
       if(($gebied==='nl'||$gebied==='straal')&&aaLandelijkToestel()){
-        try{ aaReply(200,aaListNieuwsGebied($origin,$gebied,$_GET['soort']??null,$_GET['limit']??null,$_GET['before']??null,$_GET['lat']??null,$_GET['lon']??null,$_GET['km']??null),AA_LANDELIJK_HEADERS); }
+        try{ aaReply(200,aaListNieuwsGebied($origin,$gebied,$_GET['soort']??null,$_GET['limit']??null,$_GET['before']??null,$_GET['lat']??null,$_GET['lon']??null,$_GET['km']??null,aaRegiosParam($_GET['regios']??null)),AA_LANDELIJK_HEADERS); }
         catch(AaGebiedFout $e){ aaReply(400,['error'=>$e->getMessage()],AA_LANDELIJK_HEADERS); }
       }
       aaReply(200,aaListNieuws($origin,$_GET['soort']??null,$_GET['limit']??null,$_GET['before']??null),$gebied!==''?AA_LANDELIJK_HEADERS:['Cache-Control'=>'public, max-age=30']);

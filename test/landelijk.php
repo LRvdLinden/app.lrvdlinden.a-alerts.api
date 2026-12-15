@@ -248,6 +248,32 @@ t(aaListNieuwsGebied('https://x','nl')[0]['landelijk']===true,'landelijk nieuws 
 t(aaGetNieuwsLandelijk('https://x','p-00000000000a')['alineas'][0]['tekst']==='Tekst','detail landelijk nieuws (alleen na toegangscontrole in routes)');
 t(aaLandelijkOnderdelen()[0]==='p2000'&&in_array('waarschuwingen',aaLandelijkOnderdelen(),true)&&in_array('nieuws',aaLandelijkOnderdelen(),true),'toegang: onderdelen');
 
+// ------------------------------------------------------------------ deel 3: veiligheidsregio's (regios=<nr>,<nr>)
+$db->exec('ALTER TABLE meldingen ADD COLUMN vr INTEGER NULL'); $db->exec('ALTER TABLE devices ADD COLUMN veiligheidsregios TEXT NULL');
+$db->exec('UPDATE meldingen SET vr = 6 WHERE landelijk = 0');
+t(aaVrAanvullen()===3,'regionummer aangevuld voor landelijke meldingen');
+t((int)$db->query("SELECT vr FROM meldingen WHERE guid = 'land-0001-bbbbb'")->fetchColumn()===17&&(int)$db->query("SELECT vr FROM meldingen WHERE guid = 'land-0002-bbbbb'")->fetchColumn()===1,'Rotterdam 17, Groningen 1');
+t(aaVrVan(52.21,5.97)===6&&aaVrVan(48.0,2.0)===null&&aaVrNaam('Veiligheidsregio Rotterdam-Rijnmond')===17,'punt-in-polygoon en regionaam');
+t(aaRegiosParam('17, 6,abc,99,6')===[6,17]&&aaRegiosParam('')===[],'regios-parameter');
+t($gids(aaListMeldingenGebied('nl',100,null,null,null,null,[17]))===['land-0001-bbbbb'],'meldingen regios=17');
+t($gids(aaListMeldingenGebied('nl',100,null,null,null,null,[6]))===['regio-0001-aaaa','regio-0002-aaaa'],'meldingen regios=6: het werkgebied');
+t($gids(aaListMeldingenGebied('nl',100,null,null,null,null,[1,17]))===['land-0001-bbbbb','land-0002-bbbbb'],'meldingen regios=1,17');
+t($gids(aaListMeldingenGebied('straal',100,null,51.92,4.48,5,[1]))===[],'regios combineert met straal');
+t($wids(aaListWarningsGebied('nl',null,false,false,null,null,null,[17]))===['nlalert:rdam'],'waarschuwingen regios=17 (gebied raakt de regio)');
+t($wids(aaListWarningsGebied('nl',null,false,false,null,null,null,[6]))===['nlalert:regio'],'waarschuwingen regios=6');
+t($wids(aaListWarningsGebied('nl',null,false,false,null,null,null,[1]))===['burgernet:9999'],'waarschuwingen regios=1 (punt)');
+t($nids(aaListNieuwsGebied('https://x','nl',null,null,null,null,null,null,[17]))===['p-00000000000a'],'nieuws regios=17');
+t($nids(aaListNieuwsGebied('https://x','nl',null,null,null,null,null,null,[6]))===['p-000000000001'],'nieuws regios=6');
+// Push with chosen regions (only devices with access and gebied nl/straal).
+$db->exec("UPDATE devices SET veiligheidsregios = '1' WHERE token = 'tok-land-nl'");
+t(!in_array('tok-land-nl',aaOntvangersVoorMelding($rotterdam+['vr'=>17]),true)&&in_array('tok-land-nl',aaOntvangersVoorMelding($groningen+['vr'=>1]),true),'push: alleen meldingen in de gekozen regio');
+t(!in_array('tok-land-nl',aaOntvangersVoorMelding($apeldoorn),true),'push: werkgebied telt als regio 6');
+t(!in_array('tok-land-nl',aaOntvangersVoorWaarschuwing(['id'=>'nlalert:rdam','kind'=>'n'],aaGetWarning('nlalert:rdam',true)),true),'push waarschuwing: buiten gekozen regio');
+$db->exec("UPDATE devices SET veiligheidsregios = NULL WHERE token = 'tok-land-nl'");
+$d=aaDeviceFrom(['token'=>str_repeat('ab',32),'gebied'=>'nl','veiligheidsregios'=>[17,'6',99]],true); t($d['veiligheidsregios']===[6,17],'registratie: veiligheidsregios bovenaan');
+$d=aaDeviceFrom(['token'=>str_repeat('ab',32),'settings'=>['gebied'=>'straal','radius_km'=>150,'lat'=>52.2,'lon'=>5.9,'veiligheidsregios'=>[6]]],true); t($d['veiligheidsregios']===[6]&&$d['radius_km']===150,'registratie: in settings, Mijn buurt tot 150 km');
+$d=aaDeviceFrom(['token'=>str_repeat('ab',32),'gebied'=>'nl','veiligheidsregios'=>[17]],false); t($d['veiligheidsregios']===[]&&$d['gebied']==='regio','gewoon toestel: veiligheidsregios genegeerd');
+
 aaZetLandelijk(['id'=>'a06bad13-1111-4222-8333-444455556666','aan'=>false]);
 t(aaOntvangersVoorMelding($rotterdam)===[],'toegang uit: geen enkele landelijke push meer');
 $o=aaOntvangersVoorMelding($apeldoorn); sort($o);

@@ -197,3 +197,8 @@ CREATE INDEX IF NOT EXISTS devices_gebied ON devices (gebied);
 -- with nationwide access. Every other query reads landelijk = 0 (AA_PUBLIC_SELECT in waarschuwingen.php).
 ALTER TABLE waarschuwingen ADD COLUMN IF NOT EXISTS landelijk TINYINT NOT NULL DEFAULT 0;
 CREATE INDEX IF NOT EXISTS waarschuwingen_landelijk_start ON waarschuwingen (landelijk, start_at);
+-- Safety region (1-25, data/veiligheidsregios.json) of an alert: working area 6, nationwide by point or region name, 0 unknown.
+ALTER TABLE meldingen ADD COLUMN IF NOT EXISTS vr TINYINT NULL;
+CREATE INDEX IF NOT EXISTS meldingen_vr ON meldingen (vr, datum);
+-- Chosen safety regions of a device with nationwide access ("1,6,17"; empty = the whole country).
+ALTER TABLE devices ADD COLUMN IF NOT EXISTS veiligheidsregios VARCHAR(100) NULL;

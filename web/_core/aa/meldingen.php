@@ -72,10 +72,10 @@ function aaAddView(string $guid): ?int {
 function aaInsertMelding(array $m): bool {
   $landelijk=!empty($m['landelijk'])?1:0;
   $st=aaDb()->prepare('INSERT IGNORE INTO meldingen (guid, title, full_melding, dienst, prioriteit, datum, locatie, lat, lon, stad, regio, capcode,
-    categorie, grip, opschaling, eenheden, voertuigen, link, created_at, incident, vlaggen, dedup_key, bron, landelijk) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
+    categorie, grip, opschaling, eenheden, voertuigen, link, created_at, incident, vlaggen, dedup_key, bron, landelijk, vr) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
   $st->execute([$m['guid'],$m['title']??'',$m['full_melding']??null,($m['dienst']??'')?:'onbekend',$m['prioriteit']??null,(int)$m['datum'],$m['locatie']??null,
     $m['lat']??null,$m['lon']??null,$m['stad']??null,$m['regio']??null,$m['capcode']??null,$m['categorie']??null,$m['grip']??null,$m['opschaling']??null,
-    aaJson($m['eenheden']??[]),aaJson($m['voertuigen']??[]),$m['link']??null,$m['created_at']??aaNow(),$m['incident']??null,($m['vlaggen']??'')?:null,$m['dedup_key']??null,$m['bron']??null,$landelijk]);
+    aaJson($m['eenheden']??[]),aaJson($m['voertuigen']??[]),$m['link']??null,$m['created_at']??aaNow(),$m['incident']??null,($m['vlaggen']??'')?:null,$m['dedup_key']??null,$m['bron']??null,$landelijk,$landelijk?(int)($m['vr']??0):6]);
   $ok=$st->rowCount()>0;
   // Nationwide alerts keep volgorde NULL: the MAX() below reads the whole table, too much for their volume.
   if($ok&&!$landelijk)aaDb()->prepare('UPDATE meldingen SET volgorde = (SELECT v FROM (SELECT COALESCE(MAX(volgorde),0)+1 AS v FROM meldingen) x) WHERE guid = ? AND volgorde IS NULL')->execute([$m['guid']]);

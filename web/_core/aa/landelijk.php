@@ -48,9 +48,11 @@ function aaLandelijkCentrum(mixed $stad): ?array {
  * nl: every alert (working area + nationwide), newest first, limit/before paging as the normal list.
  * straal: alerts with a coordinate within $km (1–150) of lat/lon (bounding box in SQL, then haversine), last 30 days.
  */
-function aaListMeldingenGebied(string $gebied, mixed $limit=null, mixed $before=null, mixed $lat=null, mixed $lon=null, mixed $km=null): array {
+function aaListMeldingenGebied(string $gebied, mixed $limit=null, mixed $before=null, mixed $lat=null, mixed $lon=null, mixed $km=null, array $regios=[]): array {
   $lim=min(max((int)($limit?:300),1),1000);
   $w=' AND COALESCE(o.hidden, 0) = 0'; $arg=[];
+  // regios: nationwide alerts by their stored region (vr), the working area belongs to region 6.
+  if($regios){ $w.=' AND (m.vr IN ('.implode(',',array_map('intval',$regios)).')'.(in_array(6,$regios,true)?' OR m.landelijk = 0':'').')'; }
   if($before!==null&&$before!==''){ $w.=' AND m.datum < ?'; $arg[]=aaMs($before)??0; }
   if($gebied!=='straal'){
     $q=aaDb()->prepare(AA_SELECT_ALLE.$w.' ORDER BY m.datum DESC, m.volgorde ASC LIMIT '.$lim); $q->execute($arg);
@@ -88,6 +90,7 @@ function aaIngestLandelijk(array $parsed): array {
       $c=aaLandelijkCentrum($m['stad']??''); $m['lat']=null; $m['lon']=null;
       if($c){ [$m['lat'],$m['lon']]=$c; $m['vlaggen']=trim(implode(',',array_filter([$m['vlaggen']??null,'plaatscentrum'])),','); }
     }
+    $m['vr']=aaVrVanMelding($m);
     try{ if(aaInsertMelding($m))$added[]=$m; }catch(Throwable $e){ error_log('[aa landelijk insert] '.$e->getMessage()); }
   }
   // Pushes only to devices with nationwide access and gebied nl/straal (push.php), only for recent alerts.
@@ -123,7 +126,7 @@ function aaStroomNoteer(int $items, int $werkgebied, int $buiten, int $landelijk
 
 /** What the server delivers nationwide for a device with access (GET /v1/toegang "onderdelen"). */
 function aaLandelijkOnderdelen(): array {
-  $o=['p2000','waarschuwingen','nieuws','lucht'];
+  $o=['p2000','waarschuwingen','nieuws','lucht'];  // regios (veiligheidsregio-filter) for p2000, waarschuwingen, nieuws: "regios": true in /v1/toegang
   // Traffic follows its own module: listed once that module supports gebied (hook aaVerkeerGebiedKlaar, or "gebied" in its routes).
   $v=false; if(function_exists('aaVerkeerGebiedKlaar'))$v=(bool)aaVerkeerGebiedKlaar();
   else foreach(['routes-verkeer.php','verkeer-lib.php'] as $f){ $p=__DIR__.'/'.$f; if(is_file($p)&&str_contains((string)file_get_contents($p),"'gebied'")){$v=true;break;} }
@@ -142,13 +145,14 @@ function aaGebiedCirkel(mixed $lat, mixed $lon, mixed $km): array {
  * GET /v1/waarschuwingen?gebied=nl|straal for a device with nationwide access: the same list as now (days, kind, vnog)
  * plus the warnings outside the working area; straal = only warnings that touch the circle (area, circle or point).
  */
-function aaListWarningsGebied(string $gebied, mixed $days=null, bool $kind=false, bool $vnog=false, mixed $lat=null, mixed $lon=null, mixed $km=null): array {
+function aaListWarningsGebied(string $gebied, mixed $days=null, bool $kind=false, bool $vnog=false, mixed $lat=null, mixed $lon=null, mixed $km=null, array $regios=[]): array {
   $cirkel=$gebied==='straal'?aaGebiedCirkel($lat,$lon,$km):null;
   $n=is_numeric($days)?(float)$days:0; $since=aaNow()-(int)(min($n?:7,30)*AA_DAY);
   $q=aaDb()->prepare(AA_PUBLIC_SELECT_ALLE." AND (COALESCE(w.end_at, w.start_at) >= ? OR w.status != 'beeindigd') ORDER BY w.start_at DESC, w.volgorde DESC LIMIT 400"); $q->execute([$since]);
   $out=[];
   foreach($q->fetchAll() as $r){ if(!$kind&&in_array($r['bron'],AA_KIND_BRONNEN,true))continue; if(!$vnog&&$r['bron']==='vnog')continue;
-    $w=aaWarningAPI(aaWithOverride($r)); if($cirkel&&!aaWarningRaaktCirkel($w,$cirkel[0],$cirkel[1],$cirkel[2]))continue; $out[]=$w; }
+    $w=aaWarningAPI(aaWithOverride($r)); if($cirkel&&!aaWarningRaaktCirkel($w,$cirkel[0],$cirkel[1],$cirkel[2]))continue;
+    if($regios&&!aaWaarschuwingInRegios($w,$regios))continue; $out[]=$w; }
   return $out;
 }
 
@@ -196,7 +200,7 @@ function aaNieuwsPlek(array $x): ?array {
  * country (nl) or around the circle (straal; then the normal items only when their place lies within the circle or
  * they have no place, such as weather articles). Newest first, limit/before as the normal list.
  */
-function aaListNieuwsGebied(string $origin, string $gebied, mixed $soort=null, mixed $limit=null, mixed $before=null, mixed $lat=null, mixed $lon=null, mixed $km=null): array {
+function aaListNieuwsGebied(string $origin, string $gebied, mixed $soort=null, mixed $limit=null, mixed $before=null, mixed $lat=null, mixed $lon=null, mixed $km=null, array $regios=[]): array {
   $cirkel=$gebied==='straal'?aaGebiedCirkel($lat,$lon,$km):null;
   $lim=min(max((int)(is_numeric($limit)?$limit:0)?:40,1),100);
   $gewoon=aaListNieuws($origin,$soort,100,$before);
@@ -207,12 +211,15 @@ function aaListNieuwsGebied(string $origin, string $gebied, mixed $soort=null, m
       $p=$plekken[$x['id']]??aaNieuwsPlek($x); if(!$p)return !in_array($x['soort'],['politie','regionaal'],true);
       return aaDistanceKm($cirkel[0],$cirkel[1],$p[0],$p[1])<=$cirkel[2]; }));
   }
+  if($regios&&!in_array(6,$regios,true))$gewoon=[]; // the normal news is about the working area (region 6)
   $land=[];
   if($soort===null||$soort===''||$soort==='politie'){
     $bekend=array_flip(array_column($gewoon,'id')); $stock=aaStockFotos(); $grens=aaNow()-AA_NIEUWS_DAGEN*86400000; $voor=$before!==null&&$before!==''?(aaMs($before)??PHP_INT_MAX):PHP_INT_MAX;
     foreach(aaPolitieLandelijk($cirkel) as $p){
       if(isset($bekend[$p['id']])||(int)$p['at']<$grens||(int)$p['at']>=$voor)continue;
-      if($cirkel){ $pl=$p['lat']!==null?[(float)$p['lat'],(float)$p['lon']]:aaNieuwsPlek(['plaats'=>$p['plaats']]); if($pl&&aaDistanceKm($cirkel[0],$cirkel[1],$pl[0],$pl[1])>$cirkel[2])continue; }
+      $pl=$p['lat']!==null?[(float)$p['lat'],(float)$p['lon']]:aaNieuwsPlek(['plaats'=>$p['plaats']]);
+      if($cirkel&&$pl&&aaDistanceKm($cirkel[0],$cirkel[1],$pl[0],$pl[1])>$cirkel[2])continue;
+      if($regios&&!($pl&&in_array(aaVrVan($pl[0],$pl[1]),$regios,true)))continue;
       $land[]=aaSamenvatting(aaPolitieRij($p),$origin,$stock)+['landelijk'=>true];
     }
   }
@@ -228,4 +235,74 @@ function aaGetNieuwsLandelijk(string $origin, string $id): ?array {
 /** Housekeeping of the nationwide police news in kv (older than 8 days). */
 function aaOpruimenNieuwsLandelijk(): int {
   $q=aaDb()->prepare("DELETE FROM kv WHERE `key` LIKE 'nieuws_land%' AND at < ?"); $q->execute([aaNow()-8*86400000]); return $q->rowCount();
+}
+
+// ------------------------------------------------------------------ deel 3: veiligheidsregio-filter (regios=<nr>,<nr>)
+
+/** The 25 safety regions with a bounding box per area (data/veiligheidsregios.json, points as [lat, lon]). */
+function aaVrData(): array {
+  static $c=null; if($c!==null)return $c; $c=[];
+  $d=json_decode((string)file_get_contents(__DIR__.'/data/veiligheidsregios.json'),true);
+  foreach(is_array($d['regios']??null)?$d['regios']:[] as $r){ $v=[];
+    foreach($r['vlakken']??[] as $ring){ if(count($ring)<3)continue; $la=array_column($ring,0); $lo=array_column($ring,1); $v[]=[$ring,[min($la),max($la),min($lo),max($lo)]]; }
+    $c[(int)$r['nr']]=['nr'=>(int)$r['nr'],'naam'=>(string)$r['naam'],'vlakken'=>$v]; }
+  return $c;
+}
+/** Point in a ring of [lat, lon] points. */
+function aaInRingLatLon(array $ring, float $lat, float $lon): bool {
+  $in=false; $n=count($ring);
+  for($i=0,$j=$n-1;$i<$n;$j=$i++){ [$yi,$xi]=$ring[$i]; [$yj,$xj]=$ring[$j];
+    if((($yi>$lat)!==($yj>$lat))&&$lon<($xj-$xi)*($lat-$yi)/($yj-$yi)+$xi)$in=!$in; }
+  return $in;
+}
+/** Number of the safety region of a point (bounding box first), or null outside the Netherlands. */
+function aaVrVan(mixed $lat, mixed $lon): ?int {
+  if(!is_numeric($lat)||!is_numeric($lon))return null; $la=(float)$lat; $lo=(float)$lon;
+  foreach(aaVrData() as $nr=>$r)foreach($r['vlakken'] as [$ring,$b])if($la>=$b[0]&&$la<=$b[1]&&$lo>=$b[2]&&$lo<=$b[3]&&aaInRingLatLon($ring,$la,$lo))return $nr;
+  return null;
+}
+/** Number of a safety region by its name ("Rotterdam-Rijnmond", "Veiligheidsregio Twente", ...), or null. */
+function aaVrNaam(mixed $naam): ?int {
+  static $m=null; $k=fn($s)=>preg_replace('/[^a-z]/','',mb_strtolower((string)Normalizer::normalize(preg_replace('/^\s*(veiligheidsregio|vr)\s+/iu','',(string)$s),Normalizer::FORM_KD)));
+  if($m===null){ $m=[]; foreach(aaVrData() as $nr=>$r)$m[$k($r['naam'])]=$nr; }
+  $x=$k($naam??''); return $x!==''?($m[$x]??null):null;
+}
+/** Region of an alert: working area = 6 (Noord- en Oost-Gelderland); outside it by its point, else by the region name in the stream. 0 = unknown. */
+function aaVrVanMelding(array $m): int {
+  if(empty($m['landelijk']))return 6;
+  return aaVrVan($m['lat']??null,$m['lon']??null)??aaVrNaam($m['regio']??null)??0;
+}
+/** ?regios=1,6,17 → [1, 6, 17] (1–25, unique); empty or invalid = no filter. */
+function aaRegiosParam(mixed $v): array {
+  $lijst=is_array($v)?$v:explode(',',(string)($v??'')); $o=[];
+  foreach($lijst as $x){ $x=trim((string)$x); if(preg_match('/^\d{1,2}$/',$x)&&(int)$x>=1&&(int)$x<=25)$o[(int)$x]=true; }
+  $o=array_keys($o); sort($o); return $o;
+}
+/** Whether area rings ([lon, lat] points, as warnings store them) touch one of the regions. */
+function aaRingenRakenRegios(array $rings, array $regios): bool {
+  $data=aaVrData();
+  foreach($rings as $ring){ if(!is_array($ring)||count($ring)<3)continue;
+    $lo=array_map(fn($p)=>(float)$p[0],$ring); $la=array_map(fn($p)=>(float)$p[1],$ring); $wb=[min($la),max($la),min($lo),max($lo)];
+    foreach($regios as $nr)foreach($data[$nr]['vlakken']??[] as [$vlak,$b]){
+      if($wb[1]<$b[0]||$wb[0]>$b[1]||$wb[3]<$b[2]||$wb[2]>$b[3])continue;
+      foreach($ring as $p)if(aaInRingLatLon($vlak,(float)$p[1],(float)$p[0]))return true;
+      $stap=max(1,intdiv(count($vlak),60)); for($i=0;$i<count($vlak);$i+=$stap)if(aaInRing($ring,(float)$vlak[$i][0],(float)$vlak[$i][1]))return true;
+    } }
+  return false;
+}
+/** Whether a warning (API shape) lies in one of the regions: area/circle touches it, else its point, else its place; working area without a place = 6. */
+function aaWaarschuwingInRegios(array $w, array $regios): bool {
+  if(!$regios)return true;
+  if(is_array($w['gebied']??null)&&$w['gebied'])return aaRingenRakenRegios($w['gebied'],$regios);
+  $vr=aaVrVan($w['lat']??null,$w['lon']??null);
+  if($vr===null&&!empty($w['landelijk'])){ $c=aaLandelijkCentrum($w['plaats']??''); $vr=$c?aaVrVan($c[0],$c[1]):null; }
+  if($vr===null&&empty($w['landelijk']))$vr=6;
+  return $vr!==null&&in_array($vr,$regios,true);
+}
+/** Sets meldingen.vr for nationwide alerts that have none yet (after the deploy; new ones get it at intake). */
+function aaVrAanvullen(int $max=500): int {
+  $q=aaDb()->prepare('SELECT guid, lat, lon, regio, landelijk FROM meldingen WHERE landelijk = 1 AND vr IS NULL LIMIT '.max(1,$max)); $q->execute();
+  $u=aaDb()->prepare('UPDATE meldingen SET vr = ? WHERE guid = ?'); $n=0;
+  foreach($q->fetchAll() as $r){ $u->execute([aaVrVanMelding(['landelijk'=>1,'lat'=>$r['lat'],'lon'=>$r['lon'],'regio'=>$r['regio']]),$r['guid']]); $n++; }
+  return $n;
 }

@@ -130,5 +130,7 @@ try{ require_once __DIR__.'/homey.php'; aaNotifyHomey(); }catch(Throwable $e){ e
 aaKvSet('koyeb_run',aaJson(['at'=>aaNow(),'berichten'=>$berichten,'nieuw'=>$n,'duur_s'=>round(microtime(true)-$start,1)]+$tel));
 // Housekeeping of the nationwide alerts (7 days), once an hour.
 if((int)gmdate('i')===17){ try{ $weg=aaOpruimenLandelijk(); try{ aaOpruimenNieuwsLandelijk(); }catch(Throwable){} if($weg)aaKvSet('landelijk_opgeruimd',aaJson(['at'=>aaIso(aaNow()),'n'=>$weg])); }catch(Throwable $e){ error_log('[aa landelijk opruimen] '.$e->getMessage()); } }
+// Region number of nationwide alerts stored before it existed (a few hundred per run, by the index on vr).
+try{ aaVrAanvullen(); }catch(Throwable $e){ error_log('[aa vr] '.$e->getMessage()); }
 try{ aaStroomNoteer($tel['items'],$tel['werkgebied'],$tel['buiten'],$tel['landelijk_nieuw']); }catch(Throwable $e){ error_log('[aa stroom] '.$e->getMessage()); }
 echo "koyeb berichten=$berichten nieuw=$n\n";
