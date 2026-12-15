@@ -337,9 +337,11 @@ function aaUitlegMaak(array $m, array $codeMap=[]): array {
   $codes=aaUitlegCodesInTekst($t);
   foreach($codes as [$c,$o]){
     $naam=$codeMap[$c]??(count($codes)===1?aaUitlegKies($eenheden):null);
+    // A 6-digit capcode 0RRNNNN-style (0 + region + number) is also the unit's call sign: 062641 = 06-2641.
+    $rn=strlen($c)===6?' Roepnummer '.substr($c,0,2).'-'.substr($c,2).'.':''; $rnEn=$rn!==''?' Call sign '.substr($c,0,2).'-'.substr($c,2).'.':'';
     $treffers[]=[$o,$o+strlen($c),'cap'.$c,$c,
-      $naam?"Capcode van de gealarmeerde eenheid: $naam.":'Capcode van een gealarmeerde eenheid of groep. Welke precies is (nog) niet bekend.',
-      $naam?"Capcode of the alerted unit: $naam.":'Capcode of an alerted unit or group. Which one exactly is not known (yet).'];
+      ($naam?"Capcode van de gealarmeerde eenheid: $naam.":'Capcode van een gealarmeerde eenheid of groep. Welke precies is (nog) niet bekend.').$rn,
+      ($naam?"Capcode of the alerted unit: $naam.":'Capcode of an alerted unit or group. Which one exactly is not known (yet).').$rnEn];
   }
   // 4. The kind.
   [$soort,$span]=aaUitlegSoort($t,$dienst,$m['locatie']??null,$start);
