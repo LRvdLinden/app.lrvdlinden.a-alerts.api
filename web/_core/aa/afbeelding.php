@@ -4,13 +4,13 @@ declare(strict_types=1);
  * GET /v1/meldingen/{guid}/afbeelding.png?formaat=og|vierkant|staand: a share image of one alert (PHP GD).
  * og 1200x630 (link previews), vierkant 1080x1350 (Instagram post), staand 1080x1920 (story).
  * Service colour and icon, priority, the alert text, place and time, the A-Alerts brand, and a map from the PDOK BRT
- * background map (open data, "Kaart: PDOK/Kadaster"); never OpenStreetMap tiles. An ambulance alert gets a map of the
- * neighbourhood, not of the street. Without a place, or when PDOK does not answer, the image has no map (no fake map).
+ * background map (open data, "Kaart: PDOK/Kadaster"); never OpenStreetMap tiles. Every alert, ambulance included, shows
+ * street and house number as soon as they are known. Without a place, or when PDOK does not answer, the image has no map (no fake map).
  * Cached on disk per alert, size and content.
  */
 require_once __DIR__ . '/meldingen.php';
 
-const AA_BEELD_VERSIE = 2;
+const AA_BEELD_VERSIE = 3;
 const AA_BEELD_FORMATEN = ['og' => [1200, 630], 'vierkant' => [1080, 1350], 'staand' => [1080, 1920]];
 const AA_BEELD_KLEUR = ['brandweer' => [227, 6, 19], 'ambulance' => [244, 196, 0], 'politie' => [21, 66, 139], 'traumaheli' => [147, 51, 234], 'lifeliner' => [147, 51, 234]];
 const AA_BEELD_NAAM = ['brandweer' => 'Brandweer', 'ambulance' => 'Ambulance', 'politie' => 'Politie', 'traumaheli' => 'Traumaheli', 'lifeliner' => 'Traumaheli'];
@@ -138,12 +138,11 @@ function aaAfbeeldingMaak(array $m, string $formaat): string {
   // With only the centre of the place (most ambulance alerts): a map of the place with a circle, never a pin.
   $heeftPlek = ($m['lat'] ?? null) !== null && ($m['lon'] ?? null) !== null;
   $centrum = !empty($m['plaatscentrum']);
-  $ambu = $dienst === 'ambulance';
-  $z = !empty($m['hm']) ? 14 : ($centrum ? 12 : ($ambu ? 13 : 15));
+  $z = !empty($m['hm']) ? 14 : ($centrum ? 12 : 15);
   if ($formaat === 'og') { $kaartVak = [$W - 520, 0, 520, $H]; $tekstBreed = $W - 520 - 2 * (int)(56 * $s); }
   elseif ($formaat === 'vierkant') { $kaartVak = [0, (int)($H * 0.52), $W, $H - (int)($H * 0.52) - (int)(110 * $s)]; $tekstBreed = $W - 2 * (int)(64 * $s); }
   else { $kaartVak = [0, (int)($H * 0.46), $W, (int)($H * 0.40)]; $tekstBreed = $W - 2 * (int)(64 * $s); }
-  $kaart = $heeftPlek ? aaBeeldKaart((float)$m['lat'], (float)$m['lon'], $z, $kaartVak[2], $kaartVak[3], $kleur, !$ambu && !$centrum) : null;
+  $kaart = $heeftPlek ? aaBeeldKaart((float)$m['lat'], (float)$m['lon'], $z, $kaartVak[2], $kaartVak[3], $kleur, !$centrum) : null;
   if ($kaart) {
     imagecopy($im, $kaart, $kaartVak[0], $kaartVak[1], 0, 0, $kaartVak[2], $kaartVak[3]);
     // Attribution on the map, as PDOK asks.
@@ -198,8 +197,8 @@ function aaAfbeeldingMaak(array $m, string $formaat): string {
   $maanden = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
   $tijd = $t ? $t->format('j') . ' ' . $maanden[(int)$t->format('n') - 1] . ' ' . $t->format('Y') . ', ' . $t->format('H:i') : '';
   $plaats = trim((string)($m['stad'] ?? ''));
-  // An ambulance alert: never the street in the image.
-  $straat = !$ambu ? trim((string)($m['locatie'] ?? '')) : '';
+  // Street (and house number) as soon as it is known, for every service.
+  $straat = trim((string)($m['locatie'] ?? ''));
   $regel = implode(' · ', array_filter([!empty($m['hm']['tekst']) ? $m['hm']['tekst'] : ($straat !== '' && mb_strtolower($straat) !== mb_strtolower($plaats) ? $straat : ''), $plaats]));
   $y += (int)(30 * $s);
   if ($regel !== '') { $y += (int)(30 * $s); foreach (aaBeeldRegels($regel, $med, 22 * $s, $tekstBreed, 2) as $r) { imagettftext($im, 22 * $s, 0, $pad, $y, $grijs, $med, $r); $y += (int)(34 * $s); } $y -= (int)(34 * $s); }
