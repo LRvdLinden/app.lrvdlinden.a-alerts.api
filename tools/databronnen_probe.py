@@ -45,3 +45,10 @@ for geo in ["GM0200","VR06","NL01"]:
 for p,q in [("v1/regions",{"niveau":"gemeente"}),("v1/regions",{"niveau":"wijk","parent":"GM0200"}),("v1/police/news",{}),("v1/police/missing-persons",{}),("v1/police/wanted",{}),("v1/safety-regions",{}),("v1/safety-regions/incidents",{"regio":"VR06"})]:
     s,d=get(p,q);n=len(d) if isinstance(d,list) else {k:(len(v) if isinstance(v,list) else v) for k,v in (d or {}).items()} if isinstance(d,dict) else d
     print("LIST",p,q,s,str(n)[:300])
+if os.getenv("DUMP"):
+    for p,q in [("v1/emergency-services/locations",{"geo":"GM0200"}),("v1/fire/statistics",{"tab":"kazernes","geo":"GM0200"}),("v1/ambulance/statistics",{"tab":"standplaatsen","geo":"GM0200"}),("v1/statistics/overview",{"geo":"GM0200","jaar":"2026"}),("v1/police/statistics",{"tab":"overzicht","geo":"GM0200","jaar":"2026"}),("v1/police/statistics",{"tab":"kaart","geo":"GM0200"}),("v1/helicopters/statistics",{"tab":"overzicht","geo":"NL01"}),("v1/statistics/p2000",{"tab":"overzicht","geo":"GM0200"}),("v1/police/news",{}),("v1/safety-regions/incidents",{"regio":"VR06","per_pagina":"2"}),("v1/statistics/sources",{})]:
+        s,d=get(p,q)
+        if isinstance(d,dict) and isinstance(d.get("kaart"),dict):d["kaart"]["features"]=(d["kaart"].get("features") or [])[:2]
+        if isinstance(d,dict) and isinstance(d.get("items"),list):d["items"]=d["items"][:2]
+        if isinstance(d,dict) and isinstance(d.get("bronnen"),list):d["bronnen"]=d["bronnen"][:3]
+        print("DUMP",p,json.dumps(q),json.dumps(d,ensure_ascii=False)[:6000])
