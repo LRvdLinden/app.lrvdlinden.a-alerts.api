@@ -15,8 +15,11 @@ const AA_STATUS_GROEPEN=[
   ['id'=>'live','naam'=>'Live data','naam_en'=>'Live data','onderdelen'=>[['id'=>'heli','naam'=>'Helikopters','naam_en'=>'Helicopters'],['id'=>'weer','naam'=>'Weer','naam_en'=>'Weather'],['id'=>'verkeer','naam'=>'Verkeer (NDW)','naam_en'=>'Traffic (NDW)']]],
   ['id'=>'apps','naam'=>'Server, apps en website','naam_en'=>'Server, apps and website','onderdelen'=>[['id'=>'api','naam'=>'Server (api.a-alerts.nl)','naam_en'=>'Server (api.a-alerts.nl)'],['id'=>'database','naam'=>'Database (MySQL)','naam_en'=>'Database (MySQL)'],['id'=>'web','naam'=>'Website en live pager','naam_en'=>'Website and live pager']]],
 ];
+// 2.1.1: the components of the data sources (databronnen-overig.php AA_DB_STATUS_GROEP) come after these groups.
 const AA_STATUS_RANG=['ok'=>0,'maint'=>1,'warn'=>2,'down'=>3];
-function aaOnderdelen(): array { $o=[]; foreach(AA_STATUS_GROEPEN as $g)foreach($g['onderdelen'] as $x)$o[]=$x; return $o; }
+/** The groups of the status page: the existing ones and (2.1.1) the data sources. */
+function aaStatusGroepen(): array { static $g=null; if($g!==null)return $g; $g=AA_STATUS_GROEPEN; try{ require_once __DIR__.'/databronnen-overig.php'; $g[]=AA_DB_STATUS_GROEP; }catch(Throwable){} return $g; }
+function aaOnderdelen(): array { $o=[]; foreach(aaStatusGroepen() as $g)foreach($g['onderdelen'] as $x)$o[]=$x; return $o; }
 function aaDagVan(int $ms): string { return (new DateTimeImmutable('@'.intdiv($ms,1000)))->setTimezone(new DateTimeZone('Europe/Amsterdam'))->format('Y-m-d'); }
 function aaStartVanDag(int $ms): int { return (int)(new DateTimeImmutable(aaDagVan($ms).' 00:00:00',new DateTimeZone('Europe/Amsterdam')))->format('Uv'); }
 function aaAgo(int $ms): string { return $ms<AA_MIN?max(1,(int)round($ms/1000)).' s':($ms<3600000?(int)round($ms/AA_MIN).' min':(int)round($ms/3600000).' uur'); }
@@ -93,6 +96,8 @@ function aaHuidigeStaat(int $now): array {
     :(!empty($hl['ok'])?['staat'=>'ok','detail'=>null,'detail_en'=>null]:['staat'=>$now-(int)($hl['at']??0)<30*AA_MIN?'warn':'ok','detail'=>'Homey-webhook gaf HTTP '.(int)($hl['status']??0),'detail_en'=>'Homey webhook returned HTTP '.(int)($hl['status']??0)]);
   $wfj=aaParse($kv['status_web_fout']??null,null);
   $s['web']=is_array($wfj)&&($wfj['at']??0)>$n('status_web_ok')?['staat'=>'down','detail'=>'Website niet bereikbaar','detail_en'=>'Website unreachable','fout'=>$wfj['fout']??null]:['staat'=>'ok','detail'=>null,'detail_en'=>null,'onbekend'=>!$n('status_web_ok')];
+  // 2.1.1 data sources: own state per component (a source waiting for its next publication is no outage).
+  try{ require_once __DIR__.'/databronnen-overig.php'; $s+=aaDbStatusStaat($now); }catch(Throwable $e){ error_log('[aa status databronnen] '.$e->getMessage()); }
   foreach(aaActieveIncidenten($now) as $inc){ if($inc['soort']!=='onderhoud')continue; foreach($inc['onderdelen'] as $id)if(isset($s[$id])&&$s[$id]['staat']!=='down')$s[$id]['staat']='maint'; }
   return $s;
 }
@@ -114,11 +119,14 @@ function aaStatusOverzicht(bool $beheer=false, ?int $now=null): array {
   $q=aaDb()->prepare('SELECT * FROM status_dag WHERE dag >= ?'); $q->execute([$dagen[0]]); $per=[];
   foreach($q as $r){ foreach(['ok','warn','down','maint'] as $k)$r[$k]=(int)$r[$k]; $per[$r['onderdeel'].'|'.$r['dag']]=$r; }
   $groepen=[];
-  foreach(AA_STATUS_GROEPEN as $g){ $ond=[];
+  foreach(aaStatusGroepen() as $g){ $ond=[];
     foreach($g['onderdelen'] as $o){ $cur=$s[$o['id']]??['staat'=>'ok']; $som=0;$tot=0; $d=[];
       foreach($dagen as $dag){ $r=$per[$o['id'].'|'.$dag]??null; if($r){$som+=$r['ok']+$r['warn']+$r['maint'];$tot+=$r['ok']+$r['warn']+$r['down']+$r['maint'];} $d[]=['dag'=>$dag]+aaDagStaat($r); }
       $x=['id'=>$o['id'],'naam'=>$o['naam'],'naam_en'=>$o['naam_en'],'staat'=>$cur['staat'],'detail'=>($cur['detail']??null)?:null,'detail_en'=>($cur['detail_en']??null)?:null,
         'uptime'=>$tot?round($som/$tot*10000)/100:null,'dagen'=>$d];
+      // 2.1.1 (additive): the status as Operational/Degraded Performance/Partial Outage/Major Outage/Maintenance, and whether a source only waits for its next publication.
+      $x['niveau']=$cur['niveau']??(['ok'=>'operational','warn'=>'degraded_performance','down'=>'major_outage','maint'=>'maintenance'][$cur['staat']]??'operational');
+      if(!empty($cur['onbekend']))$x['onbekend']=true; if(!empty($cur['wacht_op_publicatie']))$x['wacht_op_publicatie']=true;
       if($beheer&&!empty($cur['fout']))$x['fout']=mb_substr((string)$cur['fout'],0,300);
       $ond[]=$x; }
     $groepen[]=['id'=>$g['id'],'naam'=>$g['naam'],'naam_en'=>$g['naam_en'],'onderdelen'=>$ond]; }
