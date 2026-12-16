@@ -39,6 +39,18 @@ function aaBronFoto(array $row): ?string {
   $u=is_array($d)?aaOr($d['afbeelding']??null):null;
   return is_string($u)&&str_starts_with($u,'https://')?$u:null;
 }
+/**
+ * New fields (2.1.1), next to afbeelding and foto_bron, which stay exactly as they were: the original photo of the article
+ * itself, else null. 112 Nieuws: the photo from their feed (data.afbeelding); politie.nl: afbeelding.url of the API
+ * (data.bron_foto, from the next intake on). bron_foto_credit: the photographer or agency when the source names one.
+ */
+function aaBronFotoVelden(array $row): array {
+  $d=is_array($row['_data']??null)?$row['_data']:aaParse($row['data']??null,[]); if(!is_array($d))$d=[];
+  $foto=null; $credit=null;
+  if(($row['soort']??'')==='regionaal'){ $foto=aaBronFoto($row); $credit=$foto!==null?aaOr($d['foto_credit']??null):null; }
+  elseif(($row['soort']??'')==='politie'){ $u=$d['bron_foto']??null; $foto=is_string($u)&&preg_match('~^https://~i',$u)?$u:null; }
+  return ['bron_foto'=>$foto,'bron_foto_credit'=>is_string($credit)?$credit:null];
+}
 function aaAfbeeldingVoor(array $row, string $origin, array $stock): string {
   if(!empty($row['foto']))return $origin.'/v1/nieuws/foto/'.$row['foto'];
   if($f=aaBronFoto($row))return $f;
@@ -66,7 +78,7 @@ function aaSamenvatting(array $row, string $origin, array $stock, bool $beheer=f
     'waarschuwing'=>$row['soort']==='politie'||$row['soort']==='regionaal'?null:$row['ref'],'aantal'=>$row['aantal']??null,'liveblog'=>(bool)($row['is_liveblog']??false),
     'foto_bron'=>empty($row['foto'])&&aaBronFoto($row)?(AA_REGIO_BRON[$row['bron']]??null):null,
     // Regional news opens the source's own article directly (in the app's web view).
-    'extern'=>$row['soort']==='regionaal'&&!empty($row['url']),'bron_naam'=>AA_REGIO_BRON[$row['bron']]??null];
+    'extern'=>$row['soort']==='regionaal'&&!empty($row['url']),'bron_naam'=>AA_REGIO_BRON[$row['bron']]??null]+aaBronFotoVelden($row);
   if($beheer)$o['hidden']=(bool)(int)$row['hidden'];
   return $o;
 }
@@ -74,10 +86,11 @@ function aaSamenvatting(array $row, string $origin, array $stock, bool $beheer=f
  * How long news is shown (apps, website, share pages), counted from the last update; the beheer still sees everything.
  * All news (police, 112 Nieuws, liveblogs, weather) stays 30 days.
  * Housekeeping keeps items 90 days (aaBronnenHousekeeping), so nothing is removed before it stops being shown.
- * AA_NIEUWS_DAGEN (7) also stays the window of the nationwide police news in the KV (landelijk.php), unchanged.
+ * The nationwide police news in the KV (landelijk.php, only for devices with nationwide access) is shown 30 days too.
  */
 const AA_NIEUWS_DAGEN=7;
 const AA_NIEUWS_DAGEN_LANG=30;
+const AA_NIEUWS_DAGEN_LAND=30;
 const AA_NIEUWS_SOORTEN_LANG=['politie','regionaal'];
 /** Days an item of this soort is shown. */
 function aaNieuwsDagen(mixed $soort=null, bool $liveblog=false): int { return AA_NIEUWS_DAGEN_LANG; }

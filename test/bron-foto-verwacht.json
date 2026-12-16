@@ -1,0 +1,74 @@
+{
+    "r-000000000001": [
+        "https://112nieuws.net/wp-content/uploads/2026/12/IMG_4097-1620x1080.jpg",
+        "112 Nieuws"
+    ],
+    "p-000000000003": [
+        "https://a-alerts.nl/assets/img/nieuws/politie-inbraak.webp?v=6",
+        null
+    ],
+    "p-000000000004": [
+        "https://a-alerts.nl/assets/img/nieuws/politie-getuigen.webp?v=6",
+        null
+    ],
+    "p-000000000005": [
+        "https://a-alerts.nl/assets/img/nieuws/js-politie-1.webp?v=6",
+        null
+    ],
+    "w-000000000006": [
+        "https://a-alerts.nl/assets/img/nieuws/knmi-orange-wind.webp?v=6",
+        null
+    ],
+    "w-000000000007": [
+        "https://a-alerts.nl/assets/img/nieuws/knmi-green-rain.webp?v=6",
+        null
+    ],
+    "l-000000000008": [
+        "https://a-alerts.nl/assets/img/nieuws/burgernet-live.webp?v=6",
+        null
+    ],
+    "l-000000000009": [
+        "https://a-alerts.nl/assets/img/nieuws/burgernet-afgerond.webp?v=6",
+        null
+    ],
+    "l-00000000000a": [
+        "https://a-alerts.nl/assets/img/nieuws/amber-live.webp?v=6",
+        null
+    ],
+    "l-00000000000b": [
+        "https://a-alerts.nl/assets/img/nieuws/amber-afgerond.webp?v=6",
+        null
+    ],
+    "l-00000000000c": [
+        "https://a-alerts.nl/assets/img/nieuws/vermistkind-live.webp?v=6",
+        null
+    ],
+    "l-00000000000d": [
+        "https://a-alerts.nl/assets/img/nieuws/vermistkind-afgerond.webp?v=6",
+        null
+    ],
+    "l-00000000000e": [
+        "https://a-alerts.nl/assets/img/nieuws/nlalert-live.webp?v=6",
+        null
+    ],
+    "l-00000000000f": [
+        "https://a-alerts.nl/assets/img/nieuws/nlalert-afgerond.webp?v=6",
+        null
+    ],
+    "l-000000000010": [
+        "https://a-alerts.nl/assets/img/nieuws/vnog-live.webp?v=6",
+        null
+    ],
+    "l-000000000011": [
+        "https://a-alerts.nl/assets/img/nieuws/vnog-afgerond.webp?v=6",
+        null
+    ],
+    "p-0000000000ff": [
+        "https://api.test/v1/nieuws/foto/abcdef",
+        null
+    ],
+    "r-000000000002": [
+        "https://a-alerts.nl/assets/img/nieuws/js-ambulance-2.webp?v=6",
+        null
+    ]
+}

@@ -361,7 +361,7 @@ function aaSyncPolitie(int $now): array {
   foreach($lijst as $p){
     $id=aaNieuwsId('p',$p['bronId']);
     $prev=aaUpsertNieuws(['id'=>$id,'soort'=>'politie','bron'=>'politie','ref'=>$p['bronId'],'titel'=>$p['titel'],'intro'=>$p['intro'],'plaats'=>$p['plaats'],'lat'=>$p['lat'],'lon'=>$p['lon'],'url'=>$p['url'],
-      'categorie'=>$p['categorie'],'status'=>null,'at'=>$p['at'],'data'=>['alineas'=>$p['alineas'],'plaatsen'=>$p['plaatsen'],'gebied'=>$p['gebied']]],$now);
+      'categorie'=>$p['categorie'],'status'=>null,'at'=>$p['at'],'data'=>['alineas'=>$p['alineas'],'plaatsen'=>$p['plaatsen'],'gebied'=>$p['gebied']]+(!empty($p['bron_foto'])?['bron_foto'=>$p['bron_foto']]:[])],$now);
     if(!$prev&&!$eerste&&$now-$p['at']<6*3600000)$nieuw[]=$id;
     if(!$prev&&$eerste)aaSchrijf("UPDATE nieuws SET notified = '1' WHERE id = ?",[$id]);
   }
@@ -383,7 +383,7 @@ function aaSync112(int $now): array {
         $id=aaNieuwsId('r',$x['bronId']); $q=aaDb()->prepare('SELECT id, plaats FROM nieuws WHERE id = ?'); $q->execute([$id]); $best=$q->fetch()?:null;
         $plaats=$best&&!($best['plaats']==='Apeldoorn'&&$d['naam']!=='Apeldoorn')?$best['plaats']:$d['naam'];
         aaUpsertNieuws(['id'=>$id,'soort'=>'regionaal','bron'=>'112nieuws','ref'=>$x['bronId'],'titel'=>$x['titel'],'intro'=>$x['intro'],'plaats'=>$plaats,'url'=>$x['link'],
-          'categorie'=>aaCategorie112($x['cats']),'status'=>null,'at'=>$x['at'],'data'=>['categorieen'=>array_slice($x['cats'],0,12),'plaatsen'=>[$plaats],'afbeelding'=>$x['afbeelding']]],$now);
+          'categorie'=>aaCategorie112($x['cats']),'status'=>null,'at'=>$x['at'],'data'=>['categorieen'=>array_slice($x['cats'],0,12),'plaatsen'=>[$plaats],'afbeelding'=>$x['afbeelding']]+(!empty($x['foto_credit'])?['foto_credit'=>$x['foto_credit']]:[])],$now);
         if(!$best&&!$eerste&&$now-$x['at']<3*3600000)$nieuw[]=$id;
         if(!$best&&$eerste)aaSchrijf("UPDATE nieuws SET notified = '1' WHERE id = ?",[$id]);
       }

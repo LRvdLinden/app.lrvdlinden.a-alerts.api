@@ -168,7 +168,7 @@ function aaPolitieLandelijk(?array $cirkel): array {
   if(!$r||aaNow()-(int)$r['at']>10*60000){
     aaKvSet($lk,aaJson(is_array($oud)?$oud:[])); // claims the round (others keep the old list meanwhile)
     try{
-      $q=['language'=>'nl','maxnumberofitems'=>'50','offset'=>'0']; if($cirkel){ [$la,$lo,$k]=explode(',',$sleutel); $q+=['lat'=>$la,'lon'=>$lo,'radius'=>$k]; }
+      $q=['language'=>'nl','maxnumberofitems'=>'25','offset'=>'0']; // the API refuses more than 25 (HTTP 400) if($cirkel){ [$la,$lo,$k]=explode(',',$sleutel); $q+=['lat'=>$la,'lon'=>$lo,'radius'=>$k]; }
       $ch=curl_init('https://api.politie.nl/v4/nieuws?'.http_build_query($q));
       curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>8,CURLOPT_CONNECTTIMEOUT=>4,CURLOPT_ENCODING=>'',CURLOPT_HTTPHEADER=>['Accept: application/json','User-Agent: A-Alerts/2.0 (+https://a-alerts.nl)']]);
       $b=curl_exec($ch); $c=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE); curl_close($ch);
@@ -177,6 +177,8 @@ function aaPolitieLandelijk(?array $cirkel): array {
       foreach((json_decode((string)$b,true)['nieuwsberichten']??[]) as $n){ $p=aaPolitieItem($n,true); if(!$p)continue;
         $id=aaNieuwsId('p',$p['bronId']); $ids[]=$id; $ik='nieuws_land:'.$id; $nieuw=aaJson(['id'=>$id]+$p);
         $bestaand=aaKvRow($ik); if(!$bestaand||$bestaand['value']!==$nieuw)aaKvSet($ik,$nieuw); }
+      // Earlier items stay in the list (shown 30 days, aaListNieuwsGebied filters on the date), at most 1500 ids.
+      $ids=array_slice(array_values(array_unique(array_merge($ids,is_array($oud)?array_map('strval',$oud):[]))),0,1500);
       aaKvSet($lk,aaJson($ids)); $oud=$ids;
     }catch(Throwable $e){ error_log('[aa politie landelijk] '.$e->getMessage()); }
   }
@@ -187,7 +189,7 @@ function aaPolitieLandelijk(?array $cirkel): array {
 function aaPolitieRij(array $p): array {
   return ['id'=>$p['id'],'soort'=>'politie','bron'=>'politie','ref'=>$p['bronId'],'titel'=>$p['titel'],'intro'=>$p['intro'],'plaats'=>$p['plaats'],'lat'=>$p['lat'],'lon'=>$p['lon'],
     'url'=>$p['url'],'categorie'=>$p['categorie'],'status'=>null,'niveau'=>null,'at'=>(int)$p['at'],'foto'=>null,'stock_foto'=>null,'is_liveblog'=>0,'n_updates'=>0,'laatste_update'=>null,
-    'hidden'=>0,'aantal'=>0,'data'=>null,'_data'=>['alineas'=>$p['alineas']??[],'plaatsen'=>$p['plaatsen']??[]]];
+    'hidden'=>0,'aantal'=>0,'data'=>null,'_data'=>['alineas'=>$p['alineas']??[],'plaatsen'=>$p['plaatsen']??[],'bron_foto'=>$p['bron_foto']??null]];
 }
 /** Place of a news item (coordinate, else the centre of its place), or null. */
 function aaNieuwsPlek(array $x): ?array {
@@ -213,7 +215,7 @@ function aaListNieuwsGebied(string $origin, string $gebied, mixed $soort=null, m
   if($regios&&!in_array(6,$regios,true))$gewoon=[]; // the normal news is about the working area (region 6)
   $land=[];
   if($soort===null||$soort===''||$soort==='politie'){
-    $bekend=array_flip(array_column($gewoon,'id')); $stock=aaStockFotos(); $grens=aaNow()-AA_NIEUWS_DAGEN*86400000; $voor=$before!==null&&$before!==''?(aaMs($before)??PHP_INT_MAX):PHP_INT_MAX;
+    $bekend=array_flip(array_column($gewoon,'id')); $stock=aaStockFotos(); $grens=aaNow()-AA_NIEUWS_DAGEN_LAND*86400000; $voor=$before!==null&&$before!==''?(aaMs($before)??PHP_INT_MAX):PHP_INT_MAX;
     foreach(aaPolitieLandelijk($cirkel) as $p){
       if(isset($bekend[$p['id']])||(int)$p['at']<$grens||(int)$p['at']>=$voor)continue;
       $pl=$p['lat']!==null?[(float)$p['lat'],(float)$p['lon']]:aaNieuwsPlek(['plaats'=>$p['plaats']]);
@@ -228,12 +230,12 @@ function aaListNieuwsGebied(string $origin, string $gebied, mixed $soort=null, m
 }
 /** GET /v1/nieuws/{id} of a nationwide police item (only for a device with nationwide access). */
 function aaGetNieuwsLandelijk(string $origin, string $id): ?array {
-  $p=aaParse(aaKvGet('nieuws_land:'.$id),null); if(!is_array($p)||(int)($p['at']??0)<aaNow()-AA_NIEUWS_DAGEN*86400000)return null;
+  $p=aaParse(aaKvGet('nieuws_land:'.$id),null); if(!is_array($p)||(int)($p['at']??0)<aaNow()-AA_NIEUWS_DAGEN_LAND*86400000)return null;
   return array_merge(aaSamenvatting(aaPolitieRij($p),$origin,aaStockFotos()),['alineas'=>$p['alineas']??[],'plaatsen'=>aaOr($p['plaatsen']??null),'tijdlijn'=>[],'weer'=>null,'bron_naam'=>'politie.nl','landelijk'=>true]);
 }
-/** Housekeeping of the nationwide police news in kv (older than 8 days). */
+/** Housekeeping of the nationwide police news in kv (not updated for 31 days: one day more than it is shown). About 2 kB per item. */
 function aaOpruimenNieuwsLandelijk(): int {
-  $q=aaDb()->prepare("DELETE FROM kv WHERE `key` LIKE 'nieuws_land%' AND at < ?"); $q->execute([aaNow()-8*86400000]); return $q->rowCount();
+  $q=aaDb()->prepare("DELETE FROM kv WHERE `key` LIKE 'nieuws_land%' AND at < ?"); $q->execute([aaNow()-(AA_NIEUWS_DAGEN_LAND+1)*86400000]); return $q->rowCount();
 }
 
 // ------------------------------------------------------------------ deel 3: veiligheidsregio-filter (regios=<nr>,<nr>)

@@ -564,12 +564,17 @@ function aaPolitieItem(mixed $n, bool $alle=false): ?array {
     if(!$alle)return null;
     return ['bronId'=>(string)(aaOr($n['uid']??null)??$n['url']),'titel'=>trim(aaDecodeEntities($n['titel'])),'intro'=>$intro,'alineas'=>$alineas,'at'=>aaPolitieTijd($n['publicatiedatum']??null)??aaNow(),
       'url'=>aaOr($n['url']??null)??'https://www.politie.nl/nieuws','plaats'=>aaOr(trim((string)($n['gebied']??'')))??'Nederland','plaatsen'=>[],'gebied'=>aaOr($n['gebied']??null),
-      'lat'=>$locs[0]['lat']??null,'lon'=>$locs[0]['lon']??null,'categorie'=>aaCategorieVan($n['titel'].' '.$intro),'landelijk'=>true];
+      'lat'=>$locs[0]['lat']??null,'lon'=>$locs[0]['lon']??null,'categorie'=>aaCategorieVan($n['titel'].' '.$intro),'landelijk'=>true,'bron_foto'=>aaPolitieFoto($n)];
   }
   $plaats=null; foreach($plaatsen as $p)if($p!=='Apeldoorn'){$plaats=$p;break;} $plaats??=$plaatsen[0]??'Apeldoorn';
   return ['bronId'=>(string)(aaOr($n['uid']??null)??$n['url']),'titel'=>trim(aaDecodeEntities($n['titel'])),'intro'=>$intro,'alineas'=>$alineas,'at'=>aaPolitieTijd($n['publicatiedatum']??null)??aaNow(),
     'url'=>aaOr($n['url']??null)??'https://www.politie.nl/nieuws','plaats'=>$plaats,'plaatsen'=>$plaatsen,'gebied'=>aaOr($n['gebied']??null),
-    'lat'=>$loc['lat']??null,'lon'=>$loc['lon']??null,'categorie'=>aaCategorieVan($n['titel'].' '.$intro)];
+    'lat'=>$loc['lat']??null,'lon'=>$loc['lon']??null,'categorie'=>aaCategorieVan($n['titel'].' '.$intro),'bron_foto'=>aaPolitieFoto($n)];
+}
+/** The photo of a politie.nl article (afbeelding.url of the API), only https; else null. The API gives no photographer. */
+function aaPolitieFoto(mixed $n): ?string {
+  $u=is_array($n)&&is_array($n['afbeelding']??null)?trim((string)($n['afbeelding']['url']??'')):'';
+  return preg_match('~^https://[^\s"<>]+$~i',$u)?$u:null;
 }
 const AA_ZWAK_112=['Loenen','Lieren','Engeland','De Krim','Groenendaal','Meerveld','Hooilanden','De Jonas','Oosterhuizen','Assel','De Haere','Woeste Hoeve','Gerritsflesch'];
 function aaSlugs112(): array { return array_map(fn($p)=>['naam'=>$p['naam'],'slug'=>preg_replace('/\s+/u','-',mb_strtolower($p['naam']))],aaPlaatsen()); }
@@ -591,7 +596,7 @@ function aaParse112(mixed $xml, string $plaats): array {
     preg_match_all('/<category>([\s\S]*?)<\/category>/i',$it,$cm); $cats=array_map(fn($c)=>aaDecodeEntities(trim(aaCdata($c))),$cm[1]);
     if(in_array($plaats,AA_ZWAK_112,true)){ $ok=false; foreach($cats as $c)if(preg_match('/^(gelderland|apeldoorn)$/i',$c))$ok=true; if(!$ok)continue; }
     $out[]=['bronId'=>aaOr(aaTag($it,'guid'))??$link,'titel'=>$titel,'link'=>$link,'at'=>aaDateParse(aaTag($it,'pubDate'))??aaNow(),'cats'=>$cats,'plaats'=>$plaats,'intro'=>aaKorteIntro(aaTag($it,'description')),
-      'afbeelding'=>aaFeedFoto112($it)];
+      'afbeelding'=>aaFeedFoto112($it),'foto_credit'=>aaFeedFotoCredit112($it)];
   }
   return $out;
 }
@@ -602,6 +607,13 @@ function aaFeedFoto112(string $it): ?string {
   if(preg_match('/<img[^>]*\bsrc="([^"]+)"/i',aaTag($it,'content:encoded'),$m))$kand[]=$m[1];
   foreach($kand as $u){ $u=html_entity_decode($u,ENT_QUOTES|ENT_HTML5); if(preg_match('~^https://112nieuws\.net/wp-content/uploads/[\w/.%-]+\.(jpe?g|png|webp)$~i',$u))return $u; }
   return null;
+}
+/** The photo credit in a 112 Nieuws article ("Foto: John Stevens", "Foto's: Persbureau de Breij"), the last one; else null. */
+function aaFeedFotoCredit112(string $it): ?string {
+  $t=aaDecodeEntities((string)preg_replace('/<[^>]+>/',' ',aaTag($it,'content:encoded')));
+  if(!preg_match_all("/\\bfoto(?:'s|\u{2019}s)?\\s*:\\s*([^\\n.<|]{2,80})/iu",$t,$m))return null;
+  $c=trim((string)preg_replace('/\\s+/u',' ',end($m[1])));
+  return $c!==''&&mb_strlen($c)<=60?$c:null;
 }
 /** Omroep Gelderland (gld.nl/rss/apeldoorn.xml): only news items about one of our places, with their photo (enclosure). */
 function aaParseGld(mixed $xml): array {

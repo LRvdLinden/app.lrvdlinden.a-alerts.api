@@ -37,7 +37,9 @@ $db->prepare("INSERT INTO nieuws_updates (nieuws_id, tekst, at, created_at) VALU
 t(in_array('p-000000000003',$ids(aaListNieuws('https://x','politie',100)),true)&&aaGetNieuws('https://x','p-000000000003')!==null,'gerekend vanaf de laatste update');
 t(count($ids(aaListNieuws('https://x',null,100,null,true)))===12,'beheer ziet alles');
 t(aaNieuwsDagen('politie')===30&&aaNieuwsDagen('regionaal')===30&&aaNieuwsDagen('liveblog')===30&&aaNieuwsDagen('weer')===30&&aaNieuwsDagen('politie',true)===30,'aaNieuwsDagen');
-t(AA_NIEUWS_DAGEN===7,'landelijk politienieuws (KV) blijft 7 dagen');
+$land=(string)file_get_contents(__DIR__.'/../web/_core/aa/landelijk.php');
+t(AA_NIEUWS_DAGEN_LAND===30&&!str_contains($land,'AA_NIEUWS_DAGEN*')&&substr_count($land,'AA_NIEUWS_DAGEN_LAND')>=3,'landelijk politienieuws (KV) ook 30 dagen, opruiming na 31 dagen');
+t(preg_match_all("/'maxnumberofitems'=>'(\\d+)'/",$land.file_get_contents(__DIR__.'/../web/_core/aa/bronnen.php'),$mx)>=2&&max(array_map('intval',$mx[1]))<=25,'politie-API: hoogstens 25 per verzoek (meer geeft HTTP 400)');
 // Housekeeping must not remove anything shown: 90 days > 30 days.
 t(str_contains((string)file_get_contents(__DIR__.'/../web/_core/aa/bronnen.php'),'$grens=$n-90*86400000'),'opruiming pas na 90 dagen');
 echo "PASS: nieuws 30 dagen (politie, 112 Nieuws, liveblog, weer)\n";

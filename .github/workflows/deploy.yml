@@ -38,3 +38,5 @@ jobs:
         run: php test/nieuws-dagen.php
       - name: Hulp in het Engels
         run: php test/hulp-en.php
+      - name: bron_foto erbij, afbeelding en foto_bron ongewijzigd
+        run: php test/bron-foto.php
