@@ -20,6 +20,20 @@ const AA_SELECT_BASIS="SELECT m.guid, COALESCE(o.title, m.title) AS title, m.ful
 const AA_SELECT=AA_SELECT_BASIS." WHERE m.landelijk = 0";
 const AA_SELECT_ALLE=AA_SELECT_BASIS." WHERE 1 = 1";
 
+/**
+ * Sub-service of an alert (2.1.1, new field next to dienst, which stays as it is): 'knrm' (lifeboats, also when alerted via
+ * the Coastguard), 'brug' (bridge keepers, bridge operation or a bridge failure) or null. From the text, the units and the
+ * abbreviations of data/afkortingen-extra.json (RMV, RMV-WSC and RMT-KHV are KNRM units).
+ */
+function aaSubdienst(array $m): ?string {
+  $eenheden=is_array($m['eenheden']??null)?$m['eenheden']:(aaParse($m['eenheden']??null)?:[]);
+  $namen=[]; foreach(is_array($eenheden)?$eenheden:[] as $u)if(is_array($u))$namen[]=(string)($u['naam']??'').' '.(string)($u['omschrijving']??'');
+  $t=implode(' ',[(string)($m['title']??''),(string)($m['full_melding']??''),(string)($m['categorie']??''),implode(' ',$namen)]);
+  if(preg_match('/\bKNRM\b|\breddingsboo?t|\breddingboo?t|\bRB\s?\d{1,3}\b|\bRMV(?:-WSC)?\b|\bRMT-KHV\b|\blifeboat\b/iu',$t))return 'knrm';
+  if(($m['dienst']??null)==='kustwacht'&&preg_match('/\bboot\b|\breddingstation\b|\bstation\s+[A-Z]/iu',$t))return 'knrm';
+  if(preg_match('/\bbrugwachters?\b|\bbrugbedien|\bbrugbedieningscentrale\b|\bbrug\b.{0,40}\b(bediening|storing|defect|klemt|vast)\b|\b(storing|defect)\b.{0,40}\bbrug\b/iu',$t))return 'brug';
+  return null;
+}
 function aaNum(mixed $v): int|float|null { if($v===null)return null; $f=(float)$v; return floor($f)==$f&&abs($f)<1e15?(int)$f:$f; }
 /** db.js toAPI */
 function aaMeldingAPI(?array $row): ?array {
@@ -38,6 +52,7 @@ function aaMeldingAPI(?array $row): ?array {
   $hm=aaHmPaal($row['title']??''); if($hm)$out['hm']=$hm;
   if(array_key_exists('hidden',$row)){$out['hidden']=(bool)(int)$row['hidden'];$out['edited']=(bool)(int)$row['edited'];}
   if($landelijk)$out['landelijk']=true;
+  $out['subdienst']=aaSubdienst($row); // 2.1.1: knrm | brug | null (dienst unchanged)
   return $out;
 }
 function aaListMeldingen(mixed $limit=null, mixed $before=null, mixed $plaats=null, mixed $eenheid=null): array {

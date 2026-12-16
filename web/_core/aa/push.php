@@ -303,6 +303,8 @@ function aaPayloadFor(array $m, ?string $lang='nl'): array {
     'thread-id'=>($m['incident']??null)?:$m['dienst'],'interruption-level'=>$urgent?'time-sensitive':'active','relevance-score'=>$urgent?1:0.5,'mutable-content'=>1,'category'=>'MELDING'],
     'guid'=>$m['guid'],'dienst'=>$m['dienst']];
   if(!empty($m['locatie'])&&($m['lat']??null)!==null&&($m['lon']??null)!==null){$p['lat']=$m['lat'];$p['lon']=$m['lon'];}
+  // 2.1.1: extra key only for KNRM and bridge alerts; every other payload stays exactly the same.
+  if(function_exists('aaSubdienst')){ $sd=aaSubdienst($m); if($sd!==null)$p['subdienst']=$sd; }
   return $p;
 }
 function aaMeldingPayload(array $m, ?string $lang): array {

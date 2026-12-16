@@ -42,3 +42,5 @@ jobs:
         run: php test/bron-foto.php
       - name: Kaartlagen (posten, bruggen, natuurbrand, bliksem, radarframes)
         run: php test/lagen.php
+      - name: subdienst (KNRM, brug), dienst en overige velden ongewijzigd
+        run: php test/subdienst.php

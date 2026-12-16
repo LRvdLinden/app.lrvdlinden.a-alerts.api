@@ -1,0 +1,600 @@
+{
+    "api": {
+        "k1": {
+            "id": "k1",
+            "guid": "k1",
+            "title": "KNRM Scheveningen alarm persoon te water",
+            "full_melding": "P 1 KNRM Scheveningen alarm persoon te water",
+            "dienst": "kustwacht",
+            "prioriteit": "P1",
+            "datum_tijd": "2025-12-16T07:55:00.000Z",
+            "locatie": "Strand",
+            "lat": 52.1,
+            "lon": 4.27,
+            "stad": "Scheveningen",
+            "regio": "Haaglanden",
+            "provincie": "Gelderland",
+            "capcode": "1234567",
+            "categorie": null,
+            "grip": null,
+            "opschaling": null,
+            "eenheden": [],
+            "voertuigen": [],
+            "link": "https://a-alerts.nl/x",
+            "views": 0,
+            "incident": null
+        },
+        "k2": {
+            "id": "k2",
+            "guid": "k2",
+            "title": "Reddingboot uitruk Hoek van Holland",
+            "full_melding": "P 1 Reddingboot uitruk Hoek van Holland",
+            "dienst": "kustwacht",
+            "prioriteit": "P1",
+            "datum_tijd": "2025-12-16T07:55:00.000Z",
+            "locatie": "Strand",
+            "lat": 52.1,
+            "lon": 4.27,
+            "stad": "Scheveningen",
+            "regio": "Haaglanden",
+            "provincie": "Gelderland",
+            "capcode": "1234567",
+            "categorie": null,
+            "grip": null,
+            "opschaling": null,
+            "eenheden": [],
+            "voertuigen": [],
+            "link": "https://a-alerts.nl/x",
+            "views": 0,
+            "incident": null
+        },
+        "k3": {
+            "id": "k3",
+            "guid": "k3",
+            "title": "Alarmering RB 12 vaartuig in problemen",
+            "full_melding": "P 1 Alarmering RB 12 vaartuig in problemen",
+            "dienst": "onbekend",
+            "prioriteit": "P1",
+            "datum_tijd": "2025-12-16T07:55:00.000Z",
+            "locatie": "Strand",
+            "lat": 52.1,
+            "lon": 4.27,
+            "stad": "Scheveningen",
+            "regio": "Haaglanden",
+            "provincie": "Gelderland",
+            "capcode": "1234567",
+            "categorie": null,
+            "grip": null,
+            "opschaling": null,
+            "eenheden": [],
+            "voertuigen": [],
+            "link": "https://a-alerts.nl/x",
+            "views": 0,
+            "incident": null
+        },
+        "k4": {
+            "id": "k4",
+            "guid": "k4",
+            "title": "Boot vermist bij strand",
+            "full_melding": "P 1 Boot vermist bij strand",
+            "dienst": "kustwacht",
+            "prioriteit": "P1",
+            "datum_tijd": "2025-12-16T07:55:00.000Z",
+            "locatie": "Strand",
+            "lat": 52.1,
+            "lon": 4.27,
+            "stad": "Scheveningen",
+            "regio": "Haaglanden",
+            "provincie": "Gelderland",
+            "capcode": "1234567",
+            "categorie": null,
+            "grip": null,
+            "opschaling": null,
+            "eenheden": [],
+            "voertuigen": [],
+            "link": "https://a-alerts.nl/x",
+            "views": 0,
+            "incident": null
+        },
+        "k5": {
+            "id": "k5",
+            "guid": "k5",
+            "title": "Waterongeval persoon te water",
+            "full_melding": "P 1 Waterongeval persoon te water",
+            "dienst": "brandweer",
+            "prioriteit": "P1",
+            "datum_tijd": "2025-12-16T07:55:00.000Z",
+            "locatie": "Strand",
+            "lat": 52.1,
+            "lon": 4.27,
+            "stad": "Scheveningen",
+            "regio": "Haaglanden",
+            "provincie": "Gelderland",
+            "capcode": "1234567",
+            "categorie": null,
+            "grip": null,
+            "opschaling": null,
+            "eenheden": [
+                {
+                    "code": "1500999",
+                    "naam": "KNRM Katwijk"
+                }
+            ],
+            "voertuigen": [],
+            "link": "https://a-alerts.nl/x",
+            "views": 0,
+            "incident": null
+        },
+        "k6": {
+            "id": "k6",
+            "guid": "k6",
+            "title": "Uitruk RMV-WSC Noordwijk",
+            "full_melding": "P 1 Uitruk RMV-WSC Noordwijk",
+            "dienst": "onbekend",
+            "prioriteit": "P1",
+            "datum_tijd": "2025-12-16T07:55:00.000Z",
+            "locatie": "Strand",
+            "lat": 52.1,
+            "lon": 4.27,
+            "stad": "Scheveningen",
+            "regio": "Haaglanden",
+            "provincie": "Gelderland",
+            "capcode": "1234567",
+            "categorie": null,
+            "grip": null,
+            "opschaling": null,
+            "eenheden": [],
+            "voertuigen": [],
+            "link": "https://a-alerts.nl/x",
+            "views": 0,
+            "incident": null
+        },
+        "b1": {
+            "id": "b1",
+            "guid": "b1",
+            "title": "Brugwachter gevraagd Wilhelminabrug",
+            "full_melding": "P 1 Brugwachter gevraagd Wilhelminabrug",
+            "dienst": "onbekend",
+            "prioriteit": "P1",
+            "datum_tijd": "2025-12-16T07:55:00.000Z",
+            "locatie": "Strand",
+            "lat": 52.1,
+            "lon": 4.27,
+            "stad": "Scheveningen",
+            "regio": "Haaglanden",
+            "provincie": "Gelderland",
+            "capcode": "1234567",
+            "categorie": null,
+            "grip": null,
+            "opschaling": null,
+            "eenheden": [],
+            "voertuigen": [],
+            "link": "https://a-alerts.nl/x",
+            "views": 0,
+            "incident": null
+        },
+        "b2": {
+            "id": "b2",
+            "guid": "b2",
+            "title": "Storing brug Zwolle-IJsselkanaal",
+            "full_melding": "P 1 Storing brug Zwolle-IJsselkanaal",
+            "dienst": "onbekend",
+            "prioriteit": "P1",
+            "datum_tijd": "2025-12-16T07:55:00.000Z",
+            "locatie": "Strand",
+            "lat": 52.1,
+            "lon": 4.27,
+            "stad": "Scheveningen",
+            "regio": "Haaglanden",
+            "provincie": "Gelderland",
+            "capcode": "1234567",
+            "categorie": null,
+            "grip": null,
+            "opschaling": null,
+            "eenheden": [],
+            "voertuigen": [],
+            "link": "https://a-alerts.nl/x",
+            "views": 0,
+            "incident": null
+        },
+        "b3": {
+            "id": "b3",
+            "guid": "b3",
+            "title": "Brugbediening defect Spaarndam",
+            "full_melding": "P 1 Brugbediening defect Spaarndam",
+            "dienst": "onbekend",
+            "prioriteit": "P1",
+            "datum_tijd": "2025-12-16T07:55:00.000Z",
+            "locatie": "Strand",
+            "lat": 52.1,
+            "lon": 4.27,
+            "stad": "Scheveningen",
+            "regio": "Haaglanden",
+            "provincie": "Gelderland",
+            "capcode": "1234567",
+            "categorie": null,
+            "grip": null,
+            "opschaling": null,
+            "eenheden": [],
+            "voertuigen": [],
+            "link": "https://a-alerts.nl/x",
+            "views": 0,
+            "incident": null
+        },
+        "n1": {
+            "id": "n1",
+            "guid": "n1",
+            "title": "Brand woning Brugstraat Apeldoorn",
+            "full_melding": "P 1 Brand woning Brugstraat Apeldoorn",
+            "dienst": "brandweer",
+            "prioriteit": "P1",
+            "datum_tijd": "2025-12-16T07:55:00.000Z",
+            "locatie": "Strand",
+            "lat": 52.1,
+            "lon": 4.27,
+            "stad": "Scheveningen",
+            "regio": "Haaglanden",
+            "provincie": "Gelderland",
+            "capcode": "1234567",
+            "categorie": null,
+            "grip": null,
+            "opschaling": null,
+            "eenheden": [],
+            "voertuigen": [],
+            "link": "https://a-alerts.nl/x",
+            "views": 0,
+            "incident": null
+        },
+        "n2": {
+            "id": "n2",
+            "guid": "n2",
+            "title": "Ongeval wegvervoer op brug A1",
+            "full_melding": "P 1 Ongeval wegvervoer op brug A1",
+            "dienst": "brandweer",
+            "prioriteit": "P1",
+            "datum_tijd": "2025-12-16T07:55:00.000Z",
+            "locatie": "Strand",
+            "lat": 52.1,
+            "lon": 4.27,
+            "stad": "Scheveningen",
+            "regio": "Haaglanden",
+            "provincie": "Gelderland",
+            "capcode": "1234567",
+            "categorie": null,
+            "grip": null,
+            "opschaling": null,
+            "eenheden": [],
+            "voertuigen": [],
+            "link": "https://a-alerts.nl/x",
+            "views": 0,
+            "incident": null
+        },
+        "n3": {
+            "id": "n3",
+            "guid": "n3",
+            "title": "Boot te water gelaten oefening",
+            "full_melding": "P 1 Boot te water gelaten oefening",
+            "dienst": "brandweer",
+            "prioriteit": "P1",
+            "datum_tijd": "2025-12-16T07:55:00.000Z",
+            "locatie": "Strand",
+            "lat": 52.1,
+            "lon": 4.27,
+            "stad": "Scheveningen",
+            "regio": "Haaglanden",
+            "provincie": "Gelderland",
+            "capcode": "1234567",
+            "categorie": null,
+            "grip": null,
+            "opschaling": null,
+            "eenheden": [],
+            "voertuigen": [],
+            "link": "https://a-alerts.nl/x",
+            "views": 0,
+            "incident": null
+        },
+        "n4": {
+            "id": "n4",
+            "guid": "n4",
+            "title": "A1 Ambulance Kerkstraat",
+            "full_melding": "P 1 A1 Ambulance Kerkstraat",
+            "dienst": "ambulance",
+            "prioriteit": "P1",
+            "datum_tijd": "2025-12-16T07:55:00.000Z",
+            "locatie": "Strand",
+            "lat": 52.1,
+            "lon": 4.27,
+            "stad": "Scheveningen",
+            "regio": "Haaglanden",
+            "provincie": "Gelderland",
+            "capcode": "1234567",
+            "categorie": null,
+            "grip": null,
+            "opschaling": null,
+            "eenheden": [],
+            "voertuigen": [],
+            "link": "https://a-alerts.nl/x",
+            "views": 0,
+            "incident": null
+        },
+        "n5": {
+            "id": "n5",
+            "guid": "n5",
+            "title": "Kustwacht helikopter inzet",
+            "full_melding": "P 1 Kustwacht helikopter inzet",
+            "dienst": "kustwacht",
+            "prioriteit": "P1",
+            "datum_tijd": "2025-12-16T07:55:00.000Z",
+            "locatie": "Strand",
+            "lat": 52.1,
+            "lon": 4.27,
+            "stad": "Scheveningen",
+            "regio": "Haaglanden",
+            "provincie": "",
+            "capcode": "1234567",
+            "categorie": null,
+            "grip": null,
+            "opschaling": null,
+            "eenheden": [],
+            "voertuigen": [],
+            "link": "https://a-alerts.nl/x",
+            "views": 0,
+            "incident": null,
+            "landelijk": true
+        }
+    },
+    "push": {
+        "k1": {
+            "aps": {
+                "alert": {
+                    "title": "Kustwacht • P1",
+                    "body": "P 1 KNRM Scheveningen alarm persoon te water (08:55:00)"
+                },
+                "sound": "default",
+                "thread-id": "kustwacht",
+                "interruption-level": "time-sensitive",
+                "relevance-score": 1,
+                "mutable-content": 1,
+                "category": "MELDING"
+            },
+            "guid": "k1",
+            "dienst": "kustwacht",
+            "lat": 52.1,
+            "lon": 4.27
+        },
+        "k2": {
+            "aps": {
+                "alert": {
+                    "title": "Kustwacht • P1",
+                    "body": "P 1 Reddingboot uitruk Hoek van Holland (08:55:00)"
+                },
+                "sound": "default",
+                "thread-id": "kustwacht",
+                "interruption-level": "time-sensitive",
+                "relevance-score": 1,
+                "mutable-content": 1,
+                "category": "MELDING"
+            },
+            "guid": "k2",
+            "dienst": "kustwacht",
+            "lat": 52.1,
+            "lon": 4.27
+        },
+        "k3": {
+            "aps": {
+                "alert": {
+                    "title": "Melding • P1",
+                    "body": "P 1 Alarmering RB 12 vaartuig in problemen (08:55:00)"
+                },
+                "sound": "default",
+                "thread-id": "onbekend",
+                "interruption-level": "time-sensitive",
+                "relevance-score": 1,
+                "mutable-content": 1,
+                "category": "MELDING"
+            },
+            "guid": "k3",
+            "dienst": "onbekend",
+            "lat": 52.1,
+            "lon": 4.27
+        },
+        "k4": {
+            "aps": {
+                "alert": {
+                    "title": "Kustwacht • P1",
+                    "body": "P 1 Boot vermist bij strand (08:55:00)"
+                },
+                "sound": "default",
+                "thread-id": "kustwacht",
+                "interruption-level": "time-sensitive",
+                "relevance-score": 1,
+                "mutable-content": 1,
+                "category": "MELDING"
+            },
+            "guid": "k4",
+            "dienst": "kustwacht",
+            "lat": 52.1,
+            "lon": 4.27
+        },
+        "k5": {
+            "aps": {
+                "alert": {
+                    "title": "Brandweer • P1",
+                    "body": "P 1 Waterongeval persoon te water (08:55:00)"
+                },
+                "sound": "default",
+                "thread-id": "brandweer",
+                "interruption-level": "time-sensitive",
+                "relevance-score": 1,
+                "mutable-content": 1,
+                "category": "MELDING"
+            },
+            "guid": "k5",
+            "dienst": "brandweer",
+            "lat": 52.1,
+            "lon": 4.27
+        },
+        "k6": {
+            "aps": {
+                "alert": {
+                    "title": "Melding • P1",
+                    "body": "P 1 Uitruk RMV-WSC Noordwijk (08:55:00)"
+                },
+                "sound": "default",
+                "thread-id": "onbekend",
+                "interruption-level": "time-sensitive",
+                "relevance-score": 1,
+                "mutable-content": 1,
+                "category": "MELDING"
+            },
+            "guid": "k6",
+            "dienst": "onbekend",
+            "lat": 52.1,
+            "lon": 4.27
+        },
+        "b1": {
+            "aps": {
+                "alert": {
+                    "title": "Melding • P1",
+                    "body": "P 1 Brugwachter gevraagd Wilhelminabrug (08:55:00)"
+                },
+                "sound": "default",
+                "thread-id": "onbekend",
+                "interruption-level": "time-sensitive",
+                "relevance-score": 1,
+                "mutable-content": 1,
+                "category": "MELDING"
+            },
+            "guid": "b1",
+            "dienst": "onbekend",
+            "lat": 52.1,
+            "lon": 4.27
+        },
+        "b2": {
+            "aps": {
+                "alert": {
+                    "title": "Melding • P1",
+                    "body": "P 1 Storing brug Zwolle-IJsselkanaal (08:55:00)"
+                },
+                "sound": "default",
+                "thread-id": "onbekend",
+                "interruption-level": "time-sensitive",
+                "relevance-score": 1,
+                "mutable-content": 1,
+                "category": "MELDING"
+            },
+            "guid": "b2",
+            "dienst": "onbekend",
+            "lat": 52.1,
+            "lon": 4.27
+        },
+        "b3": {
+            "aps": {
+                "alert": {
+                    "title": "Melding • P1",
+                    "body": "P 1 Brugbediening defect Spaarndam (08:55:00)"
+                },
+                "sound": "default",
+                "thread-id": "onbekend",
+                "interruption-level": "time-sensitive",
+                "relevance-score": 1,
+                "mutable-content": 1,
+                "category": "MELDING"
+            },
+            "guid": "b3",
+            "dienst": "onbekend",
+            "lat": 52.1,
+            "lon": 4.27
+        },
+        "n1": {
+            "aps": {
+                "alert": {
+                    "title": "Brandweer • P1",
+                    "body": "P 1 Brand woning Brugstraat Apeldoorn (08:55:00)"
+                },
+                "sound": "default",
+                "thread-id": "brandweer",
+                "interruption-level": "time-sensitive",
+                "relevance-score": 1,
+                "mutable-content": 1,
+                "category": "MELDING"
+            },
+            "guid": "n1",
+            "dienst": "brandweer",
+            "lat": 52.1,
+            "lon": 4.27
+        },
+        "n2": {
+            "aps": {
+                "alert": {
+                    "title": "Brandweer • P1",
+                    "body": "P 1 Ongeval wegvervoer op brug A1 (08:55:00)"
+                },
+                "sound": "default",
+                "thread-id": "brandweer",
+                "interruption-level": "time-sensitive",
+                "relevance-score": 1,
+                "mutable-content": 1,
+                "category": "MELDING"
+            },
+            "guid": "n2",
+            "dienst": "brandweer",
+            "lat": 52.1,
+            "lon": 4.27
+        },
+        "n3": {
+            "aps": {
+                "alert": {
+                    "title": "Brandweer • P1",
+                    "body": "P 1 Boot te water gelaten oefening (08:55:00)"
+                },
+                "sound": "default",
+                "thread-id": "brandweer",
+                "interruption-level": "time-sensitive",
+                "relevance-score": 1,
+                "mutable-content": 1,
+                "category": "MELDING"
+            },
+            "guid": "n3",
+            "dienst": "brandweer",
+            "lat": 52.1,
+            "lon": 4.27
+        },
+        "n4": {
+            "aps": {
+                "alert": {
+                    "title": "Ambulance • P1",
+                    "body": "P 1 A1 Ambulance Kerkstraat (08:55:00)"
+                },
+                "sound": "default",
+                "thread-id": "ambulance",
+                "interruption-level": "time-sensitive",
+                "relevance-score": 1,
+                "mutable-content": 1,
+                "category": "MELDING"
+            },
+            "guid": "n4",
+            "dienst": "ambulance",
+            "lat": 52.1,
+            "lon": 4.27
+        },
+        "n5": {
+            "aps": {
+                "alert": {
+                    "title": "Kustwacht • P1",
+                    "body": "P 1 Kustwacht helikopter inzet (08:55:00)"
+                },
+                "sound": "default",
+                "thread-id": "kustwacht",
+                "interruption-level": "time-sensitive",
+                "relevance-score": 1,
+                "mutable-content": 1,
+                "category": "MELDING"
+            },
+            "guid": "n5",
+            "dienst": "kustwacht",
+            "lat": 52.1,
+            "lon": 4.27
+        }
+    }
+}

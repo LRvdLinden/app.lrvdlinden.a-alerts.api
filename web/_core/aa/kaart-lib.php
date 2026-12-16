@@ -83,7 +83,9 @@ function aaRadarFrameTile(string $stempel, ?string $refS, int $z, int $x, int $y
 }
 function aaCacheDir(string $sub): string { $d=sys_get_temp_dir().'/aalerts-'.$sub.'-'.substr(hash('sha256',__DIR__),0,12); if(!is_dir($d))@mkdir($d,0700,true); return $d; }
 function aaHttpGet(string $url, array $headers, int $timeout): array {
+  // The KNMI WMS answers 403 to a request without User-Agent (PHP curl sends none), also the anonymous one: only there one is set.
   $ch=curl_init($url); curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>$timeout,CURLOPT_CONNECTTIMEOUT=>5,CURLOPT_HTTPHEADER=>$headers,CURLOPT_FOLLOWLOCATION=>false]);
+  if(str_contains($url,'dataplatform.knmi.nl'))curl_setopt($ch,CURLOPT_USERAGENT,'A-Alerts/2.0 (+https://a-alerts.nl)');
   $b=curl_exec($ch); $c=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE); curl_close($ch); return [$c,is_string($b)?$b:''];
 }
 function aaPng(string $bytes, int $maxAge): never {
