@@ -1,0 +1,14 @@
+name: Databronnen-probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          AALERTS_KEY: ${{ secrets.AALERTS_KEY }}
+        run: python3 tools/databronnen_probe.py
