@@ -228,6 +228,8 @@ function aaHelikopters(): array {
     foreach($list as $h){ if(empty($h['hex'])||$h['soort']==='buitenland'||!in_array($h['herkenning'],['callsign','registratie'],true))continue; $hex=strtolower($h['hex']);
       if(($learned[$hex]['id']??null)===$h['id'])continue;
       aaKvSet('heli_hex:'.$hex,aaJson(['id'=>$h['id'],'naam'=>$h['naam'],'soort'=>$h['soort']]+(!empty($h['medic'])?['medic'=>true]:[])+['basis'=>$h['basis']??null,'callsigns'=>[]])); }
+    // Which Lifeliner (1-4) a helicopter without LIFELN callsign is (lifeliner.php): naam, herkenning, zeker, lifeliner.
+    try{ require_once __DIR__.'/lifeliner.php'; aaLlOnthoud($list,$bnow); $list=aaNaamSort(aaLlBepaal($list,$bnow)); }catch(Throwable $e){ error_log('[aa lifeliner] '.$e->getMessage()); }
     $lucht=[];
     try{ $geleerd=aaKvPrefix('lucht_hex:'); $skip=[]; foreach($list as $h)$skip[strtolower((string)$h['hex'])]=true;
       $lucht=aaLuchtLijst($body['ac'],$bnow,$skip,$geleerd);

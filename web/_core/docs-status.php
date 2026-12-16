@@ -64,6 +64,7 @@ function docsApiWijzigingen(): array {
       '/v1/content/hulp: title_en en content_en, en ?lang=en.',
       '/v1/meldingen: nieuw veld subdienst (knrm, brug of null); dienst ongewijzigd. Pushes van zulke meldingen krijgen subdienst als extra sleutel.',
       'Docs: bij elk endpoint staat of een token nodig is, met een voorbeeldantwoord.',
+      '/v1/helikopters: een Lifeliner zonder LIFELN-callsign krijgt waar mogelijk zijn nummer (herkenning eerder, basis of p2000) en de nieuwe velden zeker en lifeliner; id en registratie blijven gelijk.',
     ]],
   ];
 }

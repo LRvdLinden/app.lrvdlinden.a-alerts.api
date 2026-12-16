@@ -46,3 +46,5 @@ jobs:
         run: php test/subdienst.php
       - name: Docs compleet (alle routes, voorbeelden, token per endpoint)
         run: php test/docs-catalog.php
+      - name: Lifeliner-nummer zonder callsign
+        run: php test/lifeliner.php
