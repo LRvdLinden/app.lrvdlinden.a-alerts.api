@@ -9,6 +9,7 @@ function docsSourceIds(array $endpoint): array {
  // Map layers 2.1.1 (16-12-2026).
  if($path==='/v1/posten')return ['osm_posten','ndw_bruggen','p2000','mysql'];
  if($path==='/v1/natuurbrand')return ['natuurbrand','mysql'];
+ if(str_starts_with($path,'/v1/stookwijzer'))return ['stookwijzer','pdok','mysql'];
  if(str_starts_with($path,'/v1/bliksem'))return ['bliksem','mysql'];
  if(str_starts_with($path,'/v1/radar/frame')||$path==='/v1/radar')return ['knmi_radar','knmi_radar_forecast'];
  if(str_starts_with($path,'/v1/content'))return ['site'];

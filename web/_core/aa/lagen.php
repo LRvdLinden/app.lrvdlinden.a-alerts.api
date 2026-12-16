@@ -324,4 +324,6 @@ function aaLagenCron(): void {
     if($fn==='aaBruggenVerversen'){ $r=aaKvRow('lagen_bruggen_open'); if($r&&aaNow()-(int)$r['at']<110000)continue; }
     try{ $fn(); }catch(Throwable $e){ error_log('[aa lagen '.$fn.'] '.$e->getMessage()); }
   }
+  // Stookwijzer (stookwijzer.php): advice every 30 minutes, pushes, news at code rood, areas once a day.
+  try{ require_once __DIR__.'/stookwijzer.php'; aaStookCron(); }catch(Throwable $e){ error_log('[aa stookwijzer] '.$e->getMessage()); }
 }

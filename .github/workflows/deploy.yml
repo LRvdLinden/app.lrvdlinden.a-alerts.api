@@ -48,3 +48,5 @@ jobs:
         run: php test/docs-catalog.php
       - name: Lifeliner-nummer zonder callsign
         run: php test/lifeliner.php
+      - name: Stookwijzer (advies, kaart, push, nieuws)
+        run: php test/stookwijzer.php

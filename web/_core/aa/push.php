@@ -138,6 +138,8 @@ function aaRegisterDevice(array $body): void {
   $w=aaPrefsFrom($s['waarschuwingen']??null); $prof=aaProfielenFrom($s['profielen']??null); $cap=aaCapcodesFrom($s['capcodes']??null);
   $heli=aaHeliPrefsFrom($s['heli']??null); $groot=aaGrootPrefsFrom($s['groot']??null);
   if($w||$prof||$cap||$heli||$groot)aaSavePrefs($d['token'],($w??['nlalert'=>true,'burgernet'=>false,'knmi'=>['orange','red']])+($prof?['profielen'=>$prof]:[])+($cap?['capcodes'=>$cap]:[])+($heli?['heli'=>$heli]:[])+($groot?['groot'=>$groot]:[]));
+  // 2.1.1: the Stookwijzer setting (stookwijzer.php), kept apart from the other preferences.
+  if(array_key_exists('stookwijzer',$body)||array_key_exists('stookwijzer',$s)){ require_once __DIR__.'/stookwijzer.php'; aaStookPrefsBewaar($body,(string)$d['token'],null); }
 }
 
 // ------------------------------------------------------------------ matching (rules.js, profielen.js, alerts.js, extra.js)

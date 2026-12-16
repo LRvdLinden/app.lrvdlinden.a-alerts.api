@@ -64,6 +64,7 @@ function docsApiWijzigingen(): array {
       '/v1/content/hulp: title_en en content_en, en ?lang=en.',
       '/v1/meldingen: nieuw veld subdienst (knrm, brug of null); dienst ongewijzigd. Pushes van zulke meldingen krijgen subdienst als extra sleutel.',
       'Docs: bij elk endpoint staat of een token nodig is, met een voorbeeldantwoord.',
+      'Nieuw: Stookwijzer van het RIVM: GET /v1/stookwijzer (advies per postcode, plaats of plek, met verwachting in blokken van 6 uur), GET /v1/stookwijzer/kaart (kaartlaag), pushes via de instelling stookwijzer bij POST /v1/devices of /v1/installs, en een nieuwsitem bij code rood in het werkgebied.',
       '/v1/helikopters: een Lifeliner zonder LIFELN-callsign krijgt waar mogelijk zijn nummer (herkenning eerder, basis of p2000) en de nieuwe velden zeker en lifeliner; id en registratie blijven gelijk.',
     ]],
   ];
@@ -178,7 +179,8 @@ function docsLiveState(): array {
   foreach([['posten','Kaartlaag Posten (OpenStreetMap)','/images/website/icon_brandweer.png',26*3600000,'Eén keer per dag \'s nachts.'],
            ['bruggen','Bruggen open/dicht (NDW)','/images/website/verkeer_file.png',600000,'Elke 2 minuten.'],
            ['natuurbrand','Natuurbrandrisico (Brandweer Nederland)','/images/website/icon_brandweer.png',2*3600000,'Elk uur.'],
-           ['bliksem','Bliksem (EUMETSAT MTG)','/images/website/icon_knmi.png',900000,'Elke 5 minuten.']] as [$id,$naam,$ico,$vers,$ritme]){
+           ['bliksem','Bliksem (EUMETSAT MTG)','/images/website/icon_knmi.png',900000,'Elke 5 minuten.'],
+           ['stookwijzer','Stookwijzer (RIVM)','/images/website/icon_brandweer.png',3600000,'Advies elke 30 minuten, postcodevlakken één keer per dag.']] as [$id,$naam,$ico,$vers,$ritme]){
     $ls=json_decode((string)(docsKv($db,'lagen_status:'.$id)??''),true); $at=is_array($ls)?docsMsOf((string)($ls['at']??'')):null;
     $ok=is_array($ls)&&!empty($ls['ok']);
     $extra=!is_array($ls)?'Nog niet opgehaald.':($ok?(isset($ls['n'])?$ls['n'].' items. ':'').(isset($ls['open'])?$ls['open'].' bruggen open, '.(int)($ls['bekend']??0).' bekend bij NDW. ':'').(isset($ls['frames'])?$ls['frames'].' beelden, '.(int)($ls['cellen']??0).' cellen. ':''):'Laatste fout: '.(string)($ls['fout']??'onbekend').'. ');

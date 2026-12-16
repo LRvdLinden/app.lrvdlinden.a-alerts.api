@@ -254,7 +254,7 @@ function docsRenderLiveStatus(array $routes):void {
 function docsSourceLive(string $key): ?array {
  static $st=null; if($st===null){ try{ $st=docsLiveState(); }catch(Throwable){ $st=['bronnen'=>[]]; } }
  $map=['p2000'=>'p2000page','koyeb_p2000'=>'p2000','nlalert'=>'nlalert','burgernet'=>'burgernet','amber'=>'amber','knmi'=>'knmi','vnog'=>'vnog',
-  'politie'=>'nieuws-politie','nieuws112'=>'nieuws-regionaal','osm_posten'=>'lagen-posten','ndw_bruggen'=>'lagen-bruggen','natuurbrand'=>'lagen-natuurbrand','bliksem'=>'lagen-bliksem','knmi_radar'=>'radar','knmi_radar_forecast'=>'radar','adsb'=>'adsb','ndw'=>'verkeer','weatherkit'=>'apple','applemaps'=>'apple','mapkit'=>'apple','apns'=>'push','fcm'=>'push'];
+  'politie'=>'nieuws-politie','nieuws112'=>'nieuws-regionaal','osm_posten'=>'lagen-posten','ndw_bruggen'=>'lagen-bruggen','natuurbrand'=>'lagen-natuurbrand','bliksem'=>'lagen-bliksem','stookwijzer'=>'lagen-stookwijzer','knmi_radar'=>'radar','knmi_radar_forecast'=>'radar','adsb'=>'adsb','ndw'=>'verkeer','weatherkit'=>'apple','applemaps'=>'apple','mapkit'=>'apple','apns'=>'push','fcm'=>'push'];
  $id=$map[$key]??null; if(!$id)return null;
  foreach($st['bronnen']??[] as $b)if($b['id']===$id)return $b;
  return null;

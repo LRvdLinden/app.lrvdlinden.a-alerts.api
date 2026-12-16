@@ -173,7 +173,7 @@ function aaGetNieuws(string $origin, string $id, bool $beheer=false): ?array {
   $tijdlijn=array_map(fn($i)=>$tijdlijn[$i],$idx);
   $laatste=(int)$row['at']; foreach($tijdlijn as $t)$laatste=max($laatste,aaMs($t['at'])??0);
   $row['aantal']=count($tijdlijn); $row['laatste_update']=$laatste; $row['start']=aaOr($d['start']??null); $row['_data']=$d;
-  $bron=$row['soort']==='regionaal'?(AA_REGIO_BRON[$row['bron']]??'112 Nieuws'):($row['soort']==='politie'?'politie.nl':($row['soort']==='weer'?'KNMI':($row['bron']==='burgernet'?'Burgernet':($row['bron']==='vnog'?'VNOG':'Politie (AMBER Alert)'))));
+  $bron=$row['soort']==='regionaal'?(AA_REGIO_BRON[$row['bron']]??'112 Nieuws'):($row['soort']==='politie'?'politie.nl':($row['soort']==='weer'?(($row['bron']??'')==='stookwijzer'?'RIVM Stookwijzer':'KNMI'):($row['bron']==='burgernet'?'Burgernet':($row['bron']==='vnog'?'VNOG':'Politie (AMBER Alert)'))));
   return array_merge(aaSamenvatting($row,$origin,aaStockFotos(),$beheer),['alineas'=>$d['alineas']??[],'plaatsen'=>aaOr($d['plaatsen']??null),'tijdlijn'=>$tijdlijn,'weer'=>aaOr($d['weer']??null),'bron_naam'=>$bron]);
 }
 function aaFotoResponse(string $id): never {

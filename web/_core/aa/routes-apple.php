@@ -61,7 +61,9 @@ function aaRouteApple(string $path): void {
     if(preg_match('#^/v1/meldingen/([\w-]{8,64})/feedback$#',$path,$m)&&$method==='POST'){
       $r=aaSaveFeedback($m[1],aaJsonBody()); aaPushAdminsAlsActief('Melding gemeld als onjuist','Bekijk het in het beheer onder Gemelde fouten.'); aaReply(200,$r);
     }
-    if($method==='POST'&&$path==='/v1/installs'){ aaRecordInstall(aaJsonBody()); aaReply(200,['ok'=>true]); }
+    if($method==='POST'&&$path==='/v1/installs'){ $ib=aaJsonBody(); aaRecordInstall($ib);
+      if(array_key_exists('stookwijzer',$ib)||(is_array($ib['settings']??null)&&array_key_exists('stookwijzer',$ib['settings']))){ require_once __DIR__.'/stookwijzer.php'; aaStookPrefsBewaar($ib,null,strtolower((string)($ib['id']??''))); }
+      aaReply(200,['ok'=>true]); }
     if($method==='POST'&&$path==='/v1/downloads'){ aaRecordDownload(aaJsonBody()); aaReply(200,['ok'=>true]); }
     if($method==='POST'&&$path==='/v1/visit'){ aaRecordVisit(aaJsonBody()); aaReply(200,['ok'=>true]); }
     if($method==='GET'&&$path==='/v1/widget/ping')aaReply(200,aaWidgetPing($_GET),['Cache-Control'=>'no-store']);
