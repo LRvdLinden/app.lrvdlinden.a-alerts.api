@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Probe of all databronnen endpoints with the app token: prints per endpoint/tab the status and counts (no secrets)."""
-import json,os,sys,urllib.request,urllib.parse
+import json,os,sys,time,hmac,hashlib,urllib.request,urllib.parse
 K=os.getenv("AALERTS_KEY","");B="https://api.a-alerts.nl/"
 if not K:sys.exit("NO_KEY")
 def get(p,q=None):
     u=B+p+("?"+urllib.parse.urlencode(q) if q else "")
-    r=urllib.request.Request(u,headers={"X-AAlerts-Token":K,"User-Agent":"A-Alerts-probe/1"})
+    pl="a.%d"%int(time.time());tok=pl+"."+hmac.new(K.encode(),pl.encode(),hashlib.sha256).hexdigest()
+    r=urllib.request.Request(u,headers={"X-AAlerts-Token":tok,"User-Agent":"A-Alerts-probe/1"})
     try:
         with urllib.request.urlopen(r,timeout=60) as x:return x.status,json.loads(x.read() or b"null")
     except urllib.error.HTTPError as e:
