@@ -11,7 +11,7 @@ if not csrf:sys.exit("NO_CSRF")
 body=op.open(urllib.request.Request(base+"/docs/login",data=urllib.parse.urlencode({"username":u,"password":p,"csrf":csrf.group(1)}).encode(),method="POST",headers={"Content-Type":"application/x-www-form-urlencoded","Origin":base}),timeout=25).read().decode("utf-8","replace")
 if 'action="/docs/logout"' not in body:sys.exit("LOGIN_FAILED")
 pages={"index":body}
-for r in ["GET /v1/statistics/sources","GET /v1/statistics/overview","GET /v1/police/statistics","GET /v1/police/missing-persons","GET /v1/fire/statistics","GET /v1/ambulance/statistics","GET /v1/helicopters/statistics","GET /v1/emergency-services/locations","GET /v1/safety-regions/incidents","GET /v1/regions","GET /v1/incidents/{id}/timeline","GET /v1/admin/sources","POST /v1/admin/import","GET /v1/meldingen","POST /v1/devices","GET /v1/status"]:
+for r in ["GET /v1/statistics/sources","GET /v1/statistics/overview","GET /v1/police/statistics","GET /v1/police/missing-persons","GET /v1/fire/statistics","GET /v1/ambulance/statistics","GET /v1/helicopters/statistics","GET /v1/emergency-services/locations","GET /v1/safety-regions/incidents","GET /v1/regions","GET /v1/incidents/{id}/timeline","GET /v1/admin/sources","POST /v1/admin/import","GET /v1/meldingen","POST /v1/devices","GET /v1/status","GET /v1/statistics/p2000","GET /v1/police/wanted","POST /v1/admin/import/validate","GET /v1/police/crime-map","GET /v1/fire/stations","GET /v1/ambulance/stations"]:
   try:pages[r]=op.open(base+"/docs/?route="+urllib.parse.quote(r),timeout=25).read().decode("utf-8","replace")
   except Exception as e:pages[r]="";print("PAGINA_FOUT",r,type(e).__name__)
 alles="\n".join(pages.values())
