@@ -40,7 +40,11 @@ function aaRouteDatabronnen(string $path): void {
     if($path==='/v1/helicopters/statistics'||$path==='/v1/helicopters/trends'){ if($path==='/v1/helicopters/trends'&&empty($q['tab']))$q['tab']='trends'; aaReply(200,aaDbHeliStat($q),$vary?:$kort); }
     if($path==='/v1/emergency-services/locations')aaReply(200,aaDbLocatiesAntwoord($q),$vary?:$lang);
     if($path==='/v1/safety-regions')aaReply(200,aaDbVeiligheidsregios(),$kort);
-    if($path==='/v1/safety-regions/incidents')aaReply(200,aaDbBerichtenLijst(['incident','nieuws'],$q,array_map(fn($n)=>sprintf('vr%02d',$n),range(1,25))),$vary?:$kort);
+    if($path==='/v1/safety-regions/incidents'){
+      // Safety-region messages only for regions the beheer did not hide (all hidden by default: the apps have their own VNOG articles).
+      $vrs=[]; foreach(aaDbBronnen() as $bid2=>$b2)if(($b2['categorie']??'')==='veiligheidsregio'&&empty($b2['verborgen']))$vrs[]=$bid2;
+      aaReply(200,$vrs?aaDbBerichtenLijst(['incident','nieuws'],$q,$vrs):['items'=>[],'pagina'=>1,'per_pagina'=>0,'totaal'=>0,'reden'=>'Veiligheidsregio-berichten staan uit'],$vary?:$kort);
+    }
     if(preg_match('#^/v1/incidents/([\w:.-]{6,90})/timeline$#',$path,$m)){ $t=aaDbTijdlijn(rawurldecode($m[1])); $t?aaReply(200,$t,['Cache-Control'=>'public, max-age=30']):aaReply(404,['error'=>'Niet gevonden']); }
     aaReply(404,['error'=>'Niet gevonden']);
   }catch(AaHttpError $e){ aaReply($e->status,['error'=>$e->getMessage()]); }
