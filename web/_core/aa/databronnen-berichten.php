@@ -131,7 +131,8 @@ function aaDbSyncPolitieRss(array $bron): array {
   for($k=0;$k<($eerste?24:4);$k++){ $n=($i+$k)%24; $feeds[]=($n%2?'vp':'ob').'/provincies/'.AA_DB_PROVINCIES[intdiv($n,2)]; }
   aaDbKv('dbrss_i',(string)(($i+4)%24));
   foreach($feeds as $f){
-    try{ [, $xml]=aaDbGet('politie_rss',AA_DB_RSS.$f.'.xml','application/rss+xml, application/xml'); }catch(Throwable $e){ $fouten[]=$f.': '.$e->getMessage(); continue; }
+    try{ [$st,$xml]=aaDbGet('politie_rss',AA_DB_RSS.$f.'.xml','application/rss+xml, application/xml',[],25,!$eerste); }catch(Throwable $e){ $fouten[]=$f.': '.$e->getMessage(); continue; }
+    if($st===304)continue;
     foreach(aaDbRssItems($xml) as $x){ $b=aaDbVanPolitieRss($x); if(!$b)continue; $tel['totaal']++;
       if($b['status']==='ingetrokken'&&!aaDbOne('SELECT 1 FROM bericht WHERE id = ?',[$b['id']]))continue; // never seen: nothing to withdraw
       $r=aaDbBewaarBericht($b,$now);
@@ -197,7 +198,8 @@ function aaDbSyncVr(array $bron): array {
       foreach($open as $o)if(!in_array($o['id'],$ids,true)){ aaDb()->prepare("UPDATE bericht SET status = 'opgelost', bijgewerkt = ?, hash = NULL WHERE id = ?")->execute([$now,$o['id']]); $tel['gewijzigd']++; }
     }
   }else{
-    [, $xml]=aaDbGet($bron['id'],$bron['url'],'application/rss+xml, application/xml');
+    [$st,$xml]=aaDbGet($bron['id'],$bron['url'],'application/rss+xml, application/xml',[],25,!$eerste);
+    if($st===304)return $tel+['ongewijzigd'=>true,'eerste_klaar'=>true];
     $items=array_values(array_filter(array_map(fn($x)=>aaDbVanVrRss($x,$bron),aaDbRssItems($xml))));
   }
   foreach($items as $b){ $tel['totaal']++;

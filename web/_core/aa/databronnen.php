@@ -221,9 +221,13 @@ function aaDbHttp(string $url, string $accept='application/json', array $cond=[]
   throw new RuntimeException('Bron onbereikbaar: '.$laatste);
 }
 /** GET that must answer 200 (or 304 with $cond); keeps a sample of the last response for the beheer ("API-response bekijken"). */
-function aaDbGet(string $bron, string $url, string $accept='application/json', array $cond=[], int $timeout=25): array {
+function aaDbGet(string $bron, string $url, string $accept='application/json', array $cond=[], int $timeout=25, bool $voorwaardelijk=false): array {
+  // Conditional GET: the ETag/Last-Modified of the previous answer of this address; 304 = nothing new (no download).
+  $ck='dbetag:'.substr(sha1($url),0,32);
+  if($voorwaardelijk&&!$cond){ $c=aaParse(aaKvGet($ck),null); if(is_array($c))$cond=$c; }
   [$st,$body,$hdr]=aaDbHttp($url,$accept,$cond,$timeout);
   if($st===304)return [304,'',$hdr];
+  if($voorwaardelijk&&$st===200&&(!empty($hdr['etag'])||!empty($hdr['last-modified']))){ try{ aaDbKv($ck,aaJson(['etag'=>$hdr['etag']??null,'last_modified'=>$hdr['last-modified']??null])); }catch(Throwable){} }
   if($st!==200)throw new RuntimeException("HTTP $st voor ".parse_url($url,PHP_URL_HOST).parse_url($url,PHP_URL_PATH));
   try{ aaDbKv('dbresp:'.$bron,aaJson(['at'=>aaIso(aaNow()),'url'=>$url,'status'=>$st,'content_type'=>$hdr['content-type']??null,'etag'=>$hdr['etag']??null,
     'last_modified'=>$hdr['last-modified']??null,'bytes'=>strlen($body),'voorbeeld'=>mb_substr($body,0,20000)])); }catch(Throwable){}
