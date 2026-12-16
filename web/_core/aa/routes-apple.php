@@ -63,6 +63,7 @@ function aaRouteApple(string $path): void {
     }
     if($method==='POST'&&$path==='/v1/installs'){ $ib=aaJsonBody(); aaRecordInstall($ib);
       if(array_key_exists('stookwijzer',$ib)||(is_array($ib['settings']??null)&&array_key_exists('stookwijzer',$ib['settings']))){ require_once __DIR__.'/stookwijzer.php'; aaStookPrefsBewaar($ib,null,strtolower((string)($ib['id']??''))); }
+      try{ require_once __DIR__.'/databronnen-berichten.php'; aaDbPushPrefsBewaar($ib,null,strtolower((string)($ib['id']??''))); }catch(Throwable){}
       aaReply(200,['ok'=>true]); }
     if($method==='POST'&&$path==='/v1/downloads'){ aaRecordDownload(aaJsonBody()); aaReply(200,['ok'=>true]); }
     if($method==='POST'&&$path==='/v1/visit'){ aaRecordVisit(aaJsonBody()); aaReply(200,['ok'=>true]); }

@@ -53,8 +53,24 @@ function aaMeldingAPI(?array $row): ?array {
   if(array_key_exists('hidden',$row)){$out['hidden']=(bool)(int)$row['hidden'];$out['edited']=(bool)(int)$row['edited'];}
   if($landelijk)$out['landelijk']=true;
   $out['subdienst']=aaSubdienst($row); // 2.1.1: knrm | brug | null (dienst unchanged)
+  // 2.1.1 databronnen: persalarm of the police (additive, rule in aaIsPersalarm).
+  $out['persalarm']=aaIsPersalarm(['dienst'=>$row['dienst'],'full_melding'=>$row['full_melding'],'title'=>$row['title'],'eenheden'=>$out['eenheden']]);
   return $out;
 }
+// ------------------------------------------------------------------ persalarm (P2000)
+
+/**
+ * Persalarm: a P2000 message of the police meant for the press. Rule: service politie and (a unit or capcode name contains
+ * pers/persalarm/persvoorlichting/woordvoer(ing), or the text says persalarm). Documented in web/docs and contract §9.
+ */
+function aaIsPersalarm(array $m): bool {
+  if(($m['dienst']??null)!=='politie')return false;
+  if(preg_match('/\bpersalarm\b/iu',(string)(($m['full_melding']??'')?:($m['title']??''))))return true;
+  foreach(is_array($m['eenheden']??null)?$m['eenheden']:[] as $e){ $t=mb_strtolower(trim(($e['naam']??'').' '.($e['type']??'')));
+    if(preg_match('/\bpers(alarm|voorlichting|dienst)?\b|woordvoer/u',$t))return true; }
+  return false;
+}
+
 function aaListMeldingen(mixed $limit=null, mixed $before=null, mixed $plaats=null, mixed $eenheid=null): array {
   $lim=min(max((int)($limit?:300),1),1000);
   $w=' AND COALESCE(o.hidden, 0) = 0'; $arg=[];

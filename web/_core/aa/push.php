@@ -140,6 +140,8 @@ function aaRegisterDevice(array $body): void {
   if($w||$prof||$cap||$heli||$groot)aaSavePrefs($d['token'],($w??['nlalert'=>true,'burgernet'=>false,'knmi'=>['orange','red']])+($prof?['profielen'=>$prof]:[])+($cap?['capcodes'=>$cap]:[])+($heli?['heli'=>$heli]:[])+($groot?['groot'=>$groot]:[]));
   // 2.1.1: the Stookwijzer setting (stookwijzer.php), kept apart from the other preferences.
   if(array_key_exists('stookwijzer',$body)||array_key_exists('stookwijzer',$s)){ require_once __DIR__.'/stookwijzer.php'; aaStookPrefsBewaar($body,(string)$d['token'],null); }
+  // 2.1.1 databronnen: push_stat_politie, push_politienieuws, … (databronnen-berichten.php), standard off.
+  try{ require_once __DIR__.'/databronnen-berichten.php'; aaDbPushPrefsBewaar($body,(string)$d['token'],null); }catch(Throwable $e){ error_log('[aa databronnen prefs] '.$e->getMessage()); }
 }
 
 // ------------------------------------------------------------------ matching (rules.js, profielen.js, alerts.js, extra.js)
@@ -243,8 +245,11 @@ function aaOntvangersVoorMelding(array $m): array {
     return $t;
   }
   $devices=aaActiveDevices(); $prefs=aaDevicePrefs();
+  // 2.1.1: persalarm of the police for devices with push_persalarm (own switch, same area and quiet hours; queued once per device).
+  $pers=null; if(aaIsPersalarm($m)){ try{ require_once __DIR__.'/databronnen-berichten.php'; $pers=aaDbPushPrefsAlle(); }catch(Throwable){ $pers=null; } }
   foreach($devices as $d){ $p=$prefs[$d['token']]??null;
     $ok=isset($lan[$d['token']])?aaMeldingWantedGebied($lan[$d['token']],$p,$m):aaMeldingWanted($d,$p,$m);
+    if(!$ok&&$pers&&!empty($pers[$d['token']]['push_persalarm'])&&!empty($d['enabled'])&&!aaIsQuiet($d)&&(!aaStraalActief($d)||aaBinnenStraal($d,$m['lat']??null,$m['lon']??null))&&aaMatchesPlaatsen($d['plaatsen'],$m))$ok=true;
     if($ok||aaGrootWanted($d,$p,$m))$t[]=$d['token']; }
   return $t;
 }
@@ -312,6 +317,7 @@ function aaPayloadFor(array $m, ?string $lang='nl'): array {
 function aaMeldingPayload(array $m, ?string $lang): array {
   $p=aaPayloadFor($m,$lang);
   if(aaIsGrootIncident($m)){ $p['aps']['alert']['title']=(str_starts_with((string)($lang?:'nl'),'nl')?'Groot incident':'Large incident').' · '.$p['aps']['alert']['title']; $p['groot']=true; }
+  if(aaIsPersalarm($m)){ $p['persalarm']=true; $p['soort']='persalarm'; } // 2.1.1, additive
   return $p;
 }
 function aaBroadcastPayload(array $b, ?string $lang): array {
@@ -427,6 +433,7 @@ function aaDrain(int $max=45): array {
       $up=null; if($kind==='a'){ $u=aaDb()->prepare('SELECT titel, tekst FROM nieuws_updates WHERE id = ?'); $u->execute([(int)$uid]); $up=$u->fetch()?:null; }
       $items[$g]=$it&&($kind!=='a'||$up)?['nieuws'=>$it,'kind'=>$kind,'update'=>$up]:null; }
     elseif(str_starts_with($g,'broadcast:')){ $b=aaKvGet($g); $items[$g]=$b?['broadcast'=>json_decode($b,true)]:null; }
+    elseif(str_starts_with($g,'db:')||str_starts_with($g,'dbs:')){ require_once __DIR__.'/databronnen-berichten.php'; $items[$g]=aaDbPushItem($g); }
     else{ $m=aaGetMelding($g,false,true); $items[$g]=$m?['melding'=>$m+['datum'=>aaMs($m['datum_tijd'])]]:null; } }
   $lan=null;
   foreach($rows as $row){
@@ -438,6 +445,7 @@ function aaDrain(int $max=45): array {
     elseif(isset($it['warning'])){ $w=$it['warning']; $k=$it['kind'];
       $urgent=$w['bron']==='vnog'?$k!=='a'&&(float)($w['grip']??0)>=1:(in_array($w['bron'],AA_KIND_BRONNEN,true)?$k!=='a':$k!=='g'&&($w['bron']==='nlalert'||($w['niveau']??null)==='red'));
       $r=aaSendPush($dev,aaPayloadForWarning($w,$row['language'],$k),['urgent'=>$urgent,'collapseId'=>substr($w['id'],0,64)]); }
+    elseif(isset($it['databron']))$r=aaSendPush($dev,aaDbPushPayload($it['databron'],$row['language']),['collapseId'=>substr($row['guid'],-64)]);
     elseif(isset($it['melding']))$r=aaSendPush($dev,aaMeldingPayload($it['melding'],$row['language']),['urgent'=>aaIsUrgent($it['melding']),'collapseId'=>$row['guid']]);
     else $r=aaSendPush($dev,aaBroadcastPayload($it['broadcast'],$row['language']),!empty($it['broadcast']['heli'])?['collapseId'=>substr($row['guid'],-64)]:[]);
     $dead=aaIsDeadToken($r);
