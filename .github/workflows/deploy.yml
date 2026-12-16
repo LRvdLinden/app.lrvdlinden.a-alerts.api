@@ -44,3 +44,5 @@ jobs:
         run: php test/lagen.php
       - name: subdienst (KNRM, brug), dienst en overige velden ongewijzigd
         run: php test/subdienst.php
+      - name: Docs compleet (alle routes, voorbeelden, token per endpoint)
+        run: php test/docs-catalog.php

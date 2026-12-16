@@ -156,24 +156,26 @@ function docsRenderPage(array $routes,array $groups,array $selected,string $csrf
  echo '<p class="intro">De eigen A-Alerts API op api.a-alerts.nl, los van Cloudflare. Hier zie je live wat er al zelfstandig draait, wat er binnenkomt en per route of hij in de eigen motor zit. Sinds 21 november 2026 is dit de enige server; op 27 november 2026 is de oude Worker op workers.dev verwijderd. Sinds 27 november 2026 vragen de dataroutes (meldingen, waarschuwingen, nieuws, statistiek, afkortingen, posten, locaties, veiligheidsregio) een geldige <code>X-AAlerts-Token</code>, zodat niemand de gegevens kan binnenhalen: de apps en Homey maken die zelf, de website haalt hem op via a-alerts.nl/token.php. Zonder token: 401 \"Je hebt geen geldige token\". De luchtvaart- en verkeersroutes (/v1/helikopters, /v1/lucht, /v1/verkeer, /v1/adsb, /v1/weer) zijn nog zonder token te gebruiken (met een strenge limiet) tot 112Heli en mv3jet een token sturen. Uitzondering: het snelwegbeeld /v1/verkeer/weg (sinds 14 december 2026: matrixborden, tekstborden, file per rijbaan en hectometerpalen rond een melding, voor A-Alerts 2.1.0) geeft zonder geldige token nooit gegevens. Sinds 15 december 2026 ook: uitleg per melding (/v1/meldingen/{guid}/uitleg: soort melding, afkortingen en capcodes in gewone taal) en alle 25 veiligheidsregio\'s als kaartlaag (/v1/veiligheidsregios). Sinds 22 november 2026 ook: hectometerpalen in heel Nederland (veld hm), statistieken (/v1/statistiek), afkortingen (/v1/afkortingen), meldingen per plaats of eenheid en een deelafbeelding per melding; de apps gebruiken die vanaf versie 2.0.3. De pagina\'s van a-alerts.nl (/melding, /plaats, /eenheid, /post, /statistieken, /afkortingen en /sitemap-p2000.xml) worden op a-alerts.nl in PHP gemaakt uit deze openbare routes, met de inhoud direct in de HTML; ambulancemeldingen staan niet in Google (noindex, niet in de sitemap) en in lijsten zonder straat of huisnummer.</p>';
  $inEngine=count(array_filter($routes,'docsRouteInEngine'));
  echo '<div class="overview-stats"><div><strong>'.count($routes).'</strong><span>Routes in totaal</span></div><div><strong>'.$inEngine.'</strong><span>In de eigen motor</span></div><div><strong>'.(count($routes)-$inEngine).'</strong><span>Nog te bouwen</span></div></div>';
- if($overview){docsRenderLiveStatus($routes);docsRenderOverview($sources);}
+ if($overview){docsRenderWijzigingen();docsRenderLiveStatus($routes);docsRenderOverview($sources);}
  echo '<div class="api-divider"></div>';
  $engine=docsRouteInEngine($selected);
  echo '<div class="endpoint-head"><span class="verb verb-'.strtolower($selected['method']).'">'.docsSafe($selected['method']).'</span>';
  echo $engine?'<span class="impl impl-supported">Eigen motor · draait op deze server</span>':'<span class="impl impl-'.docsSafe($selected['status']).'">'.(['supported'=>'Beschikbaar','partial'=>'Nog via oude keten','planned'=>'Nog niet gebouwd'][$selected['status']]??'Onbekend').'</span>';
+ $authKop=docsAuth($selected); echo '<span class="impl impl-'.($authKop['kind']==='geen'?'supported':'partial').'">'.docsSafe($authKop['label']).'</span>';
  echo '</div>';
  echo '<h2>'.docsSafe($selected['title']).'</h2><p class="endpoint-desc">'.docsSafe($selected['description']).'</p>';
  docsRenderEndpointSources($selected,$sources);
  docsRenderLiveViewer($selected,$csrf,$live);
  echo '<div class="path-bar"><code>'.docsSafe($selected['method'].' '.($selected['host']??'https://api.a-alerts.nl').$selected['path']).'</code></div>';
  $private=docsRoutePrivate($selected);
- echo '<section class="section"><h3>Authenticatie</h3><p>'.($private?'Deze route vereist <code>Authorization: Bearer &lt;API_TOKEN&gt;</code>'.(str_starts_with($selected['path'],'/v1/beheer/')?' met beheerrechten':'').'.':(($selected['path']==='/v1/verkeer/weg'||preg_match('#^/v1/(meldingen|waarschuwingen|nieuws|statistiek|afkortingen|posten|locaties|veiligheidsregios?)(/|$)#',$selected['path'])&&!preg_match('#/(afbeelding\.png|foto/)#',$selected['path']))?'Dataroute: vereist <code>X-AAlerts-Token: &lt;soort&gt;.&lt;unix-seconden&gt;.&lt;HMAC-SHA256&gt;</code> (soort a = app/Homey, 10 minuten geldig; soort w = website via a-alerts.nl/token.php, 2 uur geldig). Zonder geldige token: 401.':(str_starts_with($selected['path'],'/v1/verkeer/drip/')?'Openbare afbeelding: geen token nodig (het id is alleen bekend via /v1/verkeer/weg, dat wel een token vraagt).':(preg_match('#^/v1/(helikopters|lucht|verkeer|adsb|weer)(/|$)#',$selected['path'])?'Nog zonder token te gebruiken, met een strenge limiet per IP-adres; met een geldige <code>X-AAlerts-Token</code> geldt de ruime limiet.':'Openbare route: geen token nodig.')))).' De docs-login is een apart account en geeft zelf geen API-toegang.</p></section>';
+ $auth=docsAuth($selected);
+ echo '<section class="section"><h3>Authenticatie</h3><p><strong>'.docsSafe($auth['label']).'.</strong> '.$auth['html'].' De docs-login is een apart account en geeft zelf geen API-toegang.</p></section>';
  if(!empty($selected['query'])){echo '<section class="section"><h3>Queryparameters</h3><table><thead><tr><th>Naam</th><th>Betekenis</th></tr></thead><tbody>';
  foreach($selected['query'] as $key=>$meaning)echo '<tr><td><code>'.docsSafe($key).'</code></td><td>'.docsSafe($meaning).'</td></tr>';
  echo '</tbody></table></section>';}
  $samplePath=preg_replace('/\{[^}]+\}/','voorbeeld-id',$selected['path']);
  $method=$selected['method'];$query=isset($selected['live_query'])?'?'.http_build_query($selected['live_query']):(empty($selected['query'])?'':'?limit=20');
- $curl="curl -i -X ".$method." \\\n".($private?"  -H 'Authorization: Bearer <API_TOKEN>' \\\n":'').($selected['path']==='/v1/verkeer/weg'?"  -H 'X-AAlerts-Token: <soort>.<unix-seconden>.<hmac>' \\\n":'')."  -H 'Accept: ".(isset($selected['host'])?'text/html':'application/json')."' \\\n  '".($selected['host']??'https://api.a-alerts.nl').$samplePath.$query."'";
+ $curl="curl -i -X ".$method." \\\n".($auth['kind']==='bearer'?"  -H 'Authorization: Bearer <API_TOKEN>' \\\n":($auth['kind']==='beheer'?"  -H 'Authorization: Bearer <beheer-token>' \\\n":(str_starts_with($auth['kind'],'token')?"  -H 'X-AAlerts-Token: <soort>.<unix-seconden>.<hmac>' \\\n":'')))."  -H 'Accept: ".(isset($selected['host'])?'text/html':'application/json')."' \\\n  '".($selected['host']??'https://api.a-alerts.nl').$samplePath.$query."'";
  echo '<section class="section"><h3>Voorbeeldrequest</h3><pre><code>'.docsSafe($curl).'</code></pre></section>';
  $example=$selected['example']??['error'=>$selected['status']==='planned'?'feature_not_yet_available':'example_response','note'=>'Illustratief; contract nog niet gevalideerd'];
  echo '<section class="section"><h3>Voorbeeldresponse</h3><pre><code>'.docsSafe(json_encode($example,JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)).'</code></pre></section>';
@@ -182,8 +184,39 @@ function docsRenderPage(array $routes,array $groups,array $selected,string $csrf
  echo '</div><footer>© A-Alerts · Private Developer Portal · <a href="https://a-alerts.nl">a-alerts.nl</a></footer></main></div></body></html>';exit;
 }
 
+function docsRenderWijzigingen():void {
+ echo '<section class="live-state" id="wijzigingen"><div class="docs-section-heading"><span class="eyebrow">API · WIJZIGINGEN</span><h2>Wat is er veranderd?</h2></div>';
+ foreach(docsApiWijzigingen() as $w){ echo '<h3>'.docsSafe($w['datum']).'</h3><ul>'; foreach($w['punten'] as $pt)echo '<li>'.docsSafe($pt).'</li>'; echo '</ul>'; }
+ echo '</section>';
+}
 function docsStateLabel(string $s): string {
  return ['live'=>'Zelfstandig · live','overname'=>'Via overname Worker','deels'=>'Deels gebouwd','gepland'=>'Nog te bouwen','fout'=>'Storing','uit'=>'Bewust uit'][$s]??$s;
+}
+/**
+ * Whether a route needs a token, taken from the real gate of the API (aaToegangBeschermd in aa/toegang.php), the
+ * Bearer routes of the private API and the beheer login; a catalog entry can say 'auth' itself (e.g. one-time routes).
+ * kind: geen | token | token-mild | bearer | beheer | eenmalig.
+ */
+function docsAuth(array $r): array {
+ require_once __DIR__.'/aa/toegang.php';
+ $p=(string)$r['path']; $sample=(string)preg_replace('/\{[^}]+\}/','voorbeeld-id-123',$p);
+ $kind=$r['auth']??null;
+ if($kind===null){
+  if(isset($r['host']))$kind='geen';
+  elseif(str_starts_with($p,'/v1/beheer/'))$kind=in_array($p,['/v1/beheer/login','/v1/beheer/ping'],true)?'geen':'beheer';
+  elseif(docsRoutePrivate($r))$kind='bearer';
+  elseif(($r['method']??'GET')==='GET'&&aaToegangBeschermd($sample))$kind=preg_match('#^/v1/(helikopters|lucht|verkeer|adsb|weer)(/|$)#',$p)&&!str_starts_with($p,'/v1/verkeer/weg')?'token-mild':'token';
+  else $kind='geen';
+ }
+ $tok='<code>X-AAlerts-Token: &lt;soort&gt;.&lt;unix-seconden&gt;.&lt;HMAC-SHA256&gt;</code> (soort a = app/Homey, 10 minuten geldig; soort w = website via a-alerts.nl/token.php, 2 uur geldig)';
+ return match($kind){
+  'token'=>['kind'=>'token','label'=>'Token nodig','html'=>'Vereist '.$tok.'. Zonder geldige token: 401.'],
+  'token-mild'=>['kind'=>'token-mild','label'=>'Token aanbevolen','html'=>'Werkt nog zonder token, met een strenge limiet per IP-adres; met '.$tok.' geldt de ruime limiet.'],
+  'bearer'=>['kind'=>'bearer','label'=>'API-token nodig','html'=>'Vereist <code>Authorization: Bearer &lt;API_TOKEN&gt;</code> (alleen voor de eigenaar, nooit in een app).'],
+  'beheer'=>['kind'=>'beheer','label'=>'Beheer-token nodig','html'=>'Vereist <code>Authorization: Bearer &lt;beheer-token&gt;</code>, dat je krijgt met POST /v1/beheer/login (30 dagen geldig).'],
+  'eenmalig'=>['kind'=>'eenmalig','label'=>'Eenmalige toestemming','html'=>'Geen token: werkt alleen zolang er een tijdelijk toestemmingsbestand op de server staat (buiten de webmap).'],
+  default=>['kind'=>'geen','label'=>'Geen token nodig','html'=>str_starts_with($p,'/v1/verkeer/drip/')?'Openbare afbeelding: het id is alleen bekend via /v1/verkeer/weg, dat wel een token vraagt.':'Openbare route.'],
+ };
 }
 function docsRoutePrivate(array $r): bool {
  $p=(string)$r['path'];
@@ -221,7 +254,7 @@ function docsRenderLiveStatus(array $routes):void {
 function docsSourceLive(string $key): ?array {
  static $st=null; if($st===null){ try{ $st=docsLiveState(); }catch(Throwable){ $st=['bronnen'=>[]]; } }
  $map=['p2000'=>'p2000page','koyeb_p2000'=>'p2000','nlalert'=>'nlalert','burgernet'=>'burgernet','amber'=>'amber','knmi'=>'knmi','vnog'=>'vnog',
-  'politie'=>'nieuws-politie','nieuws112'=>'nieuws-regionaal','adsb'=>'adsb','ndw'=>'verkeer','weatherkit'=>'apple','applemaps'=>'apple','mapkit'=>'apple','apns'=>'push','fcm'=>'push'];
+  'politie'=>'nieuws-politie','nieuws112'=>'nieuws-regionaal','osm_posten'=>'lagen-posten','ndw_bruggen'=>'lagen-bruggen','natuurbrand'=>'lagen-natuurbrand','bliksem'=>'lagen-bliksem','knmi_radar'=>'radar','knmi_radar_forecast'=>'radar','adsb'=>'adsb','ndw'=>'verkeer','weatherkit'=>'apple','applemaps'=>'apple','mapkit'=>'apple','apns'=>'push','fcm'=>'push'];
  $id=$map[$key]??null; if(!$id)return null;
  foreach($st['bronnen']??[] as $b)if($b['id']===$id)return $b;
  return null;

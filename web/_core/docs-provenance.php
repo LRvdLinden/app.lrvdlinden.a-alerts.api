@@ -6,6 +6,12 @@ function docsSourceIds(array $endpoint): array {
  $group=(string)$endpoint['group'];
  // Every API response ultimately reads its own MySQL state or own API configuration,
  // but references here show the original upstream(s), not a claim of live ingestion.
+ // Map layers 2.1.1 (16-12-2026).
+ if($path==='/v1/posten')return ['osm_posten','ndw_bruggen','p2000','mysql'];
+ if($path==='/v1/natuurbrand')return ['natuurbrand','mysql'];
+ if(str_starts_with($path,'/v1/bliksem'))return ['bliksem','mysql'];
+ if(str_starts_with($path,'/v1/radar/frame')||$path==='/v1/radar')return ['knmi_radar','knmi_radar_forecast'];
+ if(str_starts_with($path,'/v1/content'))return ['site'];
  if(str_contains($path,'/verloop'))return ['p2000','koyeb_p2000','mysql'];
  if(str_contains($path,'/routes'))return ['p2000','applemaps','pdok','mysql'];
  if(str_contains($path,'/pand'))return ['p2000','pdok','mysql'];

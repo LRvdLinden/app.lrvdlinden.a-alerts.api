@@ -53,6 +53,20 @@ function docsRouteInEngine(array $route): bool {
   }
   return false;
 }
+/** Changes of the API, newest first (shown on the docs overview). */
+function docsApiWijzigingen(): array {
+  return [
+    ['datum'=>'16-12-2026','punten'=>[
+      'Nieuw: GET /v1/posten (posten van heel Nederland: brandweer, ambulance, politie, KNRM, helikopterbases en beweegbare bruggen met open/dicht via NDW).',
+      'Nieuw: GET /v1/natuurbrand (fase per veiligheidsregio) en GET /v1/bliksem met /v1/bliksem/{yyyymmddhhmm}.png (EUMETSAT, laatste half uur).',
+      'Nieuw in /v1/radar: tijd en frames (afgelopen uur en verwachting voor het komende uur) met /v1/radar/frame/… voor beelden en tegels. Radar werkt weer (de KNMI weigerde verzoeken zonder User-Agent).',
+      '/v1/nieuws en /v1/nieuws/{id}: alles 30 dagen zichtbaar; nieuwe velden bron_foto en bron_foto_credit.',
+      '/v1/content/hulp: title_en en content_en, en ?lang=en.',
+      '/v1/meldingen: nieuw veld subdienst (knrm, brug of null); dienst ongewijzigd. Pushes van zulke meldingen krijgen subdienst als extra sleutel.',
+      'Docs: bij elk endpoint staat of een token nodig is, met een voorbeeldantwoord.',
+    ]],
+  ];
+}
 function docsSet(string $k): bool { return setting($k)!==''; }
 
 /** Everything /docs shows live. Every block carries a state: live, overname, deels, gepland, fout, uit. */
@@ -159,6 +173,21 @@ function docsLiveState(): array {
       .'Laatst bijgewerkt: '.docsAgo($vk).'; NDW laatst gelezen: '.docsAgo(docsMsOf(docsKv($db,'verkeer_vers'))).'. '
       .(function()use($db){ $at=docsMsOf(docsKv($db,'verkeer_weg_at')); $w=json_decode((string)(docsKv($db,'verkeer_weg')??''),true);
         return 'Snelwegbeeld (/v1/verkeer/weg): '.(is_array($w)?count($w['matrix']??[]).' matrixborden, '.count($w['tekstborden']??[]).' tekstborden, '.count($w['file']??[]).' filestukken per rijbaan en '.count($w['palen']??[]).' hectometerpalen in heel Nederland':'nog niet binnen').'; laatst opgehaald: '.docsAgo($at).'.'; })()];
+  // --- map layers 2.1.1 (lagen.php: status per source in kv lagen_status:<bron>) and the rain radar
+  foreach([['posten','Kaartlaag Posten (OpenStreetMap)','/images/website/icon_brandweer.png',26*3600000,'Eén keer per dag \'s nachts.'],
+           ['bruggen','Bruggen open/dicht (NDW)','/images/website/verkeer_file.png',600000,'Elke 2 minuten.'],
+           ['natuurbrand','Natuurbrandrisico (Brandweer Nederland)','/images/website/icon_brandweer.png',2*3600000,'Elk uur.'],
+           ['bliksem','Bliksem (EUMETSAT MTG)','/images/website/icon_knmi.png',900000,'Elke 5 minuten.']] as [$id,$naam,$ico,$vers,$ritme]){
+    $ls=json_decode((string)(docsKv($db,'lagen_status:'.$id)??''),true); $at=is_array($ls)?docsMsOf((string)($ls['at']??'')):null;
+    $ok=is_array($ls)&&!empty($ls['ok']);
+    $extra=!is_array($ls)?'Nog niet opgehaald.':($ok?(isset($ls['n'])?$ls['n'].' items. ':'').(isset($ls['open'])?$ls['open'].' bruggen open, '.(int)($ls['bekend']??0).' bekend bij NDW. ':'').(isset($ls['frames'])?$ls['frames'].' beelden, '.(int)($ls['cellen']??0).' cellen. ':''):'Laatste fout: '.(string)($ls['fout']??'onbekend').'. ');
+    if($id==='posten'&&!docsKv($db,'lagen_posten_bijgewerkt'))$extra.='De landelijke lijst is er nog niet: /v1/posten geeft nu alleen de regionale posten en de helikopterbases. ';
+    $out['bronnen'][]=['id'=>'lagen-'.$id,'naam'=>$naam,'icoon'=>$ico,'staat'=>!is_array($ls)?'gepland':($ok&&$at&&$now-$at<$vers?'live':($ok?'deels':'fout')),'laatst'=>$at,'detail'=>$extra.$ritme];
+  }
+  $rf=null; $rfF=sys_get_temp_dir().'/aalerts-radar-'.substr(hash('sha256',__DIR__.'/aa'),0,12).'/tijden.json'; if(is_file($rfF))$rf=json_decode((string)file_get_contents($rfF),true);
+  $out['bronnen'][]=['id'=>'radar','naam'=>'Neerslagradar en verwachting (KNMI)','icoon'=>'/images/website/icon_knmi.png',
+    'staat'=>is_array($rf)&&!empty($rf['obs'])?'live':(docsSet('KNMI_WMS_KEY')?'deels':'gepland'),'laatst'=>is_array($rf)&&!empty($rf['obs'])?(int)$rf['obs']:null,
+    'detail'=>is_array($rf)&&!empty($rf['obs'])?'Nieuwste radarbeeld '.docsAgo((int)$rf['obs']).'; verwachting '.(!empty($rf['ref'])?'uit de run van '.date('H:i',intdiv((int)$rf['ref'],1000)):'niet beschikbaar').'. Tijdbalk: afgelopen uur + komende uur.':'Nog geen tijdbalk opgevraagd sinds de laatste start (de tijden worden pas bij een verzoek op /v1/radar opgehaald).'];
   // --- Apple services and push
   $apple=docsModule('routes-apple.php');
   $wAt=$aa?(int)(docsScalar($db,'SELECT MAX(fetched_at) FROM weather')??0):0; $rAt=$aa?(int)(docsScalar($db,'SELECT MAX(at) FROM melding_routes')??0):0;
