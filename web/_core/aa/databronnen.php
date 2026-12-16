@@ -145,7 +145,9 @@ function aaDbBronUit(array $reg, ?array $row): array {
   }
   $b['features']=aaParse($row['features']??null,[])?:[];
   // Beheer: hide the whole source or single tabs in apps and website (kept in config).
-  $b['verborgen']=!empty($cfg['verborgen']); $b['verborgen_tabs']=array_values(array_filter((array)($cfg['verborgen_tabs']??[]),'is_string'));
+  // Statistics pages for fire, ambulance, helicopters and locations are hidden by default (owner's choice, 16-12-2026); the beheer can turn them back on.
+  $cfgV=(isset($cfg)&&is_array($cfg))?$cfg:[];
+  $b['verborgen']=array_key_exists('verborgen',$cfgV)?!empty($cfgV['verborgen']):in_array($b['categorie'],['brandweer','ambulance','helikopters','locaties'],true); $b['verborgen_tabs']=array_values(array_filter((array)($cfgV['verborgen_tabs']??[]),'is_string'));
   $b['notificaties']=$row===null||$row['notificaties']===null?false:(bool)(int)$row['notificaties'];
   return $b;
 }

@@ -373,10 +373,11 @@ function aaDbOverview(array $q): array {
   $q2=['geo'=>$geo['code'],'jaar'=>$p['jaar']]+$q;
   try{ $kort(aaDbP2000Stat(['tab'=>'overzicht']+$q2),'p2000',['berichten','incidenten','persalarm']); }catch(Throwable $e){ error_log('[aa overview p2000] '.$e->getMessage()); }
   try{ require_once __DIR__.'/databronnen-politie.php'; $kort(aaPolStatBlock(['tab'=>'overzicht','geo'=>$geo['niveau']==='veiligheidsregio'||$geo['niveau']==='gemeente'||$geo['niveau']==='land'||$geo['niveau']==='provincie'?$geo['code']:'NL01']),'politie',['misdrijven','overlast','binnen15']); }catch(Throwable $e){ error_log('[aa overview politie] '.$e->getMessage()); }
-  try{ $f=aaDbImportStat('brandweer',['tab'=>'incidenten']+$q2); if(empty($f['beschikbaar']))$f=aaDbImportStat('brandweer',['tab'=>'kazernes']+$q2); $kort($f,'brandweer',array_slice(array_column($f['kerncijfers'],'id'),0,3)); }catch(Throwable){}
-  try{ $a=aaDbImportStat('ambulance',['tab'=>'inzetten']+$q2); if(empty($a['beschikbaar']))$a=aaDbImportStat('ambulance',['tab'=>'standplaatsen']+$q2); $kort($a,'ambulance',array_slice(array_column($a['kerncijfers'],'id'),0,3)); }catch(Throwable){}
-  try{ $kort(aaDbHeliStat(['tab'=>'overzicht']+$q2),'helikopters',['vluchten']); }catch(Throwable $e){ error_log('[aa overview heli] '.$e->getMessage()); }
-  try{ require_once __DIR__.'/databronnen-overig.php'; $l=aaDbLocatiesBlok(['politie','brandweer','ambulance','mmt'],$geo,'overzicht'); $kort($l,'locaties',array_column($l['kerncijfers'],'id')); }catch(Throwable){}
+  $verb=static function(string $cat):bool{ foreach(aaDbBronnen() as $b)if(($b['categorie']??'')===$cat&&empty($b['verborgen']))return false; return true; };
+  if(!$verb('brandweer'))try{ $f=aaDbImportStat('brandweer',['tab'=>'incidenten']+$q2); if(empty($f['beschikbaar']))$f=aaDbImportStat('brandweer',['tab'=>'kazernes']+$q2); $kort($f,'brandweer',array_slice(array_column($f['kerncijfers'],'id'),0,3)); }catch(Throwable){}
+  if(!$verb('ambulance'))try{ $a=aaDbImportStat('ambulance',['tab'=>'inzetten']+$q2); if(empty($a['beschikbaar']))$a=aaDbImportStat('ambulance',['tab'=>'standplaatsen']+$q2); $kort($a,'ambulance',array_slice(array_column($a['kerncijfers'],'id'),0,3)); }catch(Throwable){}
+  if(!$verb('helikopters'))try{ $kort(aaDbHeliStat(['tab'=>'overzicht']+$q2),'helikopters',['vluchten']); }catch(Throwable $e){ error_log('[aa overview heli] '.$e->getMessage()); }
+  if(!$verb('locaties'))try{ require_once __DIR__.'/databronnen-overig.php'; $l=aaDbLocatiesBlok(['politie','brandweer','ambulance','mmt'],$geo,'overzicht'); $kort($l,'locaties',array_column($l['kerncijfers'],'id')); }catch(Throwable){}
   $blok['meta']['opmerking']='Cijfers uit verschillende bronnen worden niet opgeteld: een incident kan in meerdere bronnen voorkomen en de bronnen meten over verschillende perioden.';
   return $blok;
 }
