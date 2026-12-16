@@ -205,7 +205,7 @@ function aaListNieuwsGebied(string $origin, string $gebied, mixed $soort=null, m
   $lim=min(max((int)(is_numeric($limit)?$limit:0)?:40,1),100);
   $gewoon=aaListNieuws($origin,$soort,100,$before);
   if($cirkel){
-    $plekken=[]; foreach(aaDb()->query('SELECT id, lat, lon FROM nieuws WHERE lat IS NOT NULL AND at > '.(aaNow()-8*86400000))->fetchAll() as $r)$plekken[$r['id']]=[(float)$r['lat'],(float)$r['lon']];
+    $plekken=[]; foreach(aaDb()->query('SELECT id, lat, lon FROM nieuws WHERE lat IS NOT NULL AND at > '.(aaNow()-(AA_NIEUWS_DAGEN_LANG+1)*86400000))->fetchAll() as $r)$plekken[$r['id']]=[(float)$r['lat'],(float)$r['lon']];
     $gewoon=array_values(array_filter($gewoon,function($x)use($cirkel,$plekken){
       // Only items with a place within the circle (no place = left out).
       $p=$plekken[$x['id']]??aaNieuwsPlek($x); return $p!==null&&aaDistanceKm($cirkel[0],$cirkel[1],$p[0],$p[1])<=$cirkel[2]; }));

@@ -34,3 +34,7 @@ jobs:
         run: php test/straal.php
       - name: Verkeer met gebied (landelijke toestellen)
         run: php test/verkeer-gebied.php
+      - name: Nieuws 30 dagen (politie, 112 Nieuws), liveblogs en weer 7 dagen
+        run: php test/nieuws-dagen.php
+      - name: Hulp in het Engels
+        run: php test/hulp-en.php

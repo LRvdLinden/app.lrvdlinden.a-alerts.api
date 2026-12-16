@@ -18,7 +18,8 @@ function aaContentFor(string $name): mixed {
   $v=aaKvGet('content:'.$name);
   $opgeslagen=$v!==null?json_decode($v,true):null;
   if($name==='mededeling')return $opgeslagen??['title'=>'','content'=>'','version'=>'','updated_at'=>''];
-  $mee=$name==='changelog'?aaChangelogMee():aaData('content-'.$name);
+  $mee=$name==='changelog'?aaChangelogMee():($name==='hulp'?aaHulpMee():aaData('content-'.$name));
+  if($name==='hulp')return aaHulpEngels(is_array($opgeslagen)?aaContentKies($opgeslagen,$mee):$mee,$mee);
   if(!is_array($opgeslagen))return $mee;
   // A text saved in the beheer wins, unless the text that comes with a newer release is newer: otherwise a new
   // "Wat is nieuw" or help page never shows up once the beheer has saved that text once.
@@ -29,8 +30,56 @@ function aaContentFor(string $name): mixed {
     usort($alle,fn($a,$b)=>strcmp((string)($b['release_date']??''),(string)($a['release_date']??'')));
     return $alle;
   }
+  return aaContentKies($opgeslagen,$mee);
+}
+/** The beheer text, unless the text that comes with the release is newer. */
+function aaContentKies(array $opgeslagen, array $mee): array {
   $dOpg=aaContentDatum($opgeslagen['updated_at']??$opgeslagen['version']??null); $dMee=aaContentDatum($mee['version']??null);
   return $dMee!==null&&$dOpg!==null&&$dMee>$dOpg?$mee:$opgeslagen;
+}
+/**
+ * Help in English (2.1.1): hulp.json may carry title_en and content_en next to title and content (same HTML structure).
+ * They are passed on as they are; a beheer text without them gets them from the file. Empty or missing = no English
+ * (the apps then show the Dutch text). With ?lang=en, title and content are already English (Dutch when there is no
+ * English), plus "lang": "en" | "nl". Format for the apps: /home/claude/shared/hulp-en.md, docs-catalog.php.
+ */
+function aaHulpEngels(array $tekst, array $mee): array {
+  foreach(['title_en','content_en'] as $k){
+    $v=$tekst[$k]??null;
+    if(!is_string($v)||trim($v)==='')$v=$mee[$k]??null;
+    if(is_string($v)&&trim($v)!=='')$tekst[$k]=$v; else unset($tekst[$k]);
+  }
+  $lang=$GLOBALS['aaTestLang']??$_GET['lang']??null;
+  if(is_string($lang)&&$lang!==''){
+    $lang=strtolower($lang);
+    $en=str_starts_with($lang,'en')&&isset($tekst['content_en']);
+    if($en){ $tekst['title']=$tekst['title_en']??$tekst['title']??''; $tekst['content']=$tekst['content_en']; }
+    $tekst['lang']=$en?'en':'nl';
+  }
+  return $tekst;
+}
+/**
+ * The help text that comes with the apps: worker/content/hulp.json in the app repo (branch a-alerts), like the changelog,
+ * so a new help text (and its English) is live as soon as it is committed there. At most every 15 minutes, kept in the KV;
+ * when GitHub cannot be reached the last good copy, else data/content-hulp.json.
+ */
+function aaHulpMee(): array {
+  $mee=aaData('content-hulp');
+  $goed=fn($d)=>is_array($d)&&!array_is_list($d)&&is_string($d['content']??null)&&trim($d['content'])!=='';
+  if(!empty($GLOBALS['aaTestDb'])&&empty($GLOBALS['aaTestHulpRepo']))return $mee; // tests: no network
+  $kv=aaKvGet('hulp:repo'); $c=$kv!==null?json_decode($kv,true):null;
+  if(is_array($c)&&$goed($c['d']??null)&&time()-(int)($c['t']??0)<900)return $c['d'];
+  $nieuw=null;
+  if(isset($GLOBALS['aaTestHulpRepo']))$nieuw=$goed($GLOBALS['aaTestHulpRepo'])?$GLOBALS['aaTestHulpRepo']:null;
+  elseif(function_exists('curl_init')){
+    $ch=curl_init('https://raw.githubusercontent.com/LRvdLinden/p2000-apeldoorn/a-alerts/worker/content/hulp.json');
+    curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>5,CURLOPT_CONNECTTIMEOUT=>3,CURLOPT_FOLLOWLOCATION=>true]);
+    $body=curl_exec($ch); $code=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE); curl_close($ch);
+    if($code===200&&is_string($body)){ $d=json_decode($body,true); if($goed($d))$nieuw=$d; }
+  }
+  $basis=$nieuw??(is_array($c)&&$goed($c['d']??null)?$c['d']:$mee);
+  try{ aaKvSet('hulp:repo',json_encode(['t'=>time(),'d'=>$basis],JSON_UNESCAPED_UNICODE)); }catch(Throwable){}
+  return $basis;
 }
 /**
  * The changelog that comes with the apps: straight from worker/content/changelog.json in the app repo (branch a-alerts),
