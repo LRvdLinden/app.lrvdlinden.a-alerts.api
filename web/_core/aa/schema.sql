@@ -202,3 +202,76 @@ ALTER TABLE meldingen ADD COLUMN IF NOT EXISTS vr TINYINT NULL;
 CREATE INDEX IF NOT EXISTS meldingen_vr ON meldingen (vr, datum);
 -- Chosen safety regions of a device with nationwide access ("1,6,17"; empty = the whole country).
 ALTER TABLE devices ADD COLUMN IF NOT EXISTS veiligheidsregios VARCHAR(100) NULL;
+
+-- ------------------------------------------------------------------ 2.1.1 Databronnen en statistieken (databronnen*.php)
+-- Only new tables and new columns: nothing existing changes, running it again changes nothing.
+-- State of every external source (the definitions live in databronnen.php; this row keeps beheer settings and sync state).
+CREATE TABLE IF NOT EXISTS databron (
+  id VARCHAR(48) NOT NULL PRIMARY KEY, actief TINYINT NULL, frequentie_s INT NULL, features MEDIUMTEXT, notificaties TINYINT NULL, config MEDIUMTEXT,
+  etag VARCHAR(255), last_modified VARCHAR(64), gepubliceerd BIGINT, laatste_sync BIGINT, laatste_succes BIGINT, volgende_sync BIGINT, duur_ms INT,
+  records_nieuw INT NOT NULL DEFAULT 0, records_gewijzigd INT NOT NULL DEFAULT 0, records_totaal INT NOT NULL DEFAULT 0, status VARCHAR(24), fout TEXT,
+  nieuwste_periode VARCHAR(16), oudste_periode VARCHAR(16), eerste_import_klaar TINYINT NOT NULL DEFAULT 0, updated_at BIGINT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- Metadata and versions of the datasets of a source (CBS TableInfos Modified, reason of delivery, period).
+CREATE TABLE IF NOT EXISTS databron_dataset (
+  bron VARCHAR(48) NOT NULL, dataset VARCHAR(48) NOT NULL, titel TEXT, gewijzigd_bron VARCHAR(40), reden VARCHAR(64), periode VARCHAR(40), frequentie VARCHAR(40),
+  metadata MEDIUMTEXT, versie INT NOT NULL DEFAULT 0, opgehaald BIGINT, PRIMARY KEY (bron, dataset)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS databron_dataset_versie (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, bron VARCHAR(48) NOT NULL, dataset VARCHAR(48) NOT NULL, versie INT NOT NULL, gewijzigd_bron VARCHAR(40), reden VARCHAR(64),
+  at BIGINT NOT NULL, KEY databron_dataset_versie_ds (bron, dataset)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- Statistical records: one series per source, dataset, area, category and measure; one value per period. Together they hold
+-- bron, dataset, extern id, geo niveau/code/naam, categorie, subcategorie, waarde, eenheid, periode, publicatie-, import- en wijzigingsdatum en voorlopig.
+CREATE TABLE IF NOT EXISTS stat_reeks (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, bron VARCHAR(48) NOT NULL, dataset VARCHAR(48) NOT NULL, geo_niveau VARCHAR(16) NOT NULL, geo_code VARCHAR(16) NOT NULL,
+  geo_naam VARCHAR(191), categorie VARCHAR(48) NOT NULL, subcategorie VARCHAR(96), meting VARCHAR(64) NOT NULL, eenheid VARCHAR(32), aangemaakt BIGINT,
+  UNIQUE KEY stat_reeks_uniek (bron, dataset, geo_code, categorie, meting), KEY stat_reeks_geo (geo_code), KEY stat_reeks_cat (bron, dataset, categorie)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS stat_waarde (
+  reeks BIGINT NOT NULL, periode VARCHAR(10) NOT NULL, periode_type CHAR(1) NOT NULL, waarde DOUBLE NULL, extern_id VARCHAR(40), voorlopig TINYINT NOT NULL DEFAULT 0,
+  gepubliceerd BIGINT, geimporteerd BIGINT NOT NULL, gewijzigd BIGINT NOT NULL, PRIMARY KEY (reeks, periode), KEY stat_waarde_periode (periode)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- Messages of the police (API and RSS) and the safety regions: news, missing persons, wanted, witness calls, incidents.
+CREATE TABLE IF NOT EXISTS bericht (
+  id VARCHAR(80) NOT NULL PRIMARY KEY, bron VARCHAR(32) NOT NULL, soort VARCHAR(24) NOT NULL, titel TEXT NOT NULL, intro MEDIUMTEXT, tekst_html MEDIUMTEXT,
+  plaats VARCHAR(191), gemeente_code VARCHAR(8), regio VARCHAR(6), lat DOUBLE, lon DOUBLE, gepubliceerd BIGINT NOT NULL, bijgewerkt BIGINT, status VARCHAR(16) NOT NULL,
+  url TEXT, afbeelding TEXT, afbeeldingen MEDIUMTEXT, afbeelding_credit VARCHAR(191), incident_id VARCHAR(64), updates MEDIUMTEXT, hash CHAR(40),
+  eerst_gezien BIGINT NOT NULL, laatst_gezien BIGINT, gecontroleerd BIGINT, notified VARCHAR(16),
+  KEY bericht_soort (soort, status, gepubliceerd), KEY bericht_bron (bron, gepubliceerd), KEY bericht_regio (regio, gepubliceerd), KEY bericht_gemeente (gemeente_code), KEY bericht_incident (incident_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- Public locations of the emergency services (police stations, fire stations, ambulance posts, MMT bases).
+CREATE TABLE IF NOT EXISTS hulpdienst_locatie (
+  id VARCHAR(96) NOT NULL PRIMARY KEY, type VARCHAR(16) NOT NULL, naam VARCHAR(191) NOT NULL, adres VARCHAR(191), postcode VARCHAR(12), plaats VARCHAR(96),
+  gemeente_code VARCHAR(8), gemeente VARCHAR(96), regio VARCHAR(6), lat DOUBLE, lon DOUBLE, openingstijden TEXT, info TEXT, telefoon VARCHAR(48), url TEXT,
+  afbeelding TEXT, bron VARCHAR(48) NOT NULL, bron_id VARCHAR(96), bijgewerkt BIGINT NOT NULL, actief TINYINT NOT NULL DEFAULT 1,
+  KEY hulpdienst_locatie_type (type, actief), KEY hulpdienst_locatie_regio (regio), KEY hulpdienst_locatie_gemeente (gemeente_code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- The 25 safety regions with their own source configuration (state lives in databron under id vr01..vr25).
+CREATE TABLE IF NOT EXISTS veiligheidsregio (
+  code VARCHAR(6) NOT NULL PRIMARY KEY, nr INT NOT NULL, naam VARCHAR(96) NOT NULL, website VARCHAR(191), bron_id VARCHAR(48) NOT NULL, bijgewerkt BIGINT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- History of every sync, historical import and file import.
+CREATE TABLE IF NOT EXISTS databron_sync (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, bron VARCHAR(48) NOT NULL, soort VARCHAR(16) NOT NULL, start BIGINT NOT NULL, eind BIGINT, ok TINYINT NOT NULL DEFAULT 0,
+  records_nieuw INT NOT NULL DEFAULT 0, records_gewijzigd INT NOT NULL DEFAULT 0, records_totaal INT NOT NULL DEFAULT 0, http_status INT, fout TEXT, detail MEDIUMTEXT,
+  KEY databron_sync_bron (bron, start)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS databron_import (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, bron VARCHAR(48) NOT NULL, dataset VARCHAR(48) NOT NULL, bestand VARCHAR(191), formaat VARCHAR(8), rijen INT NOT NULL DEFAULT 0,
+  geldig INT NOT NULL DEFAULT 0, fouten MEDIUMTEXT, status VARCHAR(16) NOT NULL, door VARCHAR(96), at BIGINT NOT NULL, KEY databron_import_at (at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS databron_fout (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, bron VARCHAR(48) NOT NULL, at BIGINT NOT NULL, niveau VARCHAR(8) NOT NULL, bericht TEXT NOT NULL, context MEDIUMTEXT,
+  KEY databron_fout_bron (bron, at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- Push settings of 2.1.1 per device token or install (push_stat_politie, push_politienieuws, ...; standard off).
+CREATE TABLE IF NOT EXISTS databron_push (
+  sleutel VARCHAR(191) NOT NULL PRIMARY KEY, token VARCHAR(255), install_id VARCHAR(96), data TEXT NOT NULL, updated_at BIGINT NOT NULL, KEY databron_push_install (install_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- Completed helicopter flights (the positions themselves are kept 48 hours): the basis of the helicopter statistics.
+CREATE TABLE IF NOT EXISTS heli_vlucht (
+  heli VARCHAR(40) NOT NULL, start BIGINT NOT NULL, eind BIGINT NOT NULL, duur_min INT NOT NULL, soort VARCHAR(16) NOT NULL, naam VARCHAR(96), afstand_km DOUBLE,
+  max_hoogte_ft INT, van_lat DOUBLE, van_lon DOUBLE, naar_lat DOUBLE, naar_lon DOUBLE, regio VARCHAR(6), gemeente VARCHAR(96), vastgelegd BIGINT NOT NULL,
+  PRIMARY KEY (heli, start), KEY heli_vlucht_start (start), KEY heli_vlucht_soort (soort, start)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
