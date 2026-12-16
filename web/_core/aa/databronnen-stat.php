@@ -187,13 +187,16 @@ function aaDbHeliStat(array $q): array {
     $n=count($rs);
     $blok['kerncijfers']=[aaStatKern('vluchten','Waargenomen vluchten',$n,'aantal','heli',$vorige,null,['uitleg'=>'Een waargenomen vlucht is geen hulpdienstinzet']),
       aaStatKern('toestellen','Waargenomen helikopters',count($toestellen),'aantal','heli'),aaStatKern('gem_duur','Gemiddelde vluchtduur',$n?round($duur/$n,1):null,'minuten','heli'),
-      aaStatKern('uren','Vlieguren',$n?round($duur/60,1):null,'uur','heli')];
+      aaStatKern('uren','Vlieguren',round($duur/60,1),'uur','heli')];
     if(in_array($tab,['overzicht','lifeliner'],true)){
       // Trauma helicopter alerts in P2000: deployments, counted apart (never added to the flights).
       $mr=aaDbP2000Rijen($van,$tot,false,null); require_once __DIR__.'/heli-lib.php'; $inc=[];
       foreach($mr as $r){ $m=['dienst'=>$r['dienst'],'title'=>$r['title'],'full_melding'=>$r['full_melding'],'eenheden'=>aaParse($r['eenheden'],[])?:[]]; if(aaIsHeliMelding($m))$inc[(string)($r['incident']?:$r['guid'])]=true; }
       $blok['kerncijfers'][]=aaStatKern('p2000_inzetten','Traumaheli-alarmeringen (P2000, werkgebied)',count($inc),'aantal','p2000',null,null,['bron'=>'P2000']);
     }
+    // Every day/month from the first recorded flight up to now (0 = no flight observed, before that = not recorded).
+    $vanaf=max($van,(int)$eerste); for($t=$vanaf;$t<$tot;$t+=AA_DB_DAG){ $dt=(new DateTimeImmutable('@'.intdiv($t,1000)))->setTimezone($tz); $perDag[$dt->format('Y-m-d')]??=0; $perMaand[$dt->format('Y-m')]??=0; }
+    ksort($perDag); ksort($perMaand);
     $lang=$tot-$van>100*AA_DB_DAG; $r=$lang?$perMaand:$perDag;
     $blok['reeksen']=[['id'=>$lang?'per_maand':'per_dag','label'=>$lang?'Vluchten per maand':'Vluchten per dag','type'=>'staaf','eenheid'=>'aantal','kleur'=>'heli','punten'=>array_map(fn($k,$v)=>['x'=>$k,'label'=>$lang?aaStatLabel($k):$k,'waarde'=>$v],array_keys($r),$r)]];
     if($tab==='trends')$blok['reeksen'][]=['id'=>'per_jaar','label'=>'Vluchten per jaar','type'=>'staaf','eenheid'=>'aantal','kleur'=>'heli','punten'=>array_map(fn($k,$v)=>['x'=>$k,'label'=>$k,'waarde'=>$v],array_keys($perJaar),$perJaar)];
@@ -202,6 +205,8 @@ function aaDbHeliStat(array $q): array {
     if($tab==='overzicht'||$tab==='trends')array_unshift($blok['verdelingen'],$vd('soort','Per soort',$perSoort,'donut'));
     if($tab==='vluchten')$blok['items']=array_map(fn($r)=>['heli'=>$r['heli'],'naam'=>$r['naam'],'soort'=>$r['soort'],'start'=>aaIso((int)$r['start']),'einde'=>aaIso((int)$r['eind']),'duur_min'=>(int)$r['duur_min'],
       'afstand_km'=>(float)$r['afstand_km'],'gemeente'=>$r['gemeente'],'regio'=>$r['regio']],array_slice(array_reverse($rs),0,100));
+    if((int)$eerste>$van)$blok['meta']['opmerking']='De vluchtstatistiek wordt opgebouwd sinds '.aaTijdTekst((int)$eerste).': eerdere vluchten zijn niet vastgelegd. Een waargenomen vlucht is geen hulpdienstinzet.';
+    if(!$n)$blok['meta']['opmerking']=($blok['meta']['opmerking']??'').' Geen vluchten waargenomen in dit gebied en deze periode.';
     $blok['meta']['gegevens_sinds']=aaIso((int)$eerste); $blok['gesynchroniseerd']=!empty($blok['gesynchroniseerd'])?$blok['gesynchroniseerd']:aaIso(aaNow());
     return $blok;
   });
@@ -226,12 +231,16 @@ function aaDbImportStat(string $cat, array $q): array {
   if($cat==='ambulance')array_splice($blok['filters'],2,0,['geo:ambulanceregio']);
   if(!aaDbGeoToegestaan($geo['code']))return aaStatNietBeschikbaar($blok,'Geen toegang tot dit gebied.');
   // Locations (own data) work without import.
-  $locTab=['kazernes'=>'brandweer','standplaatsen'=>'ambulance','kaart'=>$cat==='brandweer'?'brandweer':'ambulance','mmt'=>null][$tab]??false;
-  if($locTab!==false&&($tab!=='mmt'||!aaDbHeeftImport($bronIds,'mmt'))){
+  $locTab=['kazernes'=>'brandweer','standplaatsen'=>'ambulance','kaart'=>$cat==='brandweer'?'brandweer':'ambulance','mmt'=>'mmt'][$tab]??null;
+  if($locTab!==null&&($tab!=='mmt'||!aaDbHeeftImport($bronIds,'mmt'))){
     require_once __DIR__.'/databronnen-overig.php';
     $types=$tab==='mmt'?['mmt']:($tab==='kaart'&&$cat==='ambulance'?['ambulance','mmt']:[$locTab]);
-    $lb=aaDbLocatiesBlok($types,$geo,$tab);
-    return array_merge($blok,array_intersect_key($lb,array_flip(['bron','kerncijfers','verdelingen','kaart','items','beschikbaar','reden','gesynchroniseerd'])));
+    // The four MMT bases (Lifeliners) each cover a large part of the country: always the national picture.
+    $lb=aaDbLocatiesBlok($types,$tab==='mmt'?aaDbGeo('NL01'):$geo,$tab);
+    $uit=array_merge($blok,array_intersect_key($lb,array_flip(['bron','kerncijfers','verdelingen','kaart','items','beschikbaar','reden','gesynchroniseerd'])));
+    $uit['periode']=['type'=>'aangepast','van'=>null,'tot'=>null,'label'=>'Actueel'];
+    if($tab==='mmt'){ $uit['geo']=aaDbGeo('NL01'); $uit['meta']['opmerking']='De vier MMT-standplaatsen (Lifeliners) werken landelijk; ze staan altijd allemaal in deze lijst.'; }
+    return $uit;
   }
   $rows=aaDbRows('SELECT r.dataset, r.categorie, r.subcategorie, r.meting, r.eenheid, r.geo_code, w.periode, w.waarde, w.voorlopig, w.gepubliceerd FROM stat_reeks r JOIN stat_waarde w ON w.reeks = r.id
     WHERE r.bron IN ('.implode(',',array_fill(0,count($bronIds),'?')).')',$bronIds);
@@ -291,11 +300,16 @@ function aaDbSourcesLijst(bool $beheer=false): array {
     foreach($tabs as &$t){ if(in_array($t['id'],$b['verborgen_tabs'],true)||(isset($b['features'][$t['id']])&&$b['features'][$t['id']]===false))$t['beschikbaar']=false; } unset($t);
     $heeftData=$tabs?(bool)array_filter($tabs,fn($t)=>$t['beschikbaar']):true;
     // An import source is available once it has its own figures; its category may still show tabs from other data (locations).
-    $beschikbaar=$b['beschikbaar']&&$b['actief']&&!$b['verborgen']&&($b['type']!=='import'||(bool)aaDbOne('SELECT 1 FROM stat_reeks WHERE bron = ? LIMIT 1',[$id]))&&$heeftData;
+    $eigen=$b['type']!=='import'||(bool)aaDbOne('SELECT 1 FROM stat_reeks WHERE bron = ? LIMIT 1',[$id]);
+    // A category with at least one tab with data (fire stations, ambulance posts, MMT) is shown, also before an import:
+    // then gedeeltelijk:true and the reason stays in opmerking.
+    $beschikbaar=$b['actief']&&!$b['verborgen']&&$heeftData&&($eigen&&$b['beschikbaar']||$b['type']==='import');
+    $gedeeltelijk=$beschikbaar&&!$eigen;
     $x=['id'=>$id,'naam'=>$b['naam'],'categorie'=>$b['categorie'],'type'=>$b['type'],'url'=>$b['url'],'licentie'=>$b['licentie'],'bronvermelding'=>$b['bronvermelding'],
       'frequentie'=>aaDbFrequentieTekst($b),'frequentie_s'=>(int)$b['frequentie_s'],'actief'=>(bool)$b['actief'],'beschikbaar'=>$beschikbaar,
       'reden'=>$beschikbaar?null:($b['verborgen']?'Verborgen in het beheer':($b['reden']??(!$b['actief']?'Uitgeschakeld':null))),'verborgen'=>$b['verborgen'],'verborgen_tabs'=>$b['verborgen_tabs'],
-      'tabs'=>$tabs,'laatste_sync'=>!empty($st['laatste_sync'])?aaIso((int)$st['laatste_sync']):null,'laatste_succes'=>!empty($st['laatste_succes'])?aaIso((int)$st['laatste_succes']):null,
+      'gedeeltelijk'=>$gedeeltelijk,'opmerking'=>$gedeeltelijk?$b['reden']:null,
+      'tabs'=>$tabs,'standaard_tab'=>(array_values(array_filter($tabs,fn($t)=>$t['beschikbaar']))[0]['id']??null),'laatste_sync'=>!empty($st['laatste_sync'])?aaIso((int)$st['laatste_sync']):null,'laatste_succes'=>!empty($st['laatste_succes'])?aaIso((int)$st['laatste_succes']):null,
       'status'=>aaDbStatusVanBron($b)['status'],'nieuwste_periode'=>$st['nieuwste_periode']??null,'oudste_periode'=>$st['oudste_periode']??null,
       'filters'=>aaDbFiltersVan($b),'regio'=>$b['regio']??null];
     if($beheer){
@@ -359,8 +373,8 @@ function aaDbOverview(array $q): array {
   $q2=['geo'=>$geo['code'],'jaar'=>$p['jaar']]+$q;
   try{ $kort(aaDbP2000Stat(['tab'=>'overzicht']+$q2),'p2000',['berichten','incidenten','persalarm']); }catch(Throwable $e){ error_log('[aa overview p2000] '.$e->getMessage()); }
   try{ require_once __DIR__.'/databronnen-politie.php'; $kort(aaPolStatBlock(['tab'=>'overzicht','geo'=>$geo['niveau']==='veiligheidsregio'||$geo['niveau']==='gemeente'||$geo['niveau']==='land'||$geo['niveau']==='provincie'?$geo['code']:'NL01']),'politie',['misdrijven','overlast','binnen15']); }catch(Throwable $e){ error_log('[aa overview politie] '.$e->getMessage()); }
-  try{ $f=aaDbImportStat('brandweer',['tab'=>'incidenten']+$q2); $kort($f,'brandweer',array_slice(array_column($f['kerncijfers'],'id'),0,3)); }catch(Throwable){}
-  try{ $a=aaDbImportStat('ambulance',['tab'=>'inzetten']+$q2); $kort($a,'ambulance',array_slice(array_column($a['kerncijfers'],'id'),0,3)); }catch(Throwable){}
+  try{ $f=aaDbImportStat('brandweer',['tab'=>'incidenten']+$q2); if(empty($f['beschikbaar']))$f=aaDbImportStat('brandweer',['tab'=>'kazernes']+$q2); $kort($f,'brandweer',array_slice(array_column($f['kerncijfers'],'id'),0,3)); }catch(Throwable){}
+  try{ $a=aaDbImportStat('ambulance',['tab'=>'inzetten']+$q2); if(empty($a['beschikbaar']))$a=aaDbImportStat('ambulance',['tab'=>'standplaatsen']+$q2); $kort($a,'ambulance',array_slice(array_column($a['kerncijfers'],'id'),0,3)); }catch(Throwable){}
   try{ $kort(aaDbHeliStat(['tab'=>'overzicht']+$q2),'helikopters',['vluchten']); }catch(Throwable $e){ error_log('[aa overview heli] '.$e->getMessage()); }
   try{ require_once __DIR__.'/databronnen-overig.php'; $l=aaDbLocatiesBlok(['politie','brandweer','ambulance','mmt'],$geo,'overzicht'); $kort($l,'locaties',array_column($l['kerncijfers'],'id')); }catch(Throwable){}
   $blok['meta']['opmerking']='Cijfers uit verschillende bronnen worden niet opgeteld: een incident kan in meerdere bronnen voorkomen en de bronnen meten over verschillende perioden.';

@@ -107,6 +107,7 @@ aaDbPushPrefsBewaar(['settings'=>['push_vnog'=>true,'push_vermissing'=>true,'pus
 t(aaDbPushPrefsAlle()['tok1']['push_vnog']===true&&!isset(aaDbPushPrefsAlle()['tok1']['push_opsporing']),'instellingen opgeslagen (alleen wat is meegestuurd)');
 t(aaDbPushPrefsUit(['x'=>1])===null,'niets meegestuurd: niets veranderd');
 $nu=aaNow(); $db->prepare("INSERT INTO bericht (id, bron, soort, titel, gepubliceerd, status, regio, gemeente_code, plaats, eerst_gezien, hash) VALUES ('vnog:999','vr06','incident','Brand Apeldoorn',?, 'actief','VR06','GM0200','Apeldoorn',?, 'x')")->execute([$nu,$nu]);
+aaDbAdminPatch('vr06',['notificaties'=>true]); // pushes per bron standaard uit (beheer zet ze aan)
 t(aaDbPushBerichten([['vnog:999','n']])===1&&aaDbPushBerichten([['vnog:999','n']])===0,'push één keer per bericht');
 $q=$db->query("SELECT guid FROM outbox WHERE token = 'tok1'")->fetchColumn(); $item=aaDbPushItem($q); $pl=aaDbPushPayload($item['databron'],'nl');
 t($pl['soort']==='incident'&&$pl['bericht']==='vnog:999'&&str_contains($pl['aps']['alert']['title'],'Noord- en Oost-Gelderland'),'payload met soort en bericht');
@@ -140,6 +141,8 @@ $h0=aaNow()-3*3600000; foreach([[0,1],[1,0],[2,0],[3,0],[4,0],[5,1]] as [$i,$gr]
 aaDbKv('dbheli_meta',json_encode(['lifeliner3'=>['soort'=>'lifeliner','naam'=>'Lifeliner 3','heli'=>true]]));
 $r=aaDbHeliVastleggen(); t($r['nieuw']===1&&aaDbHeliVastleggen()['nieuw']===0,'vlucht één keer vastgelegd');
 $hs=aaDbHeliStat(['tab'=>'lifeliner']); t($hs['beschikbaar']===true&&array_column($hs['kerncijfers'],'waarde','id')['vluchten']===1,'heli-statistiek: waargenomen vluchten');
+$hg=aaDbHeliStat(['tab'=>'politie','geo'=>'GM0200']); $st=array_column($hg['kerncijfers'],'status','id');
+t($st['vluchten']==='nul'&&$st['gem_duur']==='onbekend'&&$st['uren']==='nul'&&str_contains((string)$hg['meta']['opmerking'],'opgebouwd sinds')&&count($hg['reeksen'][0]['punten'])>0,'heli zonder vluchten: nul/onbekend, opmerking en reeks met nullen');
 
 // --- locations
 $r=aaDbSync('politie_bureaus','sync','aaDbSyncBureaus'); t($r['ok']&&$r['nieuw']===5,'politiebureaus');
@@ -149,6 +152,10 @@ $GLOBALS['aaTestLandelijk']=true; $lb=aaDbLocatiesAntwoord(['type'=>'brandweer']
 t($lb['items'][0]['naam']==='Kazerne Apeldoorn'&&$lb['items'][0]['veiligheidsregio']==='VR06'&&$lb['kaart']['features'][0]['geometry']['type']==='Point','locaties met regio en kaart');
 $fs=aaDbImportStat('brandweer',['tab'=>'kazernes']); t($fs['beschikbaar']===true&&$fs['kerncijfers'][0]['waarde']===1,'brandweer-tab kazernes werkt zonder import');
 t(aaDbImportStat('brandweer',['tab'=>'incidenten'])['beschikbaar']===false,'brandweerincidenten zonder import: niet beschikbaar');
+$mm=aaDbImportStat('ambulance',['tab'=>'mmt','geo'=>'GM0200']); t($mm['beschikbaar']===true&&count($mm['items'])===4&&$mm['geo']['code']==='NL01'&&count($mm['kaart']['features'])===4,'ambulance-tab mmt: de 4 MMT-standplaatsen');
+$sb=array_column(aaDbSourcesLijst(),null,'id'); t($sb['ambulancezorg']['beschikbaar']===true&&$sb['ambulancezorg']['gedeeltelijk']===true&&$sb['ambulancezorg']['standaard_tab']==='mmt'&&$sb['nipv_brandweer']['standaard_tab']==='kazernes','bron beschikbaar zodra een tab data heeft, met standaard_tab');
+foreach(['nipv_brandweer'=>'brandweer','ambulancezorg'=>'ambulance'] as $bid=>$c)foreach($sb[$bid]['tabs'] as $tb)if($tb['beschikbaar']){ $x=aaDbImportStat($c,['tab'=>$tb['id']]); t($x['beschikbaar']===true,"tab {$c}/{$tb['id']} in sources beschikbaar = endpoint beschikbaar"); }
+$ov=aaDbOverview(['geo'=>'VR06']); $doelen=array_column($ov['kerncijfers'],'doel'); t(in_array('brandweer',$doelen,true)&&in_array('ambulance',$doelen,true),'overzicht: kazernes en ambulanceposten als kerncijfer');
 
 // --- CSV import: validation, write, no duplicates
 $csv="dataset;geo_code;categorie;subcategorie;periode;waarde;eenheid\nincidenten;VR06;brand_woning;Woningbranden;2024;412;aantal\nincidenten;VR06;brand_woning;Woningbranden;2025;398;aantal\nincidenten;GM0200;brand_woning;Woningbranden;2025;61;aantal\n";
@@ -163,7 +170,7 @@ $fb=aaDbImportStat('brandweer',['tab'=>'incidenten','geo'=>'VR06']); t($fb['besc
 // --- sources, status components, beheer
 $src=aaDbSourcesLijst(); $by=array_column($src,null,'id');
 foreach(['id','naam','categorie','type','url','licentie','bronvermelding','frequentie','actief','beschikbaar','reden','tabs','laatste_sync','laatste_succes','status','nieuwste_periode','oudste_periode','filters','verborgen','verborgen_tabs'] as $k)t(array_key_exists($k,$src[0]),"sources-veld $k");
-t($by['politie_mik']['beschikbaar']===false&&$by['nipv_brandweer']['beschikbaar']===true&&$by['ambulancezorg']['beschikbaar']===false,'beschikbaar per bron');
+t($by['politie_mik']['beschikbaar']===false&&$by['nipv_brandweer']['beschikbaar']===true&&$by['nipv_brandweer']['gedeeltelijk']===false&&$by['ambulancezorg']['beschikbaar']===true&&$by['ambulancezorg']['gedeeltelijk']===true,'beschikbaar per bron (ambulance: gedeeltelijk, alleen locaties)');
 aaDbAdminPatch('nipv_brandweer',['verborgen_tabs'=>['materieel'],'interval_min'=>60,'notificaties'=>false]);
 $a=array_column(aaDbSourcesLijst(true),null,'id')['nipv_brandweer']; t($a['verborgen_tabs']===['materieel']&&$a['frequentie_s']===3600&&$a['notificaties']===false&&isset($a['state']),'PATCH: verborgen tabs, interval en notificaties');
 aaDbAdminPatch('vr01',['verborgen'=>true]); t(array_column(aaDbSourcesLijst(),null,'id')['vr01']['verborgen']===true,'verborgen bron');
