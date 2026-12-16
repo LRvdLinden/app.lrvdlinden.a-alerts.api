@@ -26,7 +26,7 @@ function aaRoute(string $path): void {
   // Right after a deploy the web requests may be first with a new schema (before the next cron): apply it here too.
   if($path==='/'||$path==='/health'||str_starts_with($path,'/v1/')){ try{ aaEnsureSchema(aaDb()); }catch(Throwable $e){ error_log('[aa schema] '.$e->getMessage()); } }
   // Modules each with their own file (they never edit this file): aircraft/map/traffic/radar and Apple/devices/statistics/beheer.
-  foreach(['verkeer'=>'aaRouteVerkeer','lucht'=>'aaRouteLucht','apple'=>'aaRouteApple','bronnen'=>'aaRouteBronnen'] as $f=>$fn){
+  foreach(['verkeer'=>'aaRouteVerkeer','lucht'=>'aaRouteLucht','apple'=>'aaRouteApple','bronnen'=>'aaRouteBronnen','lagen'=>'aaRouteLagen'] as $f=>$fn){
     if(is_file(__DIR__."/routes-$f.php")){require_once __DIR__."/routes-$f.php"; if(function_exists($fn))$fn(rtrim($path,'/')?:'/');}
   }
   $path=rtrim($path,'/')?:'/';

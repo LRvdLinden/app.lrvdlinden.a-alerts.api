@@ -44,6 +44,9 @@ function aaRouteLucht(string $path): void {
     if($method==='GET'&&$path==='/v1/radar'){ require_once __DIR__.'/kaart-lib.php'; aaReply(200,aaRadarInfo($base),['Cache-Control'=>'public, max-age=60']); }
     if($method==='GET'&&$path==='/v1/radar.png'){ require_once __DIR__.'/kaart-lib.php'; aaRadarImage(); }
     if($method==='GET'&&preg_match('#^/v1/radar/(\d{1,2})/(\d{1,5})/(\d{1,5})\.png$#',$path,$m)){ require_once __DIR__.'/kaart-lib.php'; aaRadarTile((int)$m[1],(int)$m[2],(int)$m[3]); }
+    // Time bar of the rain radar (2.1.1): observed images of the last hour and the nowcast (?ref=<run>) of the next hour.
+    if($method==='GET'&&preg_match('#^/v1/radar/frame/(\d{12})\.png$#',$path,$m)){ require_once __DIR__.'/kaart-lib.php'; aaRadarFrameImage($m[1],isset($_GET['ref'])?(string)$_GET['ref']:null); }
+    if($method==='GET'&&preg_match('#^/v1/radar/frame/(\d{12})/(\d{1,2})/(\d{1,5})/(\d{1,5})\.png$#',$path,$m)){ require_once __DIR__.'/kaart-lib.php'; aaRadarFrameTile($m[1],isset($_GET['ref'])?(string)$_GET['ref']:null,(int)$m[2],(int)$m[3],(int)$m[4]); }
     if($method==='GET'&&$path==='/v1/kaart.png'){ require_once __DIR__.'/kaart-lib.php'; aaKaartImage($_GET); }
   }catch(AaHttpFout $e){
     aaReply($e->status,['error'=>$e->getMessage()]);

@@ -40,3 +40,5 @@ jobs:
         run: php test/hulp-en.php
       - name: bron_foto erbij, afbeelding en foto_bron ongewijzigd
         run: php test/bron-foto.php
+      - name: Kaartlagen (posten, bruggen, natuurbrand, bliksem, radarframes)
+        run: php test/lagen.php

@@ -216,5 +216,7 @@ if(PHP_SAPI==='cli'&&realpath($_SERVER['SCRIPT_FILENAME']??'')===realpath(__FILE
     catch(Throwable $e){ fwrite(STDERR,'android-update '.$e->getMessage()."\n"); }
     $d=aaDrain(45);
     echo 'status ok push='.json_encode($d)."\n";
+    // Map layers 2.1.1 (lagen.php): lightning, bridges, wildfire risk and the posts, each on its own schedule.
+    try{ require_once __DIR__.'/lagen.php'; aaLagenCron(); }catch(Throwable $e){ fwrite(STDERR,'lagen '.$e->getMessage()."\n"); }
   }catch(Throwable $e){ fwrite(STDERR,'status '.get_class($e).' '.$e->getMessage()."\n"); exit(1); }
 }

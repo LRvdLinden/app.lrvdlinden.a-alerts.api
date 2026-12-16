@@ -25,7 +25,61 @@ function aaRadarSlot(): int { return intdiv(aaNow(),300000); }
 function aaRadarInfo(string $base): array {
   if(!aaRadarConfigured())return ['beschikbaar'=>false];
   $s=aaRadarSlot();
-  return ['beschikbaar'=>true,'bbox'=>AA_RADAR_BBOX,'url'=>"$base/v1/radar.png?t=$s",'tiles'=>"$base/v1/radar/{z}/{x}/{y}.png?t=$s",'bron'=>'KNMI'];
+  $info=['beschikbaar'=>true,'bbox'=>AA_RADAR_BBOX,'url'=>"$base/v1/radar.png?t=$s",'tiles'=>"$base/v1/radar/{z}/{x}/{y}.png?t=$s",'bron'=>'KNMI'];
+  // 2.1.1 (only additions): the time of the newest radar image and a time bar of the last hour plus the nowcast of the next hour.
+  try{ $t=aaRadarTijden(); if($t)$info+=['tijd'=>aaIso($t['obs']),'frames'=>aaRadarFrames($base,$t['obs'],$t['ref'])]; }catch(Throwable $e){ error_log('[aa radar frames] '.$e->getMessage()); }
+  return $info;
+}
+/**
+ * Newest observed radar time and newest forecast run (KNMI WMS GetCapabilities, default of the time and reference_time
+ * dimension), cached 2 minutes in a file. Null when unknown.
+ */
+function aaRadarTijden(): ?array {
+  $f=aaCacheDir('radar').'/tijden.json';
+  if(is_file($f)&&time()-filemtime($f)<120){ $d=json_decode((string)file_get_contents($f),true); if(is_array($d))return $d['obs']?$d:null; }
+  $cap=function(string $ds,string $dim): ?int {
+    $q='?'.http_build_query(['DATASET'=>$ds,'SERVICE'=>'WMS','REQUEST'=>'GetCapabilities','VERSION'=>'1.3.0']);
+    [$c,$b]=aaHttpGet(AA_WMS.$q,['Authorization: '.setting('KNMI_WMS_KEY')],6);
+    if($c<200||$c>=300)[$c,$b]=aaHttpGet(AA_WMS_ANON.$q,[],6);
+    return $c===200&&preg_match('/<Dimension name="'.$dim.'"[^>]*default="([^"]+)"/',$b,$m)?aaMs($m[1]):null; };
+  $obs=$cap('radar_reflectivity_composites','time'); $ref=$obs!==null?$cap('radar_forecast','reference_time'):null;
+  @file_put_contents($f,json_encode(['obs'=>$obs,'ref'=>$ref]));
+  return $obs?['obs'=>$obs,'ref'=>$ref]:null;
+}
+/** The last hour (13 images) and, when there is a forecast run, the next hour from that run (12 images), old to new. */
+function aaRadarFrames(string $base, int $obs, ?int $ref): array {
+  $uit=[]; $k=fn(int $t)=>gmdate('YmdHi',intdiv($t,1000));
+  for($i=12;$i>=0;$i--){ $t=$obs-$i*300000; $uit[]=['at'=>aaIso($t),'verwachting'=>false,'url'=>"$base/v1/radar/frame/{$k($t)}.png",'tiles'=>"$base/v1/radar/frame/{$k($t)}/{z}/{x}/{y}.png"]; }
+  if($ref!==null&&$ref>=$obs-600000)for($i=1;$i<=12;$i++){ $t=$obs+$i*300000; $q='?ref='.$k($ref);
+    $uit[]=['at'=>aaIso($t),'verwachting'=>true,'url'=>"$base/v1/radar/frame/{$k($t)}.png$q",'tiles'=>"$base/v1/radar/frame/{$k($t)}/{z}/{x}/{y}.png$q"]; }
+  return $uit;
+}
+/** "202612160830" → ms, only on a 5-minute boundary and within 3 hours back / 2 hours ahead; else null. */
+function aaRadarStempel(string $s): ?int {
+  if(!preg_match('/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})$/',$s,$m)||(int)$m[5]%5!==0)return null;
+  $t=gmmktime((int)$m[4],(int)$m[5],0,(int)$m[2],(int)$m[3],(int)$m[1])*1000; $nu=aaNow();
+  return $t>=$nu-3*3600000&&$t<=$nu+2*3600000?$t:null;
+}
+/** One frame of the time bar: an observed image (radar_reflectivity_composites) or, with ref, a forecast (radar_forecast). */
+function aaRadarFrameQuery(array $bbox, int $w, int $h, int $t, ?int $ref): string {
+  $p=['SERVICE'=>'WMS','VERSION'=>'1.3.0','REQUEST'=>'GetMap','STYLES'=>'','CRS'=>'EPSG:3857','BBOX'=>implode(',',array_map('aaToFixed1',$bbox)),
+    'WIDTH'=>(string)$w,'HEIGHT'=>(string)$h,'FORMAT'=>'image/png','TRANSPARENT'=>'TRUE','TIME'=>gmdate('Y-m-d\TH:i:00\Z',intdiv($t,1000))];
+  $p=$ref!==null?['DATASET'=>'radar_forecast','LAYERS'=>'precipitationfc','DIM_reference_time'=>gmdate('Y-m-d\TH:i:00\Z',intdiv($ref,1000))]+$p:['DATASET'=>'radar_reflectivity_composites','LAYERS'=>'precipitation']+$p;
+  return '?'.http_build_query($p,'','&',PHP_QUERY_RFC1738);
+}
+function aaRadarFrameImage(string $stempel, ?string $refS): never {
+  $t=aaRadarStempel($stempel); $ref=$refS!==null&&$refS!==''?aaRadarStempel($refS):null;
+  if($t===null||($refS!==null&&$refS!==''&&$ref===null))aaNoContent();
+  $b=AA_RADAR_BBOX; $bbox=[aaMx($b['west']),aaMy($b['south']),aaMx($b['east']),aaMy($b['north'])];
+  $w=800; $h=(int)aaLRoundHalf(($w*($bbox[3]-$bbox[1]))/($bbox[2]-$bbox[0]));
+  aaCachedRadar('f-'.$stempel.'-'.($refS??''),aaRadarFrameQuery($bbox,$w,$h,$t,$ref));
+}
+function aaRadarFrameTile(string $stempel, ?string $refS, int $z, int $x, int $y): never {
+  $t=aaRadarStempel($stempel); $ref=$refS!==null&&$refS!==''?aaRadarStempel($refS):null;
+  if($t===null||($refS!==null&&$refS!==''&&$ref===null)||$z<5||$z>12)aaNoContent();
+  [$minx,$miny,$maxx,$maxy]=aaTileBbox($z,$x,$y); $b=AA_RADAR_BBOX;
+  if($maxx<aaMx($b['west'])||$minx>aaMx($b['east'])||$maxy<aaMy($b['south'])||$miny>aaMy($b['north']))aaNoContent();
+  aaCachedRadar("ft-$stempel-".($refS??'')."-$z-$x-$y",aaRadarFrameQuery(aaTileBbox($z,$x,$y),256,256,$t,$ref));
 }
 function aaCacheDir(string $sub): string { $d=sys_get_temp_dir().'/aalerts-'.$sub.'-'.substr(hash('sha256',__DIR__),0,12); if(!is_dir($d))@mkdir($d,0700,true); return $d; }
 function aaHttpGet(string $url, array $headers, int $timeout): array {
