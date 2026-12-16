@@ -7,6 +7,17 @@ function docsSourceIds(array $endpoint): array {
  // Every API response ultimately reads its own MySQL state or own API configuration,
  // but references here show the original upstream(s), not a claim of live ingestion.
  // Map layers 2.1.1 (16-12-2026).
+ // Databronnen 2.1.1.
+ if(str_starts_with($path,'/v1/police/news')||str_starts_with($path,'/v1/police/missing')||str_starts_with($path,'/v1/police/wanted'))return ['politie','politie_rss','mysql'];
+ if(str_starts_with($path,'/v1/police/crime-map'))return ['politie_mik'];
+ if(str_starts_with($path,'/v1/police/regions')||$path==='/v1/regions')return ['cbs_gebieden','cbs_politie','mysql'];
+ if(str_starts_with($path,'/v1/police'))return ['cbs_politie','pdok','mysql'];
+ if(str_starts_with($path,'/v1/fire'))return ['nipv','osm_posten','mysql'];
+ if(str_starts_with($path,'/v1/ambulance'))return ['ambulancezorg','osm_posten','mysql'];
+ if(str_starts_with($path,'/v1/emergency-services'))return ['politie','osm_posten','mysql'];
+ if(str_starts_with($path,'/v1/safety-regions'))return ['vnog','veiligheidsregios','mysql'];
+ if(str_starts_with($path,'/v1/helicopters/statistics')||str_starts_with($path,'/v1/helicopters/trends'))return ['adsb','p2000','mysql'];
+ if(str_starts_with($path,'/v1/statistics')||str_starts_with($path,'/v1/incidents')||str_starts_with($path,'/v1/admin'))return ['p2000','cbs_politie','politie','vnog','mysql'];
  if($path==='/v1/posten')return ['osm_posten','ndw_bruggen','p2000','mysql'];
  if($path==='/v1/natuurbrand')return ['natuurbrand','mysql'];
  if(str_starts_with($path,'/v1/stookwijzer'))return ['stookwijzer','pdok','mysql'];

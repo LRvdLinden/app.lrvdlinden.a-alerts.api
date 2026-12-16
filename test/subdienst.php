@@ -15,6 +15,8 @@ $verwacht=json_decode((string)file_get_contents(__DIR__.'/subdienst-verwacht.jso
 foreach($rijen as [$r,$sd]){
   $api=aaMeldingAPI($r); $oud=$verwacht['api'][$r['guid']];
   t(array_key_exists('subdienst',$api)&&$api['subdienst']===$sd,"subdienst {$r['guid']}: ".var_export($api['subdienst'],true));
+  // persalarm (2.1.1 databronnen) is another additive field: a bool, the rest stays the same.
+  t(is_bool($api['persalarm']??null),"persalarm bool {$r['guid']}"); unset($api['persalarm']);
   unset($api['subdienst']); t($api===$oud,"overige velden ongewijzigd: {$r['guid']}");
   t($api['dienst']===$r['dienst'],"dienst ongewijzigd: {$r['guid']}");
   $p=aaPayloadFor($r,'nl'); $po=$verwacht['push'][$r['guid']];

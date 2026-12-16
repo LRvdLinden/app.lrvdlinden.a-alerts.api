@@ -50,3 +50,5 @@ jobs:
         run: php test/lifeliner.php
       - name: Stookwijzer (advies, kaart, push, nieuws)
         run: php test/stookwijzer.php
+      - name: Databronnen 2.1.1 (CBS, berichten, veiligheidsregio's, push, P2000, heli, locaties, import, status)
+        run: php test/databronnen.php
