@@ -51,4 +51,4 @@ if os.getenv("DUMP"):
         if isinstance(d,dict) and isinstance(d.get("kaart"),dict):d["kaart"]["features"]=(d["kaart"].get("features") or [])[:2]
         if isinstance(d,dict) and isinstance(d.get("items"),list):d["items"]=d["items"][:2]
         if isinstance(d,dict) and isinstance(d.get("bronnen"),list):d["bronnen"]=d["bronnen"][:3]
-        print("DUMP",p,json.dumps(q),json.dumps(d,ensure_ascii=False)[:6000])
+        print("DUMP",p,json.dumps(q),json.dumps(d,ensure_ascii=False)[:200000])
