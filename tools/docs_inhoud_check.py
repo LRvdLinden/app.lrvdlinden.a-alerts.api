@@ -11,12 +11,10 @@ if not csrf:sys.exit("NO_CSRF")
 body=op.open(urllib.request.Request(base+"/docs/login",data=urllib.parse.urlencode({"username":u,"password":p,"csrf":csrf.group(1)}).encode(),method="POST",headers={"Content-Type":"application/x-www-form-urlencoded","Origin":base}),timeout=25).read().decode("utf-8","replace")
 if 'action="/docs/logout"' not in body:sys.exit("LOGIN_FAILED")
 pages={"index":body}
-for r in ["GET /v1/statistiek","GET /v1/afkortingen","GET /v1/meldingen/{guid}/afbeelding.png","GET /plaats/{naam}","GET /v1/meldingen","GET /v1/verkeer","GET /v1/verkeer/weg","GET /v1/verkeer/drip/{id}.png"]:
+for r in ["GET /v1/statistics/sources","GET /v1/statistics/overview","GET /v1/police/statistics","GET /v1/police/missing-persons","GET /v1/fire/statistics","GET /v1/ambulance/statistics","GET /v1/helicopters/statistics","GET /v1/emergency-services/locations","GET /v1/safety-regions/incidents","GET /v1/regions","GET /v1/incidents/{id}/timeline","GET /v1/admin/sources","POST /v1/admin/import","GET /v1/meldingen","POST /v1/devices","GET /v1/status"]:
   try:pages[r]=op.open(base+"/docs/?route="+urllib.parse.quote(r),timeout=25).read().decode("utf-8","replace")
   except Exception as e:pages[r]="";print("PAGINA_FOUT",r,type(e).__name__)
 alles="\n".join(pages.values())
-for k in ["/v1/afkortingen","/v1/statistiek","afbeelding.png","/plaats/{naam}","/eenheid/{capcode}","/sitemap-p2000.xml","BRT-achtergrondkaart","zonder afstandsgrens","Hectometerpalen, statistieken en deelafbeeldingen","Sinds 22 november 2026","https://a-alerts.nl/plaats/{naam}","plaats","eenheid","/v1/verkeer/weg","/v1/verkeer/drip/{id}.png","Snelwegbeeld","Matrixsignaalinformatie","stilstaand","X-AAlerts-Token","Beeld van een tekstbord (DRIP)"]:
+for k in ["/v1/statistics/sources","/v1/statistics/p2000","/v1/police/news","/v1/police/wanted","/v1/fire/statistics","/v1/ambulance/statistics","/v1/helicopters/statistics","/v1/emergency-services/locations","/v1/safety-regions","/v1/regions","/timeline","/v1/admin/sources","/v1/admin/import/validate","persalarm","push_persalarm","push_vermissing","Politie Open Data","NIPV","Beheer databronnen","Berichten","Statistieken","X-AAlerts-Token"]:
   print("DOCS_BEVAT",repr(k),k in alles)
 for r,h in pages.items():print("ROUTEPAGINA",r,len(h)>1000)
-m=re.search(r"Hectometerpalen \(PDOK, heel Nederland\):[^<]{0,600}",alles)
-print("HM_STATUS",m.group(0) if m else None)
