@@ -146,7 +146,7 @@ function aaDbBronUit(array $reg, ?array $row): array {
   $b['features']=aaParse($row['features']??null,[])?:[];
   // Beheer: hide the whole source or single tabs in apps and website (kept in config).
   $b['verborgen']=!empty($cfg['verborgen']); $b['verborgen_tabs']=array_values(array_filter((array)($cfg['verborgen_tabs']??[]),'is_string'));
-  $b['notificaties']=$row===null||$row['notificaties']===null?true:(bool)(int)$row['notificaties'];
+  $b['notificaties']=$row===null||$row['notificaties']===null?false:(bool)(int)$row['notificaties'];
   return $b;
 }
 /** Every source (one query). */
