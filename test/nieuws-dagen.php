@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
-// News windows (A-Alerts 2.1.1): politie.nl and 112 Nieuws stay 30 days in /v1/nieuws and /v1/nieuws/{id}; liveblogs (also an item
-// marked as liveblog) and weather stay 7 days; housekeeping does not remove anything before 90 days. In-memory SQLite, no network.
+// News windows (A-Alerts 2.1.1): all news (politie.nl, 112 Nieuws, liveblogs, weather) stays 30 days in /v1/nieuws
+// and /v1/nieuws/{id}; housekeeping does not remove anything before 90 days. In-memory SQLite, no network.
 putenv('AALERTS_KEY'); putenv('PUSH_ACTIEF');
 require __DIR__.'/../web/_core/aa/nieuws.php';
 function t(bool $ok,string $naam):void{ if(!$ok){fwrite(STDERR,"FAIL: $naam\n");exit(1);} }
@@ -17,25 +17,27 @@ $ins=$db->prepare("INSERT INTO nieuws (id, soort, bron, titel, plaats, at, updat
 $rijen=['p-000000000001'=>['politie','politie',10],'p-000000000002'=>['politie','politie',29],'p-000000000003'=>['politie','politie',31],
   'r-000000000004'=>['regionaal','112nieuws',20],'r-000000000005'=>['regionaal','112nieuws',35],
   'l-000000000006'=>['liveblog','burgernet',3],'l-000000000007'=>['liveblog','burgernet',8],
-  'w-000000000008'=>['weer','knmi',5],'w-000000000009'=>['weer','knmi',9],'p-00000000000a'=>['politie','politie',10]];
+  'w-000000000008'=>['weer','knmi',5],'w-000000000009'=>['weer','knmi',9],'p-00000000000a'=>['politie','politie',10],
+  'l-00000000000b'=>['liveblog','burgernet',33],'w-00000000000c'=>['weer','knmi',40]];
 foreach($rijen as $id=>[$s,$b,$d])$ins->execute([$id,$s,$b,"Bericht $id",$nu-$d*$dag,$nu-$d*$dag,$nu-$d*$dag]);
-$db->exec("INSERT INTO nieuws_liveblog (id, at) VALUES ('p-00000000000a', 1)"); // a police item marked as liveblog in the beheer: 7 days
+$db->exec("INSERT INTO nieuws_liveblog (id, at) VALUES ('p-00000000000a', 1)"); // a police item marked as liveblog in the beheer: also 30 days
 $ids=fn(array $l)=>array_column($l,'id'); sort($rijen);
 $lijst=$ids(aaListNieuws('https://x',null,100)); sort($lijst);
-t($lijst===['l-000000000006','p-000000000001','p-000000000002','r-000000000004','w-000000000008'],'lijst: politie/112 30 dagen, liveblog/weer 7 dagen ('.implode(',',$lijst).')');
-t($ids(aaListNieuws('https://x','politie',100))===['p-000000000001','p-000000000002'],'soort=politie: 30 dagen');
+t($lijst===['l-000000000006','l-000000000007','p-000000000001','p-000000000002','p-00000000000a','r-000000000004','w-000000000008','w-000000000009'],'lijst: alles 30 dagen ('.implode(',',$lijst).')');
+$po=$ids(aaListNieuws('https://x','politie',100)); sort($po); t($po===['p-000000000001','p-000000000002','p-00000000000a'],'soort=politie: 30 dagen');
 t($ids(aaListNieuws('https://x','regionaal',100))===['r-000000000004'],'soort=regionaal: 30 dagen');
-t($ids(aaListNieuws('https://x','liveblog',100))===[],'soort=liveblog: politiebericht-als-liveblog van 10 dagen valt weg (7 dagen)');
+$lb=$ids(aaListNieuws('https://x','liveblog',100)); sort($lb); t($lb===['p-00000000000a'],'soort=liveblog: politiebericht-als-liveblog van 10 dagen blijft (30 dagen) ('.implode(',',$lb).')');
 t(aaGetNieuws('https://x','p-000000000002')!==null&&aaGetNieuws('https://x','r-000000000004')!==null,'detail politie 29 dagen en 112 Nieuws 20 dagen');
 t(aaGetNieuws('https://x','p-000000000003')===null&&aaGetNieuws('https://x','r-000000000005')===null,'detail na 30 dagen: 404');
-t(aaGetNieuws('https://x','l-000000000007')===null&&aaGetNieuws('https://x','w-000000000009')===null&&aaGetNieuws('https://x','p-00000000000a')===null,'detail liveblog/weer na 7 dagen: 404');
+t(aaGetNieuws('https://x','l-000000000007')!==null&&aaGetNieuws('https://x','w-000000000009')!==null&&aaGetNieuws('https://x','p-00000000000a')!==null,'detail liveblog/weer 8-10 dagen: blijft');
+t(aaGetNieuws('https://x','l-00000000000b')===null&&aaGetNieuws('https://x','w-00000000000c')===null,'detail liveblog/weer na 30 dagen: 404');
 t(aaGetNieuws('https://x','l-000000000006')!==null,'detail liveblog 3 dagen');
 // A police item updated (aanvulling) 2 days ago counts from that update.
 $db->prepare("INSERT INTO nieuws_updates (nieuws_id, tekst, at, created_at) VALUES ('p-000000000003','x',?,?)")->execute([$nu-2*$dag,$nu]);
 t(in_array('p-000000000003',$ids(aaListNieuws('https://x','politie',100)),true)&&aaGetNieuws('https://x','p-000000000003')!==null,'gerekend vanaf de laatste update');
-t(count($ids(aaListNieuws('https://x',null,100,null,true)))===10,'beheer ziet alles');
-t(aaNieuwsDagen('politie')===30&&aaNieuwsDagen('regionaal')===30&&aaNieuwsDagen('liveblog')===7&&aaNieuwsDagen('weer')===7&&aaNieuwsDagen('politie',true)===7,'aaNieuwsDagen');
+t(count($ids(aaListNieuws('https://x',null,100,null,true)))===12,'beheer ziet alles');
+t(aaNieuwsDagen('politie')===30&&aaNieuwsDagen('regionaal')===30&&aaNieuwsDagen('liveblog')===30&&aaNieuwsDagen('weer')===30&&aaNieuwsDagen('politie',true)===30,'aaNieuwsDagen');
 t(AA_NIEUWS_DAGEN===7,'landelijk politienieuws (KV) blijft 7 dagen');
 // Housekeeping must not remove anything shown: 90 days > 30 days.
 t(str_contains((string)file_get_contents(__DIR__.'/../web/_core/aa/bronnen.php'),'$grens=$n-90*86400000'),'opruiming pas na 90 dagen');
-echo "PASS: nieuws 30 dagen (politie, 112 Nieuws), 7 dagen (liveblog, weer)\n";
+echo "PASS: nieuws 30 dagen (politie, 112 Nieuws, liveblog, weer)\n";

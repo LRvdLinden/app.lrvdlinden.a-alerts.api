@@ -72,7 +72,7 @@ function aaSamenvatting(array $row, string $origin, array $stock, bool $beheer=f
 }
 /**
  * How long news is shown (apps, website, share pages), counted from the last update; the beheer still sees everything.
- * Police news (politie.nl) and regional news (112 Nieuws) stay 30 days; liveblogs, weather and the rest 7 days.
+ * All news (police, 112 Nieuws, liveblogs, weather) stays 30 days.
  * Housekeeping keeps items 90 days (aaBronnenHousekeeping), so nothing is removed before it stops being shown.
  * AA_NIEUWS_DAGEN (7) also stays the window of the nationwide police news in the KV (landelijk.php), unchanged.
  */
@@ -80,18 +80,15 @@ const AA_NIEUWS_DAGEN=7;
 const AA_NIEUWS_DAGEN_LANG=30;
 const AA_NIEUWS_SOORTEN_LANG=['politie','regionaal'];
 /** Days an item of this soort is shown. */
-function aaNieuwsDagen(mixed $soort, bool $liveblog=false): int { return !$liveblog&&in_array($soort,AA_NIEUWS_SOORTEN_LANG,true)?AA_NIEUWS_DAGEN_LANG:AA_NIEUWS_DAGEN; }
+function aaNieuwsDagen(mixed $soort=null, bool $liveblog=false): int { return AA_NIEUWS_DAGEN_LANG; }
 function aaListNieuws(string $origin, mixed $soort=null, mixed $limit=null, mixed $before=null, bool $beheer=false): array {
   $lim=min(max((int)(is_numeric($limit)?$limit:0)?:40,1),100);
   $where=[$beheer?'1=1':'n.hidden = 0']; $args=[];
   if($soort==='liveblog'&&!$beheer)$where[]='EXISTS (SELECT 1 FROM nieuws_liveblog lb WHERE lb.id = n.id)';
   elseif(in_array($soort,AA_NIEUWS_SOORTEN,true)){$where[]='n.soort = ?';$args[]=$soort;}
   $sort='GREATEST(n.at, COALESCE((SELECT MAX(at) FROM nieuws_updates u WHERE u.nieuws_id = n.id), 0))';
-  // Only recent news, counted from the last update (so a liveblog that is still being added to stays): police and 112 Nieuws
-  // 30 days, the rest (liveblogs, also an item marked as liveblog in the beheer, and weather) 7 days.
-  if(!$beheer){ $lang=implode(', ',array_fill(0,count(AA_NIEUWS_SOORTEN_LANG),'?'));
-    $where[]="$sort >= (CASE WHEN n.soort IN ($lang) AND NOT EXISTS (SELECT 1 FROM nieuws_liveblog lv WHERE lv.id = n.id) THEN ? ELSE ? END)";
-    array_push($args,...AA_NIEUWS_SOORTEN_LANG); $args[]=aaNow()-AA_NIEUWS_DAGEN_LANG*86400000; $args[]=aaNow()-AA_NIEUWS_DAGEN*86400000; }
+  // Only recent news, counted from the last update (so a liveblog that is still being added to stays): 30 days for every soort.
+  if(!$beheer){ $where[]="$sort >= ?"; $args[]=aaNow()-AA_NIEUWS_DAGEN_LANG*86400000; }
   if($before!==null&&$before!==''){$where[]="$sort < ?";$args[]=aaMs($before)??0;}
   $q=aaDb()->prepare(AA_NIEUWS_LIST_SQL.' WHERE '.implode(' AND ',$where)." ORDER BY $sort DESC, n.created_at DESC LIMIT $lim"); $q->execute($args);
   $stock=aaStockFotos(); $out=[];
