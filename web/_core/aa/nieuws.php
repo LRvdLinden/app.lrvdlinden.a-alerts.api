@@ -3,7 +3,7 @@ declare(strict_types=1);
 /** News (nieuws.js): list, article with timeline, photos. The intake of each news source follows in its own module. */
 require_once __DIR__.'/base.php';
 
-const AA_NIEUWS_SOORTEN=['politie','weer','liveblog','regionaal'];
+const AA_NIEUWS_SOORTEN=['politie','weer','liveblog','regionaal','stookwijzer'];
 const AA_LIVE_BRONNEN=['burgernet','amber','vermistkind','nlalert','vnog'];
 const AA_IMG='https://a-alerts.nl/assets/img/nieuws/';
 const AA_IMG_V='?v=6';
@@ -99,6 +99,8 @@ function aaListNieuws(string $origin, mixed $soort=null, mixed $limit=null, mixe
   $where=[$beheer?'1=1':'n.hidden = 0']; $args=[];
   if($soort==='liveblog'&&!$beheer)$where[]='EXISTS (SELECT 1 FROM nieuws_liveblog lb WHERE lb.id = n.id)';
   elseif(in_array($soort,AA_NIEUWS_SOORTEN,true)){$where[]='n.soort = ?';$args[]=$soort;}
+  // Stookwijzer items (own soort since 17-12-2026, not KNMI weather) only on request: the apps show the Stookwijzer card in Actueel themselves.
+  if($soort!=='stookwijzer'&&!$beheer)$where[]="n.soort <> 'stookwijzer'";
   $sort='GREATEST(n.at, COALESCE((SELECT MAX(at) FROM nieuws_updates u WHERE u.nieuws_id = n.id), 0))';
   // Only recent news, counted from the last update (so a liveblog that is still being added to stays): 30 days for every soort.
   if(!$beheer){ $where[]="$sort >= ?"; $args[]=aaNow()-AA_NIEUWS_DAGEN_LANG*86400000; }
@@ -173,7 +175,7 @@ function aaGetNieuws(string $origin, string $id, bool $beheer=false): ?array {
   $tijdlijn=array_map(fn($i)=>$tijdlijn[$i],$idx);
   $laatste=(int)$row['at']; foreach($tijdlijn as $t)$laatste=max($laatste,aaMs($t['at'])??0);
   $row['aantal']=count($tijdlijn); $row['laatste_update']=$laatste; $row['start']=aaOr($d['start']??null); $row['_data']=$d;
-  $bron=$row['soort']==='regionaal'?(AA_REGIO_BRON[$row['bron']]??'112 Nieuws'):($row['soort']==='politie'?'politie.nl':($row['soort']==='weer'?(($row['bron']??'')==='stookwijzer'?'RIVM Stookwijzer':'KNMI'):($row['bron']==='burgernet'?'Burgernet':($row['bron']==='vnog'?'VNOG':'Politie (AMBER Alert)'))));
+  $bron=$row['soort']==='regionaal'?(AA_REGIO_BRON[$row['bron']]??'112 Nieuws'):($row['soort']==='politie'?'politie.nl':($row['soort']==='stookwijzer'||($row['bron']??'')==='stookwijzer'?'RIVM Stookwijzer':($row['soort']==='weer'?'KNMI':($row['bron']==='burgernet'?'Burgernet':($row['bron']==='vnog'?'VNOG':'Politie (AMBER Alert)')))));
   return array_merge(aaSamenvatting($row,$origin,aaStockFotos(),$beheer),['alineas'=>$d['alineas']??[],'plaatsen'=>aaOr($d['plaatsen']??null),'tijdlijn'=>$tijdlijn,'weer'=>aaOr($d['weer']??null),'bron_naam'=>$bron]);
 }
 function aaFotoResponse(string $id): never {

@@ -16,7 +16,7 @@ function aaHomeyChanges(int $since): array {
   $q=$db->prepare(AA_PUBLIC_SELECT.' AND (w.updated_at > ? OR w.first_seen > ? OR COALESCE(wo.updated_at, 0) > ?) ORDER BY w.start_at DESC LIMIT 40');
   $q->execute([$since,$since,$since]);
   $w=array_values(array_filter(array_map(fn($r)=>aaWarningAPI(aaWithOverride($r),false),$q->fetchAll())));
-  $q=$db->prepare('SELECT id FROM nieuws WHERE hidden = 0 AND created_at > ? ORDER BY created_at ASC LIMIT 20'); $q->execute([$since]);
+  $q=$db->prepare('SELECT id FROM nieuws WHERE hidden = 0 AND soort <> \'stookwijzer\' AND created_at > ? ORDER BY created_at ASC LIMIT 20'); $q->execute([$since]);
   return ['meldingen'=>$meldingen,'waarschuwingen'=>array_values(array_filter($w,fn($x)=>($x['bron']??'')!=='vnog')),
     'vnog'=>array_values(array_filter($w,fn($x)=>($x['bron']??'')==='vnog')),'nieuws'=>array_column($q->fetchAll(),'id')];
 }

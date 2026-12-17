@@ -273,6 +273,8 @@ function aaStookWerkgebied(): array {
 }
 /** One news item a day when a PC4 of the working area has code rood. Returns the id or null. */
 function aaStookNieuws(): ?string {
+  // Since 17-12-2026 a Stookwijzer item has its own soort (not KNMI weather); older items move along (idempotent, cheap).
+  try{ aaDb()->exec("UPDATE nieuws SET soort = 'stookwijzer' WHERE bron = 'stookwijzer' AND soort <> 'stookwijzer'"); }catch(Throwable){}
   $data=aaStookData(); $rood=[];
   foreach(aaStookWerkgebied() as $pc)if(isset($data[$pc])&&aaStookCode($data[$pc][1])==='rood')$rood[]=$pc;
   if(!$rood)return null;
@@ -287,7 +289,7 @@ function aaStookNieuws(): ?string {
   $foto=aaStookAfbeelding(); $nu=aaNow();
   aaDb()->prepare("INSERT INTO nieuws (id, soort, bron, ref, titel, intro, plaats, lat, lon, url, categorie, status, niveau, at, updated_at, data, hidden, notified, created_at, foto)
     VALUES (?,?,?,?,?,?,?,NULL,NULL,?,?,NULL,?,?,?,?,0,'1',?,?)")
-    ->execute([$id,'weer','stookwijzer',null,$titel,$intro,$plaatsen[0]??'Apeldoorn',AA_STOOK_LINK,'stookwijzer','red',$nu,$nu,
+    ->execute([$id,'stookwijzer','stookwijzer',null,$titel,$intro,$plaatsen[0]??'Apeldoorn',AA_STOOK_LINK,'stookwijzer','red',$nu,$nu,
       aaJson(['alineas'=>[['titel'=>null,'tekst'=>$intro],['titel'=>'Verwachting','tekst'=>implode("\n",array_map(fn($b)=>'Code '.$b['code'].': '.(new DateTimeImmutable($b['van']))->setTimezone($tz)->format('j-n H:i').' - '.(new DateTimeImmutable($b['tot']))->setTimezone($tz)->format('H:i'),$a['verwachting']))],
         ['titel'=>null,'tekst'=>'Bron: RIVM Stookwijzer, '.AA_STOOK_LINK]],'plaatsen'=>$plaatsen,'postcodes'=>$rood]),$nu,$foto]);
   return $id;
