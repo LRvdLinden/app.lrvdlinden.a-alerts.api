@@ -57,7 +57,7 @@ $geo['1013']['c']=[52.2112,5.9699]; $zet('stook_geo',base64_encode(gzcompress(js
 $zet('stook_pc4:1013',['plaats'=>'Apeldoorn','gemeente'=>'Apeldoorn','lat'=>52.21,'lon'=>5.97]);
 $id=aaStookNieuws_test(); t($id!==null,'nieuwsitem bij code rood');
 $n=$db->query("SELECT * FROM nieuws")->fetch();
-t($n['soort']==='weer'&&$n['bron']==='stookwijzer'&&$n['categorie']==='stookwijzer'&&$n['ref']===null&&$n['notified']==='1'&&str_contains($n['titel'],'code rood in Apeldoorn'),'nieuwsitem: soort weer, categorie stookwijzer, geen push');
+t($n['soort']==='stookwijzer'&&$n['bron']==='stookwijzer'&&$n['categorie']==='stookwijzer'&&$n['ref']===null&&$n['notified']==='1'&&str_contains($n['titel'],'code rood in Apeldoorn'),'nieuwsitem: soort stookwijzer, categorie stookwijzer, geen push');
 t(!function_exists('imagecreatetruecolor')||($n['foto']!==null&&(int)$db->query("SELECT COUNT(*) FROM nieuws_fotos")->fetchColumn()===1),'eigen afbeelding');
 t(aaStookNieuws_test()===null,'één per dag');
 echo "PASS: Stookwijzer (advies, kaart, push, nieuws)\n";
