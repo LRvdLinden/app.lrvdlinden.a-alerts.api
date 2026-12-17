@@ -186,6 +186,8 @@ function aaStookAntwoord(array $q): array {
 /** GET /v1/stookwijzer/kaart: GeoJSON of the PC4 areas with their code (default only oranje and rood). */
 function aaStookKaart(array $q): array {
   $geel=($q['geel']??'')==='1'; $bb=array_map('floatval',array_filter(explode(',',(string)($q['bbox']??'')),'is_numeric')); $bb=count($bb)===4?$bb:null;
+  // Without bbox only the area around Apeldoorn (17-12-2026: with code rood everywhere the whole country was 3,800 areas and made the app map hang); alles=1 for everything.
+  if(!$bb&&($q['alles']??'')!=='1')$bb=[5.70,52.05,6.20,52.35];
   $data=aaStookData(); $geo=aaStookGeo(); $fs=[]; $runtime=null;
   foreach($data as $pc=>$rij){ $c=aaStookCode($rij[1]); $runtime??=aaStookRuntime($rij[0]); if($c===null||(!$geel&&$c==='geel'))continue; $v=$geo[$pc]??null; if(!$v)continue;
     if($bb&&($v['b'][2]<$bb[0]||$v['b'][0]>$bb[2]||$v['b'][3]<$bb[1]||$v['b'][1]>$bb[3]))continue;

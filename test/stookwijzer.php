@@ -36,8 +36,9 @@ t(array_keys($b)===['beschikbaar','pc4','plaats','gemeente','advies','verwachtin
 t(aaStookAntwoord([])[0]===400&&aaStookAntwoord(['pc4'=>'9999'])[0]===404&&aaStookAntwoord(['lat'=>'48','lon'=>'2'])[0]===404,'400/404');
 $db->exec("UPDATE kv SET at = ".(aaNow()-4*3600000)." WHERE key = 'stook_data'"); t(aaStookAntwoord(['pc4'=>'1011'])[1]['beschikbaar']===false,'oude data: niet beschikbaar');
 // map layer: default only oranje/rood, ?geel=1 all, bbox
-$k=aaStookKaart([]); t($k['type']==='FeatureCollection'&&$k['vlakken']===true&&array_column(array_column($k['features'],'properties'),'pc4')===['1012','1013'],'kaart: alleen oranje en rood');
-t(count(aaStookKaart(['geel'=>'1'])['features'])===3&&aaStookKaart(['geel'=>'1','bbox'=>'6,52,7,53'])['features']===[],'kaart: geel=1 en bbox');
+$k=aaStookKaart(['alles'=>'1']); t($k['type']==='FeatureCollection'&&$k['vlakken']===true&&array_column(array_column($k['features'],'properties'),'pc4')===['1012','1013'],'kaart: alleen oranje en rood');
+t(count(aaStookKaart(['geel'=>'1','alles'=>'1'])['features'])===3&&aaStookKaart(['geel'=>'1','bbox'=>'6,52,7,53'])['features']===[],'kaart: geel=1 en bbox');
+t(aaStookKaart([])['features']===[],'kaart: zonder bbox alleen rond Apeldoorn (testvlakken liggen in Amsterdam)');
 t($k['features'][1]['properties']['code']==='rood'&&in_array($k['features'][0]['geometry']['type'],['Polygon','MultiPolygon'],true),'kaart: code en vorm');
 // push setting and decisions
 t(aaStookPrefsUit(['x'=>1])===null&&aaStookPrefsUit(['stookwijzer'=>null])===['aan'=>false],'instelling: niet meegestuurd / uit');
