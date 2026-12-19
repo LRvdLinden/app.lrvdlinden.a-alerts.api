@@ -99,7 +99,7 @@ function aaWeatherData(array $h, bool $live=false): array {
 /** $m: guid, lat, lon, datum_tijd. */
 function aaWeatherFor(array $m): ?array {
   $q=aaDb()->prepare('SELECT data FROM weather WHERE guid = ?'); $q->execute([$m['guid']]); $c=$q->fetchColumn();
-  if($c!==false)return aaRoutesUitrukNu(json_decode((string)$c,true));
+  if($c!==false)return json_decode((string)$c,true);
   if(!aaWeatherConfigured())return null;
   [$lat,$lon]=($m['lat']??null)!==null&&($m['lon']??null)!==null?[(float)$m['lat'],(float)$m['lon']]:AA_APELDOORN;
   $t=aaMs($m['datum_tijd']); if($t===null)return null;
@@ -207,7 +207,7 @@ function aaRoutesUitrukNu(mixed $d): array {
 }
 function aaRoutesVoor(array $m): array {
   $q=aaDb()->prepare('SELECT data FROM melding_routes WHERE guid = ?'); $q->execute([$m['guid']]); $c=$q->fetchColumn();
-  if($c!==false)return json_decode((string)$c,true);
+  if($c!==false)return aaRoutesUitrukNu(json_decode((string)$c,true));
   $data=aaBerekenRoutes($m,fn($f,$t,$v)=>aaMapsDirections($f,$t,$v));
   if($data['kazernes'])aaDb()->prepare('REPLACE INTO melding_routes (guid, data, at) VALUES (?, ?, ?)')->execute([$m['guid'],aaJson($data),aaNow()]);
   return $data;
