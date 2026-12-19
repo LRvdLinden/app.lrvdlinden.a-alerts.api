@@ -99,7 +99,7 @@ function aaWeatherData(array $h, bool $live=false): array {
 /** $m: guid, lat, lon, datum_tijd. */
 function aaWeatherFor(array $m): ?array {
   $q=aaDb()->prepare('SELECT data FROM weather WHERE guid = ?'); $q->execute([$m['guid']]); $c=$q->fetchColumn();
-  if($c!==false)return json_decode((string)$c,true);
+  if($c!==false)return aaRoutesUitrukNu(json_decode((string)$c,true));
   if(!aaWeatherConfigured())return null;
   [$lat,$lon]=($m['lat']??null)!==null&&($m['lon']??null)!==null?[(float)$m['lat'],(float)$m['lon']]:AA_APELDOORN;
   $t=aaMs($m['datum_tijd']); if($t===null)return null;
@@ -163,7 +163,7 @@ function aaGeocode(mixed $locatie, mixed $stad): ?array {
 }
 
 // ------------------------------------------------------------------ routes.js
-const AA_UITRUK=['brandweer'=>4,'ambulance'=>1,'politie'=>0];
+const AA_UITRUK=['brandweer'=>1,'ambulance'=>1,'politie'=>0]; // brandweer rukt binnen een minuut uit (was 4)
 function aaKmR(float $aLat,float $aLon,float $bLat,float $bLon): float { $r=M_PI/180; $dLat=($bLat-$aLat)*$r; $dLon=($bLon-$aLon)*$r; $h=sin($dLat/2)**2+cos($aLat*$r)*cos($bLat*$r)*sin($dLon/2)**2; return 12742*asin(sqrt($h)); }
 function aaKiesKazernes(array $m): array {
   $soort=['brandweer'=>'brandweer','ambulance'=>'ambulance','politie'=>'politie'][$m['dienst']??'']??null;
@@ -189,6 +189,21 @@ function aaBerekenRoutes(array $m, callable $directions): array {
       'route'=>$r&&count($r['punten']??[])>1?aaDun($r['punten']):[[$k['lat'],$k['lon']],[$m['lat'],$m['lon']]]]; }
   usort($kz,fn($a,$b)=>aaMs($a['aankomst'])<=>aaMs($b['aankomst']));
   return ['guid'=>$m['guid'],'spoed'=>$spoed,'kazernes'=>$kz];
+}
+/** Stored routes keep the turnout time of the moment they were computed: bring them in line with AA_UITRUK (departure and arrival move along). */
+function aaRoutesUitrukNu(mixed $d): array {
+  if(!is_array($d)||empty($d['kazernes']))return is_array($d)?$d:['kazernes'=>[]];
+  $anders=false;
+  foreach($d['kazernes'] as &$k){
+    $nu=AA_UITRUK[$k['soort']??'']??null; $was=$k['uitruk_min']??null;
+    if($nu===null||$was===null||(float)$was===(float)$nu)continue;
+    $schuif=(int)round(((float)$nu-(float)$was)*60000);
+    foreach(['vertrek','aankomst'] as $veld)if(($ms=aaMs($k[$veld]??null))!==null)$k[$veld]=aaIso($ms+$schuif);
+    $k['uitruk_min']=$nu; $anders=true;
+  }
+  unset($k);
+  if($anders)usort($d['kazernes'],fn($a,$b)=>aaMs($a['aankomst'])<=>aaMs($b['aankomst']));
+  return $d;
 }
 function aaRoutesVoor(array $m): array {
   $q=aaDb()->prepare('SELECT data FROM melding_routes WHERE guid = ?'); $q->execute([$m['guid']]); $c=$q->fetchColumn();
