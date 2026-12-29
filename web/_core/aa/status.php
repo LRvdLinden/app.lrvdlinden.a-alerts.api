@@ -217,6 +217,9 @@ if(PHP_SAPI==='cli'&&realpath($_SERVER['SCRIPT_FILENAME']??'')===realpath(__FILE
     aaEnsureSchema(aaDb()); $now=aaNow();
     // Our own background tasks run: the component "Server (API)" looks at this.
     aaKvSet('cron_run',(string)$now);
+    // Planned pushes (gepland.php) first, so a push for 00:00 leaves right at the start of the minute.
+    $gp=0; try{ require_once __DIR__.'/gepland.php'; $gp=aaGeplandTick($now); }catch(Throwable $e){ fwrite(STDERR,'gepland '.$e->getMessage()."\n"); }
+    if($gp>0){ $t0=microtime(true); do{ $r=aaDrain(500); }while(($r['verstuurd']??0)>0&&microtime(true)-$t0<50); echo 'gepland '.$gp."\n"; }
     aaCheckWebsite(); aaStatusTick($now);
     if((int)gmdate('i')===17)aaStatusHousekeeping($now);
     try{ require_once __DIR__.'/android-update.php'; $au=aaAndroidUpdateTick($now); if(!empty($au['nieuw'])||!empty($au['fout']))echo 'android-update '.json_encode($au)."\n"; 

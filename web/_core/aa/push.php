@@ -447,7 +447,7 @@ function aaDrain(int $max=45): array {
       $r=aaSendPush($dev,aaPayloadForWarning($w,$row['language'],$k),['urgent'=>$urgent,'collapseId'=>substr($w['id'],0,64)]); }
     elseif(isset($it['databron']))$r=aaSendPush($dev,aaDbPushPayload($it['databron'],$row['language']),['collapseId'=>substr($row['guid'],-64)]);
     elseif(isset($it['melding']))$r=aaSendPush($dev,aaMeldingPayload($it['melding'],$row['language']),['urgent'=>aaIsUrgent($it['melding']),'collapseId'=>$row['guid']]);
-    else $r=aaSendPush($dev,aaBroadcastPayload($it['broadcast'],$row['language']),!empty($it['broadcast']['heli'])?['collapseId'=>substr($row['guid'],-64)]:[]);
+    else $r=aaSendPush($dev,aaBroadcastPayload($it['broadcast'],$row['language']),!empty($it['broadcast']['collapse'])?['collapseId'=>(string)$it['broadcast']['collapse']]:(!empty($it['broadcast']['heli'])?['collapseId'=>substr($row['guid'],-64)]:[]));
     $dead=aaIsDeadToken($r);
     $sent[]=['platform'=>str_starts_with($row['token'],'fcm:')?'android':'apple','ok'=>$r['ok'],'dead'=>$dead,'latency'=>isset($it['melding'])&&$r['ok']?aaNow()-(int)$row['created_at']:null];
     if($dead)aaDeleteDevice($row['token']);

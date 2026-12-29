@@ -167,7 +167,10 @@ function aaBroadcast(array $b): array {
   $keys=array_map('aaPlaatsKey',$pl);
   $dev=array_values(array_filter(aaActiveDevices(),function($d)use($keys){ if(!$keys||!$d['plaatsen'])return true; foreach($d['plaatsen'] as $p)if(in_array(aaPlaatsKey($p),$keys,true))return true; return false; }));
   $id='broadcast:'.aaNow();
-  aaKvSet($id,aaJson(['title'=>$title,'body'=>$text,'guid'=>($b['guid']??null)?:null,'plaatsen'=>$pl,'ontvangers'=>count($dev)]));
+  // Optional (additive): an English version for devices in another language, and a collapse id so a push sent twice shows once.
+  $en=is_array($b['en']??null)&&trim((string)($b['en']['title']??''))!==''&&trim((string)($b['en']['body']??''))!==''?['title'=>mb_substr(trim((string)$b['en']['title']),0,120),'body'=>mb_substr(trim((string)$b['en']['body']),0,1000)]:null;
+  $col=is_string($b['collapse']??null)&&preg_match('/^[\w-]{1,64}$/',$b['collapse'])?$b['collapse']:null;
+  aaKvSet($id,aaJson(['title'=>$title,'body'=>$text,'guid'=>($b['guid']??null)?:null,'plaatsen'=>$pl,'ontvangers'=>count($dev)]+($en?['en'=>$en]:[])+($col?['collapse'=>$col]:[])));
   aaQueue($id,array_column($dev,'token'));
   return ['queued'=>count($dev)];
 }

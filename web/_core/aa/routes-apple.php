@@ -123,6 +123,12 @@ function aaRouteApple(string $path): void {
       if($method==='DELETE'){ aaDb()->prepare('DELETE FROM melding_feedback WHERE id = ?')->execute([(int)$m[1]]); aaReply(200,['ok'=>true]); }
     }
     if($method==='GET'&&$path==='/v1/beheer/push')aaReply(200,aaBroadcastHistory());
+    if($path==='/v1/beheer/push/gepland'){ require_once __DIR__.'/gepland.php';
+      if($method==='GET')aaReply(200,aaGeplandLijst(),['Cache-Control'=>'no-store']);
+      if($method==='POST')aaReply(200,aaGeplandOpslaan(aaJsonBody())); }
+    if(preg_match('#^/v1/beheer/push/gepland/([a-z0-9-]{3,40})$#',$path,$m)){ require_once __DIR__.'/gepland.php';
+      if($method==='PUT'||$method==='PATCH')aaReply(200,aaGeplandOpslaan(aaJsonBody(),$m[1]));
+      if($method==='DELETE')aaGeplandVerwijder($m[1])?aaReply(200,['ok'=>true]):aaReply(404,['error'=>'Niet gevonden']); }
     if(preg_match('#^/v1/beheer/content/(\w+)$#',$path,$m)&&in_array($m[1],AA_BEHEER_CONTENT,true)){
       require_once __DIR__.'/vast.php';
       if($method==='GET')aaReply(200,aaContentFor($m[1]));
