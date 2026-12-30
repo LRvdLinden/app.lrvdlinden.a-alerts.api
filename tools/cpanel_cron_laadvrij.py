@@ -77,6 +77,20 @@ print("Cronjobs nu:")
 nu = lijst()
 toon(nu)
 
+if MODUS == "bekijken" and paden["stats.lrvdlinden.app"]:
+    # Laatste keer dat Stats zijn databases bijwerkte (alleen naam en tijd, nooit inhoud).
+    web = paden["stats.lrvdlinden.app"].rsplit("/api/", 1)[0]
+    ouder = web.rsplit("/", 1)[0]
+    mappen = [web, ouder, ouder.rsplit("/", 1)[0]]
+    for m in list(mappen):
+        for x in uapi("Fileman/list_files", dir=m, types="dir", show_hidden="1") or []:
+            if isinstance(x, dict) and "stats" in str(x.get("file", "")):
+                mappen.append(m + "/" + x["file"])
+    for m in dict.fromkeys(mappen):
+        for x in uapi("Fileman/list_files", dir=m, types="file", show_hidden="1") or []:
+            if isinstance(x, dict) and re.fullmatch(r"stats-[\w-]+\.sqlite(-wal)?", str(x.get("file", ""))):
+                print("  bijgewerkt", time.strftime("%d-%m %H:%M:%S UTC", time.gmtime(int(x.get("mtime") or 0))), x["file"])
+
 if MODUS == "toevoegen":
     pad = paden["laadvrij.lrvdlinden.app"]
     if any("laadvrij" in str(x["command"]) for x in nu):
