@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cronjob van Laadvrij (laadvrij.lrvdlinden.app) op dezelfde hosting. MODUS: bekijken (wijzigt niets), toevoegen (alleen als hij
-ontbreekt) of herstellen (alleen het pad van de ene Laadvrij-regel, en alleen als dat pad niet bestaat). Andere cronjobs worden
-nooit gewijzigd; na elke wijziging wordt dat gecontroleerd. Toont alleen regels van Laadvrij en Stats."""
+ontbreekt), herstellen (alleen het pad van de ene Laadvrij-regel, en alleen als dat pad niet bestaat). Andere cronjobs worden
+nooit gewijzigd; stats = de cronjob van stats.lrvdlinden.app (elke 15 minuten) toevoegen als hij ontbreekt. Na elke wijziging wordt dat gecontroleerd. Toont alleen regels van Laadvrij en Stats."""
 import json, os, re, ssl, time, urllib.error, urllib.parse, urllib.request
 
 USER = os.getenv("VIMEXX_CPANEL_USERNAME", "")
@@ -111,4 +111,18 @@ if MODUS == "herstellen":
     if len(na) != len(nu) or rest(na) != rest(nu) or not any(pad in str(x["command"]) for x in na):
         raise SystemExit("ONVERWACHT_RESULTAAT")
     print("Andere cronjobs ongewijzigd:", len(rest(na)))
+if MODUS == "stats":
+    pad = paden["stats.lrvdlinden.app"]
+    if any("stats.lrvdlinden" in str(x["command"]) for x in nu):
+        raise SystemExit("ER_STAAT_AL_EEN_REGEL (niets gewijzigd)")
+    if not pad:
+        raise SystemExit("CRON_PHP_NIET_GEVONDEN (niets gewijzigd)")
+    cp2("add_line", 1, command=f"/usr/local/bin/php -q {pad} >/dev/null 2>&1", minute="*/15", hour="*", day="*", month="*", weekday="*")
+    na = lijst()
+    print("Na toevoegen:")
+    toon(na)
+    oud, nieuw = (sorted(str(x["command"]) for x in r) for r in (nu, na))
+    if len(nieuw) != len(oud) + 1 or any(c not in nieuw for c in oud):
+        raise SystemExit("ONVERWACHT_RESULTAAT")
+    print("Andere cronjobs ongewijzigd:", len(oud))
 print("KLAAR")

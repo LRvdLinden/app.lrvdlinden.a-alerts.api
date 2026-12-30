@@ -1,12 +1,12 @@
 # Cronjob van laadvrij.lrvdlinden.app op dezelfde hosting bekijken of (alleen als hij ontbreekt) toevoegen. Alleen met de hand.
-name: Cronjob Laadvrij
+name: Cronjob Laadvrij en Stats
 on:
   workflow_dispatch:
     inputs:
       modus:
-        description: "bekijken wijzigt niets; toevoegen = als hij ontbreekt; herstellen = alleen een fout pad goedzetten"
+        description: "bekijken wijzigt niets; toevoegen = als hij ontbreekt; herstellen = alleen een fout pad goedzetten; stats = cronjob van Stats toevoegen"
         type: choice
-        options: [bekijken, toevoegen, herstellen]
+        options: [bekijken, toevoegen, herstellen, stats]
         default: bekijken
 permissions:
   contents: read
