@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Cronjob van Laadvrij (laadvrij.lrvdlinden.app) op dezelfde hosting: bekijken en, met MODUS=toevoegen, alleen die ene regel
-toevoegen als hij ontbreekt. Wijzigt of verwijdert nooit een bestaande regel. Toont alleen regels van Laadvrij en Stats."""
+"""Cronjob van Laadvrij (laadvrij.lrvdlinden.app) op dezelfde hosting. MODUS: bekijken (wijzigt niets), toevoegen (alleen als hij
+ontbreekt) of herstellen (alleen het pad van de ene Laadvrij-regel, en alleen als dat pad niet bestaat). Andere cronjobs worden
+nooit gewijzigd; na elke wijziging wordt dat gecontroleerd. Toont alleen regels van Laadvrij en Stats."""
 import json, os, re, ssl, time, urllib.error, urllib.parse, urllib.request
 
 USER = os.getenv("VIMEXX_CPANEL_USERNAME", "")
@@ -89,4 +90,25 @@ if MODUS == "toevoegen":
     toon(na)
     if len(na) != len(nu) + 1:
         raise SystemExit("ONVERWACHT_AANTAL_REGELS")
+if MODUS == "herstellen":
+    pad = paden["laadvrij.lrvdlinden.app"]
+    mijn = [x for x in nu if re.search(r"/laadvrij\.lrvdlinden\.app/beheer/api/cron\.php", str(x["command"]))]
+    if not pad or len(mijn) != 1:
+        raise SystemExit("NIET_EENDUIDIG (niets gewijzigd)")
+    oud = str(mijn[0]["command"])
+    m = re.search(r"\S+/beheer/api/cron\.php", oud)
+    if m.group(0) == pad:
+        raise SystemExit("PAD_KLOPT_AL (niets gewijzigd)")
+    if bestaat(m.group(0).rsplit("/", 1)[0], "cron.php"):
+        raise SystemExit("OUDE_PAD_BESTAAT_OOK (niets gewijzigd)")
+    print("Oude pad bestaat niet op de hosting; pad herstellen.")
+    velden = {k: str(mijn[0][k]) for k in ("minute", "hour", "day", "month", "weekday")}
+    cp2("edit_line", 1, linekey=str(mijn[0]["linekey"]), command=oud.replace(m.group(0), pad), **velden)
+    na = lijst()
+    print("Na herstellen:")
+    toon(na)
+    rest = lambda r: sorted(str(x["command"]) for x in r if "laadvrij" not in str(x["command"]))
+    if len(na) != len(nu) or rest(na) != rest(nu) or not any(pad in str(x["command"]) for x in na):
+        raise SystemExit("ONVERWACHT_RESULTAAT")
+    print("Andere cronjobs ongewijzigd:", len(rest(na)))
 print("KLAAR")

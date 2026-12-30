@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       modus:
-        description: "bekijken wijzigt niets; toevoegen zet de regel erbij als hij ontbreekt"
+        description: "bekijken wijzigt niets; toevoegen = als hij ontbreekt; herstellen = alleen een fout pad goedzetten"
         type: choice
-        options: [bekijken, toevoegen]
+        options: [bekijken, toevoegen, herstellen]
         default: bekijken
 permissions:
   contents: read
