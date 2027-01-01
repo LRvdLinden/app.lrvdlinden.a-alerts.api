@@ -32,6 +32,10 @@ jobs:
       - uses: actions/checkout@v4
         if: steps.klaar.outputs.klaar != '1'
         with: { repository: LRvdLinden/app.lrvdlinden.hectometerpaal, ref: main, path: hectometerpaal, persist-credentials: false }
+      - name: Nieuwste APK ophalen
+        if: steps.klaar.outputs.klaar != '1'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release download -R LRvdLinden/app.lrvdlinden.hectometerpaal -p paalvinder.apk -p android.json -D hectometerpaal/apk || echo "::notice::Nog geen uitgave van de Android-app"
       - name: Uploaden via cPanel
         if: steps.klaar.outputs.klaar != '1'
         env:

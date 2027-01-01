@@ -2,7 +2,7 @@
 """Zet hectometerpaal.lrvdlinden.app online via de cPanel-API (HTTPS). Raakt alleen de map van dat subdomein en de
 privémap hectometerpaal-prive ernaast. Stopt zonder iets te wijzigen als die map een andere site bevat.
 Gebruik: python3 tools/hectometerpaal_deploy.py <map web>"""
-import io, json, os, pathlib, re, ssl, sys, time, urllib.error, urllib.parse, urllib.request, uuid, zipfile
+import hashlib, io, json, os, pathlib, re, ssl, sys, time, urllib.error, urllib.parse, urllib.request, uuid, zipfile
 
 DOMEIN = "hectometerpaal.lrvdlinden.app"
 USER, TOKEN = os.getenv("VIMEXX_CPANEL_USERNAME", "").strip(), os.getenv("VIMEXX_CPANEL_API_TOKEN", "").strip()
@@ -86,6 +86,15 @@ with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         if p.is_symlink() or not p.is_file() or r.name == "config.php" or (r.parts[0] == "data" and not data_mee): continue
         i = zipfile.ZipInfo(str(r), time.localtime()[:6]); i.external_attr = 0o100644 << 16; i.compress_type = zipfile.ZIP_DEFLATED
         z.writestr(i, p.read_bytes()); n += 1
+# de ondertekende APK uit de nieuwste uitgave van de app, alleen als het controlegetal klopt
+APK = WEB.parent / "apk"
+if (APK / "paalvinder.apk").is_file() and (APK / "android.json").is_file():
+    a, j = (APK / "paalvinder.apk").read_bytes(), json.loads((APK / "android.json").read_text())
+    if hashlib.sha256(a).hexdigest() != j.get("sha256"): raise SystemExit("::error::De APK past niet bij android.json, niets gewijzigd")
+    with zipfile.ZipFile(buf, "a") as z:
+        for naam, b in (("paalvinder.apk", a), ("android.json", (APK / "android.json").read_bytes())):
+            i = zipfile.ZipInfo("download/" + naam, time.localtime()[:6]); i.external_attr = 0o100644 << 16; z.writestr(i, b)
+    print("::notice::APK", j["versionName"], j["versionCode"])
 print(f"{n} bestanden, {buf.tell() / 1e6:.1f} MB", "" if data_mee else "(palen op de site zijn nieuwer en blijven staan)", flush=True)
 
 # privémap voor instellingen, cache en tellingen; de ZIP gaat hier tijdelijk in
@@ -102,3 +111,21 @@ fileop("unlink", f"{prive}/{naam}")
 na = inhoud(root) or set()
 if not {"index.php", "_lib", "assets", "data", ".htaccess"} <= na: raise SystemExit("::error::Uitpakken is niet gelukt")
 print("Uitgepakt" if ok else "Uitgepakt (cPanel gaf geen bevestiging, de bestanden staan er)")
+
+
+# minuuttaak voor pushmeldingen: alleen toevoegen als hij ontbreekt. Andere taken blijven ongemoeid, dat wordt nageteld.
+def cron(fn, **p):
+    f = {"cpanel_jsonapi_user": USER, "cpanel_jsonapi_apiversion": "2", "cpanel_jsonapi_module": "Cron", "cpanel_jsonapi_func": fn, **p}
+    r = json.loads(haal(BASIS + "/json-api/cpanel", urllib.parse.urlencode(f).encode(), "application/x-www-form-urlencoded", 1 if p else 4)).get("cpanelresult", {})
+    if r.get("event", {}).get("result") != 1: raise SystemExit("::error::De minuuttaak kon niet worden gelezen of gezet; de site staat wel online")
+    return sorted(str(x["command"]) for x in r.get("data", []) if isinstance(x, dict) and x.get("command"))
+
+
+pad = root + "/cron.php"
+voor = cron("listcron")
+if any(pad in c for c in voor): print("Minuuttaak staat er al")
+else:
+    cron("add_line", command=f"/usr/local/bin/php -q {pad} >/dev/null 2>&1 # hectometerpaal-cron", minute="*", hour="*", day="*", month="*", weekday="*")
+    na = cron("listcron")
+    if len(na) != len(voor) + 1 or any(c not in na for c in voor): raise SystemExit("::error::Onverwacht aantal taken na het toevoegen")
+    print("::notice::Minuuttaak toegevoegd;", len(voor), "andere taken ongewijzigd")
