@@ -2,7 +2,7 @@
 """Zet hectometerpaal.lrvdlinden.app online via de cPanel-API (HTTPS). Raakt alleen de map van dat subdomein en de
 privémap hectometerpaal-prive ernaast. Stopt zonder iets te wijzigen als die map een andere site bevat.
 Gebruik: python3 tools/hectometerpaal_deploy.py <map web>"""
-import io, json, os, pathlib, re, ssl, subprocess, sys, time, urllib.error, urllib.parse, urllib.request, uuid, zipfile
+import io, json, os, pathlib, re, ssl, sys, time, urllib.error, urllib.parse, urllib.request, uuid, zipfile
 
 DOMEIN = "hectometerpaal.lrvdlinden.app"
 USER, TOKEN = os.getenv("VIMEXX_CPANEL_USERNAME", "").strip(), os.getenv("VIMEXX_CPANEL_API_TOKEN", "").strip()
@@ -88,17 +88,12 @@ with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr(i, p.read_bytes()); n += 1
 print(f"{n} bestanden, {buf.tell() / 1e6:.1f} MB", "" if data_mee else "(palen op de site zijn nieuwer en blijven staan)", flush=True)
 
-# eerst de privémap, zodat de site meteen met de juiste instellingen start
+# privémap voor instellingen, cache en tellingen; de ZIP gaat hier tijdelijk in
 prive = ouder + "/hectometerpaal-prive"
 if inhoud(prive) is None: mkdir(ouder, "hectometerpaal-prive")
 if inhoud(prive) is None: raise SystemExit("::error::De privémap kon niet worden gemaakt")
 upload(prive, ".htaccess", b"Require all denied\n")
-cfg = {k: os.getenv(k, "").strip() for k in ("BEHEER_USER", "BEHEER_PASSWORD", "TEAM_ID", "MAPKITJS_KEY_ID", "MAPKITJS_P8_CERT")}
-leeg = [k for k, v in cfg.items() if not v]
-if leeg: print("::warning::Ontbrekend, dat deel werkt nog niet:", " ".join(leeg))
-php = subprocess.run(["php", "-r", '$c=array_filter(json_decode(stream_get_contents(STDIN),true)); echo "<?php\\n// Gemaakt door Hectometerpaal online zetten. Nooit in een repo of ZIP.\\nreturn ",var_export($c,true),";\\n";'], input=json.dumps(cfg).encode(), capture_output=True, check=True).stdout
-upload(prive, "config.php", php)
-fileop("chmod", prive + "/config.php", metadata="0600")
+# de instellingen (config.php) komen uit de secrets-repo, workflow Hectometerpaal config; hier blijven ze onaangeroerd
 
 naam = "hp-" + uuid.uuid4().hex + ".zip"
 upload(prive, naam, buf.getvalue())
