@@ -1,0 +1,40 @@
+# Zet LRvdLinden/app.lrvdlinden.stats (map web) online op stats.lrvdlinden.app. Alleen met de hand te starten.
+# Staat hier omdat de cPanel-secrets in deze repo staan. Raakt A-Alerts en andere sites niet; config.php en databases blijven staan.
+name: Stats online zetten
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: stats
+  cancel-in-progress: false
+jobs:
+  online:
+    # De hosting weigert soms een runner (Imunify360): daarna probeert de volgende het.
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        poging: [1, 2, 3, 4]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Al gelukt in een eerdere poging?
+        id: klaar
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          n=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}/jobs" --jq '[.jobs[]|select(.conclusion=="success")]|length' || echo 0)
+          echo "klaar=$([ "${n:-0}" -gt 0 ] && echo 1 || echo 0)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.klaar.outputs.klaar != '1'
+        with: { persist-credentials: false }
+      - uses: actions/checkout@v4
+        if: steps.klaar.outputs.klaar != '1'
+        with: { repository: LRvdLinden/app.lrvdlinden.stats, ref: main, path: stats, persist-credentials: false }
+      - name: Uploaden via cPanel
+        if: steps.klaar.outputs.klaar != '1'
+        env:
+          VIMEXX_CPANEL_USERNAME: ${{ secrets.VIMEXX_CPANEL_USERNAME }}
+          VIMEXX_CPANEL_API_TOKEN: ${{ secrets.VIMEXX_CPANEL_API_TOKEN }}
+        run: python3 tools/stats_deploy.py stats/web
